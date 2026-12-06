@@ -4,6 +4,7 @@
 // #region Imports
 
 import birPreUrl from '../assets/happy-birthday-card-preview-image.webp';     // What: Birthday Preview URL. Why: The Happy Birthday card's tile shows a still of it. How: Vite fingerprints the file and hands back its address.
+import bowPreUrl from '../assets/border-war-2026-card-preview-image.webp';    // What: Border-War Preview URL. Why: The Border War 2026 card's tile shows a still of it. How: Vite fingerprints the file and hands back its address.
 import chrPreUrl from '../assets/christmas-card-preview-image.webp';          // What: Christmas Preview URL. Why: The Christmas card's tile shows a still of it, a file its unlisted prank shares. How: Vite fingerprints the file and hands back its address.
 import fatPreUrl from '../assets/fathers-day-card-preview-image.webp';        // What: Father's Preview URL. Why: The Father's Day card's tile shows a still of it, a file its unlisted prank shares. How: Vite fingerprints the file and hands back its address.
 import fouPreUrl from '../assets/fourth-of-july-card-preview-image.webp';     // What: Fourth Preview URL. Why: The Fourth of July card's tile shows a still of it. How: Vite fingerprints the file and hands back its address.
@@ -66,6 +67,7 @@ import type { LazyExoticComponent } from 'react';          // What: Lazy Exotic 
 const CAR_COM_OBJ : Record< string, LazyExoticComponent< ComponentType > > = { // What: Card Component Object. Why: Each card's page plays its own component. How: Each key is a card's address.
 
 
+	'border-war-2026'       : lazy( () => import( '../cards/border-war-2026/border-war-2026-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.BowCarCom } ) ) ),
 	'fathers-day'           : lazy( () => import( '../cards/fathers-day/fathers-day-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.FatCarCom } ) ) ),
 	'fathers-day-prank'     : lazy( () => import( '../cards/fathers-day-prank/fathers-day-prank-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.FdpCarCom } ) ) ),
 	'fourth-of-july'        : lazy( () => import( '../cards/fourth-of-july/fourth-of-july-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.FojCarCom } ) ) ),
@@ -100,6 +102,7 @@ const CAR_COM_OBJ : Record< string, LazyExoticComponent< ComponentType > > = { /
 const CAR_IMA_OBJ : Record< string, string > = { // What: Card Image Object. Why: Each card's tile shows a still of it. How: Each key is a card's address.
 
 
+	'border-war-2026'       : bowPreUrl,
 	'fathers-day'           : fatPreUrl,
 	'fathers-day-prank'     : fatPreUrl,
 	'fourth-of-july'        : fouPreUrl,

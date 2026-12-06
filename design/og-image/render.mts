@@ -61,7 +61,9 @@ const HID_CSS_STR = "nav[aria-label='Card'], [data-family-stills-mode] > :has( >
  * keyed by the card's address: the lowest that showed no difference from
  * the card's PNG capture at 3x zoom, measured on 2026-11-14. Every row is a
  * quality from 0 to 100. Birthday's saturated letter edges smeared below 80,
- * and the rest held at 70.
+ * and the rest of those measured held at 70. Border War 2026, added
+ * 2026-12-06, is a flat cartoon with the same saturated edges, so it takes
+ * Birthday's 80 without a lower quality having been tried.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -70,6 +72,7 @@ const HID_CSS_STR = "nav[aria-label='Card'], [data-family-stills-mode] > :has( >
 const JPE_QUA_OBJ : Record< string, number > = { // What: JPEG Quality Object. Why: A JPEG preview should be as small as it can be without a visible loss. How: Each row is a card's measured quality.
 
 
+	'border-war-2026'       : 80,
 	'fathers-day'           : 70,
 	'fathers-day-prank'     : 70,
 	'happy-birthday'        : 80,

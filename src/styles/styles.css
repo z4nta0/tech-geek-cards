@@ -8,7 +8,8 @@
  * The site's own global stylesheet, loaded after the shared design package's
  * fonts.css, tokens.css, and base.css, which hold the TechGeek family's
  * tokens, base element styles, and shared keyframes. It adds the one color
- * role this site brings to the family, the confetti berry, and sets the
+ * role this site brings to the family, the confetti berry, fills in the
+ * success green's dark and tint shades, and sets the
  * layout values every site sets for itself, its wordmark size included, plus
  * an ease-in-out curve for this site's heavy animation. Everything else lives
  * in each component's own CSS module.
@@ -24,7 +25,7 @@
 
 /* #region Tokens */
 
-:root { /* What: Root Tokens. Why: The package's color roles and layout values are defaults a site builds on. How: This adds the berry accent family and the ease-in-out curve, and sets this site's layout values on the root, such as its content cap. */
+:root { /* What: Root Tokens. Why: The package's color roles and layout values are defaults a site builds on. How: This adds the berry accent family, the success green's shades, and the ease-in-out curve, and sets this site's layout values on the root, such as its content cap. */
 
 
 	/* #region Color Tokens */
@@ -34,6 +35,8 @@
 	--act-dar-col : oklch( from var( --act-mai-col ) calc( l - 0.15 ) c h ); /* What: Accent-Tertiary Dark Color. Why: The bright berry is too light to read as text on the ivory. How: This darkens the berry's lightness by 0.15 through relative color syntax, giving about #b11157, for berry text such as an accent word. */
 	--act-mai-col : #E64E82;                                                 /* What: Accent-Tertiary Main Color. Why: Confetti needs a third, celebratory color beside the family's orange and blue, and it gives TechGeek.cards a color of its own. How: This is a berry, #E64E82, lightened from #E2457A so ink text on it reaches 4.69:1, for celebratory touches such as confetti, never buttons or links, which stay orange. */
 	--act-tin-col : #FAD3E0;                                                 /* What: Accent-Tertiary Tint Color. Why: Some tiles and tags sit on a pale berry. How: This is a pale berry, #FAD3E0, for a surface behind berry accents such as an occasion tag. */
+	--suc-dar-col : #0F6B36;                                                 /* What: Success Dark Color. Why: The Sports occasion's tag needs green text that reads on its pale green. How: This is a deep green, #0F6B36, for green text such as an occasion tag. */
+	--suc-tin-col : #CFF3DC;                                                 /* What: Success Tint Color. Why: The Sports occasion's tag sits on a pale green, the color of a playing field. How: This is a pale green, #CFF3DC, for a surface behind green text such as an occasion tag. */
 
 	/* #endregion Color Tokens */
 

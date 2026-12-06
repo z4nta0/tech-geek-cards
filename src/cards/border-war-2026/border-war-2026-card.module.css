@@ -1,0 +1,311 @@
+
+
+
+/**
+ * border-war-2026-card.module.css = Border War 2026 Card Module
+ *
+ * @summary
+ * Styles for BowCarCom, a full-screen cartoon boxing match: a dark arena
+ * under a spotlight, with the game's title and a scoreboard at the top and
+ * the ring filling the height that's left, above the card page's floating
+ * bar. The ring's drawing scales to fit that space whole, so both fighters
+ * show on a phone and a desktop alike. The card brings its own comic font,
+ * declared here so it loads with the card, and its own colors, the two
+ * teams' among them. Nothing here animates through CSS: the GSAP timeline
+ * plays everything.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+*/
+
+
+
+@font-face { /* What: Bangers Font Face. Why: The lettering is set in a comic book face that suits a cartoon fight. How: This loads the font's Latin regular weight from the card's folder. */
+
+
+	font-display : swap;
+	font-family  : 'Bangers';
+	font-weight  : 400;
+	src          : url( './bangers-latin-400-normal.woff2' ) format( 'woff2' );
+
+
+}
+
+
+
+/* #region bowCarDiv */
+
+.bowCarDiv { /* What: Border-War Card Div. Why: The card fills the screen with a dark arena. How: This fixes it over the whole viewport on a spotlight fading into the dark, and lets its content scroll on a screen too short to hold it. */
+
+
+	--bow-apr-col : #2A3350; /* What: Border-War Apron Color. Why: The ring's side is a dark band. How: This is #2A3350, read by the apron. */
+	--bow-are-col : #141829; /* What: Border-War Arena Color. Why: The arena is dark around the ring. How: This is #141829, the background's outer stop. */
+	--bow-ban-col : #F2D2A9; /* What: Border-War Bandage Color. Why: A bandage is a pale tan. How: This is #F2D2A9, read by the bandage's strips. */
+	--bow-bla-col : #1A1A1A; /* What: Border-War Black Color. Why: Black is one of MU's two colors, such as the tiger's stripes. How: This is #1A1A1A. */
+	--bow-blu-col : #0051BA; /* What: Border-War Blue Color. Why: Blue is one of KU's colors, such as the bird's body. How: This is #0051BA. */
+	--bow-boa-col : #0B0D14; /* What: Border-War Board Color. Why: The scoreboard is a near-black panel. How: This is #0B0D14, read by the scoreboard. */
+	--bow-bru-col : #6B3FA0; /* What: Border-War Bruise Color. Why: A black eye is purple. How: This is #6B3FA0, read by the black eye's ring. */
+	--bow-cri-col : #E8000D; /* What: Border-War Crimson Color. Why: Crimson is one of KU's colors, such as the bird's head. How: This is #E8000D. */
+	--bow-gol-col : #F1B82D; /* What: Border-War Gold Color. Why: Gold is one of MU's two colors, such as the tiger's body. How: This is #F1B82D. */
+	--bow-ink-col : #1B1B2A; /* What: Border-War Ink Color. Why: The drawing is outlined like a cartoon. How: This is #1B1B2A, the drawing's stroke. */
+	--bow-led-col : #FFB52E; /* What: Border-War Light Color. Why: The scores glow like a scoreboard's lights. How: This is #FFB52E, read by both scores. */
+	--bow-lum-col : #FF8FA3; /* What: Border-War Lump Color. Why: A lump on the head is a sore pink. How: This is #FF8FA3, read by the lump. */
+	--bow-mat-col : #E9EDF5; /* What: Border-War Mat Color. Why: The ring's mat is a pale canvas. How: This is #E9EDF5, read by the mat. */
+	--bow-nav-col : #003D8C; /* What: Border-War Navy Color. Why: The bird's far arm sits in shadow. How: This is #003D8C, a darker blue. */
+	--bow-och-col : #C9941A; /* What: Border-War Ochre Color. Why: The tiger's far arm sits in shadow. How: This is #C9941A, a darker gold. */
+	--bow-pos-col : #9AA3B5; /* What: Border-War Post Color. Why: The ring's posts are steel grey. How: This is #9AA3B5, also the scoreboard's edge. */
+	--bow-rop-col : #F4F4F4; /* What: Border-War Rope Color. Why: The ring's ropes are off-white. How: This is #F4F4F4, also the scoreboard's label. */
+	--bow-spo-col : #4A5A90; /* What: Border-War Spotlight Color. Why: A spotlight lights the ring. How: This is #4A5A90, the background's middle stop. */
+	--bow-sta-col : #FFD84D; /* What: Border-War Star Color. Why: The stars, bursts, and winner's line are a comic yellow. How: This is #FFD84D. */
+	--bow-whi-col : #FFFFFF; /* What: Border-War White Color. Why: White draws the brightest details, such as the eyes. How: This is #FFFFFF. */
+	--bow-yel-col : #FFC82D; /* What: Border-War Yellow Color. Why: Yellow is one of KU's colors, such as the bird's beak. How: This is #FFC82D. */
+
+	background     : radial-gradient( ellipse at 50% 60% in srgb, var( --bow-spo-col ) 0%, var( --bow-are-col ) 75% ); /* Border-War Spotlight Color = #4A5A90, Border-War Arena Color = #141829 */
+	display        : flex;
+	flex-direction : column;
+	inset          : 0;
+	overflow       : hidden auto;
+	position       : fixed;
+
+
+}
+
+
+/* #region carConDiv */
+
+.carConDiv { /* What: Card Content Div. Why: The heading, scoreboard, and ring stack down the screen, clear of the floating bar. How: This fills the card with a centered column that never shrinks below its content, so a short screen scrolls instead, its bottom padding lifting it above the bar. */
+
+
+	align-items    : center;
+	display        : flex;
+	flex           : 1 0 auto;
+	flex-direction : column;
+	gap            : var( --spa-ver-m01 );                       /* Spacing Vertical Base Minus 1 = 11px */
+	padding        : var( --spa-ver-p01 ) var( --gut-sid-pad );  /* Spacing Vertical Base Plus 1 ~= 19.304px, Gutter Side Padding, about 19.304px - 44.876px */
+	padding-bottom : var( --car-bar-mar, var( --spa-ver-p01 ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Spacing Vertical Base Plus 1 ~= 19.304px */ /* What: Bar Clearing Padding. Why: The card page's floating bar covers the bottom of the screen. How: This lifts the content clear of it, falling back to the top padding's size. */
+	width          : 100%;
+
+
+}
+
+/* #region topRowDiv */
+
+.topRowDiv { /* What: Top Row Div. Why: The heading sits over the scoreboard. How: This stacks the two in a centered column. */
+
+
+	align-items    : center;
+	display        : flex;                 /* What: Flex Column. Why: The same two children become a row on a short, wide screen. How: This lays them out along one axis the variant below turns. */
+	flex-direction : column;
+	gap            : var( --spa-ver-m01 ); /* Spacing Vertical Base Minus 1 = 11px */
+	max-width      : 100%;
+
+
+}
+@media ( max-height : 640px ) and ( max-width : 1024px ) and ( orientation : landscape ) { /* What: Short Landscape Top Row Div. Why: A phone held sideways has little height to spare for the ring. How: This applies on a landscape screen 640px tall and 1,024px wide and below. */
+
+
+	.topRowDiv { /* What: Side By Side Top Row Div. Why: Stacked, the heading and scoreboard would take half a sideways phone's height. How: This sets them in one row instead. */
+
+
+		flex-direction : row;
+		gap            : var( --spa-hor-p02 ); /* Spacing Horizontal Base Plus 2 ~= 25.572px */
+
+
+	}
+
+
+}
+
+.gamTitHea { /* What: Game Title Heading. Why: The card is named for the game in comic lettering. How: This sets it in Bangers, growing with the screen, in white over a hard crimson shadow. */
+
+
+	color          : var( --bow-whi-col );                                     /* Border-War White Color = #FFFFFF */
+	font-family    : 'Bangers', var( --fon-fam-mai );                          /* Font Family Main = 'Syne', sans-serif */
+	font-size      : clamp( var( --fon-siz-p04 ), min( 7vw, 9vh ), var( --fon-siz-p06 ) ); /* Font Size Base Plus 4 ~= 33.876px, Font Size Base Plus 6 ~= 59.447px */ /* What: Fluid Heading Size. Why: A full-size heading crowds a phone, upright or on its side. How: This grows it with the screen's width and height between the two steps. */
+	font-weight    : 400;                                                      /* What: Regular Weight. Why: Bangers has no bold, and a heading's bold would draw a fake one. How: This keeps the font's own weight. */
+	letter-spacing : calc( var( --cdn-pow-011-rec ) * 1em );                   /* Core-Design-Number to the Power of 11 Reciprocal ~= 0.045em */
+	text-align     : center;
+	text-shadow    : 0 calc( var( --ver-rhy-m05 ) * 1rem ) 0 var( --bow-cri-col ); /* Vertical Rhythm Base Minus 5 ~= 3.572px, Border-War Crimson Color = #E8000D */
+
+
+}
+
+
+/* #region scoBoaDiv */
+
+.scoBoaDiv { /* What: Score Board Div. Why: The scores sit on an arena scoreboard. How: This lays KU's side, the label, and MU's side in a row of three on a near-black panel with a steel edge. */
+
+
+	align-items           : center;
+	background            : var( --bow-boa-col );                         /* Border-War Board Color = #0B0D14 */
+	border                : var( --bor-wid-xla ) solid var( --bow-pos-col ); /* Border Width Extra Large ~= 3.572px, Border-War Post Color = #9AA3B5 */
+	border-radius         : var( --rad-bor-med );                         /* Radius Border Medium = 11px */
+	column-gap            : var( --spa-hor-bas );                         /* Spacing Horizontal Base ~= 14.572px */
+	display               : grid;
+	grid-template-columns : 1fr auto 1fr;
+	max-width             : 100%;
+	padding               : var( --spa-ver-m02 ) var( --spa-hor-bas );    /* Spacing Vertical Base Minus 2 ~= 8.304px, Spacing Horizontal Base ~= 14.572px */
+
+
+}
+
+
+/* #region scoTeaDiv */
+
+.scoTeaDiv { /* What: Score Team Div. Why: A team's name and score sit side by side. How: This lines them up in a centered row. */
+
+
+	align-items     : center;
+	column-gap      : var( --spa-hor-m02 ); /* Spacing Horizontal Base Minus 2 ~= 8.304px */
+	display         : flex;                 /* What: Flex Row. Why: The name keeps its own width beside a number that changes width as it counts. How: This lays the two out as a row sized by their content. */
+	justify-content : center;
+
+
+}
+
+.teaNamSpa { /* What: Team Name Span. Why: Each side is named on a plate in its team's colors. How: This sets the name in Bangers on a small rounded plate, its colors set by its modifier. */
+
+
+	border-radius  : var( --rad-bor-xsm );                         /* Radius Border Extra Small ~= 3.572px */
+	font-family    : 'Bangers', var( --fon-fam-mai );              /* Font Family Main = 'Syne', sans-serif */
+	font-size      : var( --fon-siz-p02 );                         /* Font Size Base Plus 2 ~= 19.304px */
+	letter-spacing : calc( var( --cdn-pow-011-rec ) * 1em );       /* Core-Design-Number to the Power of 11 Reciprocal ~= 0.045em */
+	line-height    : var( --ver-rhy-m01 );                         /* Vertical Rhythm Base Minus 1 = 1 */
+	padding        : var( --spa-ver-m04 ) var( --spa-hor-m02 );    /* Spacing Vertical Base Minus 4 ~= 4.732px, Spacing Horizontal Base Minus 2 ~= 8.304px */
+
+
+}
+.teaNamSpa--kansas { /* What: Team Name Span Kansas. Why: KU's plate takes KU's colors. How: This sets white on blue. */
+
+
+	background : var( --bow-blu-col ); /* Border-War Blue Color = #0051BA */
+	color      : var( --bow-whi-col ); /* Border-War White Color = #FFFFFF */
+
+
+}
+.teaNamSpa--missouri { /* What: Team Name Span Missouri. Why: MU's plate takes MU's colors. How: This sets black on gold. */
+
+
+	background : var( --bow-gol-col ); /* Border-War Gold Color = #F1B82D */
+	color      : var( --bow-bla-col ); /* Border-War Black Color = #1A1A1A */
+
+
+}
+
+.teaScoSpa { /* What: Team Score Span. Why: The scores are the board's biggest thing, lit like its lights. How: This sets the number large in Bangers, in amber, centered in a box wide enough for two digits so the row doesn't shift as it counts. */
+
+
+	color       : var( --bow-led-col );                  /* Border-War Light Color = #FFB52E */
+	font-family : 'Bangers', var( --fon-fam-mai );       /* Font Family Main = 'Syne', sans-serif */
+	font-size   : var( --fon-siz-p05 );                  /* Font Size Base Plus 5 ~= 44.876px */
+	line-height : var( --ver-rhy-m01 );                  /* Vertical Rhythm Base Minus 1 = 1 */
+	min-width   : calc( var( --ver-rhy-p04 ) * 1rem );   /* Vertical Rhythm Base Plus 4 ~= 44.876px */
+	text-align  : center;
+
+
+}
+
+/* #endregion scoTeaDiv */
+
+.perLabSpa { /* What: Period Label Span. Why: The board says which part of the game the score is from. How: This sets the label in off-white Bangers capitals, centered in a box wide enough for its longest word so the row doesn't shift as it changes. */
+
+
+	color          : var( --bow-rop-col );                   /* Border-War Rope Color = #F4F4F4 */
+	font-family    : 'Bangers', var( --fon-fam-mai );        /* Font Family Main = 'Syne', sans-serif */
+	font-size      : var( --fon-siz-p01 );                   /* Font Size Base Plus 1 ~= 14.572px */
+	letter-spacing : calc( var( --cdn-pow-011-rec ) * 1em ); /* Core-Design-Number to the Power of 11 Reciprocal ~= 0.045em */
+	line-height    : var( --ver-rhy-m01 );                   /* Vertical Rhythm Base Minus 1 = 1 */
+	min-width      : calc( var( --ver-rhy-p05 ) * 1rem );    /* Vertical Rhythm Base Plus 5 ~= 59.447px */
+	text-align     : center;
+	text-transform : uppercase;
+
+
+}
+
+/* #endregion scoBoaDiv */
+
+/* #endregion topRowDiv */
+
+.scrReaPar { /* What: Screen Reader Paragraph. Why: Screen readers get the game's result in one line, which sighted visitors see played out. How: This uses the visually hidden technique, a one-pixel clipped box with literal values since none of them is spacing. */
+
+
+	border      : 0;
+	clip-path   : inset( 50% );
+	height      : 1px;
+	margin      : -1px;
+	overflow    : hidden;
+	padding     : 0;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+
+/* #region rinWraDiv */
+
+.rinWraDiv { /* What: Ring Wrap Div. Why: The ring takes whatever height the heading and scoreboard leave. How: This grows to fill the column, never shorter than the drawing needs to read and anchors the drawing placed inside it. */
+
+
+	flex       : 1 1 auto;
+	min-height : calc( var( --ver-rhy-p09 ) * 1rem ); /* Vertical Rhythm Base Plus 9 ~= 183.074px */
+	position   : relative;
+	width      : 100%;
+
+
+}
+
+
+/* #region rinSceSvg */
+
+.rinSceSvg { /* What: Ring Scene SVG. Why: The drawing has to fit whole in whatever space the wrap has. How: This fills the wrap, the drawing scaling to fit inside it, and outlines every shape in ink unless the shape says otherwise. */
+
+
+	height   : 100%;
+	inset    : 0;
+	position : absolute;
+	stroke   : var( --bow-ink-col ); /* Border-War Ink Color = #1B1B2A */
+	width    : 100%;
+
+
+}
+
+.kanFigGro { /* What: Kansas Fighter Group. Why: The shared arms and gloves take each fighter's own colors. How: This hands KU's fighter blue arms, the far one darker, and crimson gloves. */
+
+
+	--bow-arm-col : var( --bow-blu-col ); /* Border-War Blue Color = #0051BA */
+	--bow-far-col : var( --bow-nav-col ); /* Border-War Navy Color = #003D8C */
+	--bow-glo-col : var( --bow-cri-col ); /* Border-War Crimson Color = #E8000D */
+
+
+}
+
+.misFigGro { /* What: Missouri Fighter Group. Why: The shared arms and gloves take each fighter's own colors. How: This hands MU's fighter gold arms, the far one darker, and black gloves. */
+
+
+	--bow-arm-col : var( --bow-gol-col ); /* Border-War Gold Color = #F1B82D */
+	--bow-far-col : var( --bow-och-col ); /* Border-War Ochre Color = #C9941A */
+	--bow-glo-col : var( --bow-bla-col ); /* Border-War Black Color = #1A1A1A */
+
+
+}
+
+.comTexTex { /* What: Comic Text Text. Why: The drawing's words read like a comic book's, such as a punch's. How: This sets them in Bangers, their ink outline drawn behind the letters. */
+
+
+	font-family : 'Bangers', var( --fon-fam-mai ); /* Font Family Main = 'Syne', sans-serif */
+	paint-order : stroke;
+
+
+}
+
+/* #endregion rinSceSvg */
+
+/* #endregion rinWraDiv */
+
+/* #endregion carConDiv */
+
+/* #endregion bowCarDiv */
+
+
