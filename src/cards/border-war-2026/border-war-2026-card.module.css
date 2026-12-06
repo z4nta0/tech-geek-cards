@@ -11,7 +11,8 @@
  * bar. The ring's drawing scales to fit that space whole, so both fighters
  * show on a phone and a desktop alike. The card brings its own comic font,
  * declared here so it loads with the card, and its own colors, the two
- * teams' among them. Nothing here animates through CSS: the GSAP timeline
+ * teams' among them. The winner's cheer lies over the middle of the card in
+ * very big letters. Nothing here animates through CSS: the GSAP timeline
  * plays everything.
  *
  * @author z4nta0 <https://github.com/z4nta0>
@@ -305,6 +306,62 @@
 /* #endregion rinWraDiv */
 
 /* #endregion carConDiv */
+
+
+
+/* #region cheWraDiv */
+
+.cheWraDiv { /* What: Cheer Wrap Div. Why: The winner's cheer sits in the middle of the screen, over the fight. How: This covers the card, centers the cheer in it, and lets presses through to whatever is under it. */
+
+
+	display        : grid;
+	inset          : 0;
+	padding        : 0 var( --gut-sid-pad ); /* Gutter Side Padding, about 19.304px - 44.876px */
+	place-items    : center;
+	pointer-events : none;
+	position       : absolute;
+
+
+}
+
+.cheTexPar { /* What: Cheer Text Paragraph. Why: The cheer is the card's biggest lettering, sized to the screen's shorter side so it fills a phone and a desktop alike. How: This sets its pieces in a centered row of very big Bangers letters, their outline drawn behind them, its colors set by its modifier. */
+
+
+	-webkit-text-stroke : calc( var( --cdn-pow-008-rec ) * 1em ) var( --bow-str-col ); /* Core-Design-Number to the Power of 8 Reciprocal ~= 0.105em, Border-War Stroke Color, set by its modifier */
+	display             : flex;                                                       /* What: Flex Row. Why: KU's two words wrap onto two lines on a narrow screen, each keeping its own width, which grid can't do without fixed tracks. How: This lays the pieces out as a wrapping row. */
+	flex-wrap           : wrap;
+	font-family         : 'Bangers', var( --fon-fam-mai );                            /* Font Family Main = 'Syne', sans-serif */
+	font-size           : calc( var( --cdn-pow-011 ) * 1vmin );                       /* Core-Design-Number to the Power of 11 ~= 22.047vmin */
+	gap                 : 0 calc( var( --cdn-pow-005-rec ) * 1em );                   /* Core-Design-Number to the Power of 5 Reciprocal ~= 0.245em */
+	justify-content     : center;
+	letter-spacing      : calc( var( --cdn-pow-011-rec ) * 1em );                     /* Core-Design-Number to the Power of 11 Reciprocal ~= 0.045em */
+	line-height         : var( --ver-rhy-m01 );                                       /* Vertical Rhythm Base Minus 1 = 1 */
+	paint-order         : stroke;
+
+
+}
+.cheTexPar--kansas { /* What: Cheer Text Paragraph Kansas. Why: KU's cheer takes KU's colors. How: This sets crimson letters with a white outline. */
+
+
+	--bow-str-col : var( --bow-whi-col ); /* Border-War White Color = #FFFFFF */
+
+	color : var( --bow-cri-col ); /* Border-War Crimson Color = #E8000D */
+
+
+}
+.cheTexPar--missouri { /* What: Cheer Text Paragraph Missouri. Why: MU's cheer takes MU's colors and stays on one line as its characters slide in. How: This sets gold letters with a black outline, with no gap between the characters and no wrapping. */
+
+
+	--bow-str-col : var( --bow-bla-col ); /* Border-War Black Color = #1A1A1A */
+
+	color     : var( --bow-gol-col ); /* Border-War Gold Color = #F1B82D */
+	flex-wrap : nowrap;
+	gap       : 0;
+
+
+}
+
+/* #endregion cheWraDiv */
 
 /* #endregion bowCarDiv */
 

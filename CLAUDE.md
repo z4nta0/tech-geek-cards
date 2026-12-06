@@ -346,21 +346,34 @@ no sender, and shows this one game's real result only.
   rows are placeholders** (KU 74, MU 70) until the user gives the real
   scores; changing them means rebuilding the tile and link previews and the
   card's three screenshots in each engine.
+- **The winner's cheer** (asked for by the user 2026-12-06): the card ends
+  with the winner's cheer in very big letters over the middle of the screen,
+  sized from the screen's shorter side. If KU wins, "Rock Chalk!" grows from
+  nothing a word at a time, speeding up until it slams into place, the
+  content jolting under each word, and then rumbles without stopping. If MU
+  wins, "M-I-Z!" slides in from the right a character at a time, then swells
+  and settles over and over, like a chant. Under reduced motion the cheer
+  shows whole and still. It's hidden from screen readers, and the visually
+  hidden result line ends with it instead.
 - **Layout**: the heading and scoreboard sit over a ring that scales to fit
   the height left above the floating bar; on a landscape screen 640px tall
   and 1,024px wide and below, the heading sits beside the scoreboard. The
   winner's line is drawn inside the ring's SVG, over the fighters' heads.
 - **Screen readers** hear the heading and one visually hidden line with the
-  final score and the winner; the counting scoreboard and the ring are
-  hidden from them.
+  final score, the winner, and the cheer; the counting scoreboard, the ring,
+  and the drawn cheer are hidden from them.
 - **Font**: Bangers, Fontsource's Latin file, in the card's folder.
 - **Previews**: the link preview is `public/social/border-war-2026.jpg`, a
   JPEG at quality 80 (its PNG was about 349 KB), Birthday's quality taken
   without a lower one having been tried. The tile preview's original is
   captured at 1,024 by 576, at 1.875 times, with the floating bar hidden.
+  Both previews still show the card without its cheer, and are rebuilt with
+  the real scores, which decide which cheer shows.
 - **Tests**: the card's states are desktop, phone, and a phone held sideways
-  (844 by 390). The responsive layout check's text spill test now skips SVG
-  text, which has no box of its own.
+  (844 by 390). `tests/interaction/border-war.spec.ts` checks the cheer
+  arrives at the end of the fight and keeps moving, and shows whole and still
+  under reduced motion. The responsive layout check's text spill test now
+  skips SVG text, which has no box of its own.
 
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's

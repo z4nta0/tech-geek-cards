@@ -11,6 +11,7 @@ import { durSecFun } from '../../utils/rhythm.ts'; // What: Duration Second Func
 import { gsaEasFun } from '../../ui/gsap-ease.ts'; // What: GSAP Easing Function. Why: GSAP can't read the stylesheet's cubic-bezier curves on its own. How: This registers an easing token as a named GSAP ease.
 import { gsap      } from 'gsap';                  // What: GSAP. Why: The card plays as one timeline of score changes and punches. How: This is the animation library that builds and plays it.
 import { redMotFun } from '../../utils/motion.ts'; // What: Reduced Motion Function. Why: A visitor who asked for less motion should get the finished card at once. How: This reports whether reduced motion is on.
+import { rhyPixFun } from '../../utils/rhythm.ts'; // What: Rhythm Pixel Function. Why: The cheer's jolt and rumble move in pixels that sit on the rhythm. How: This returns a rhythm step's size in pixels.
 import { useGSAP   } from '@gsap/react';           // What: Use GSAP. Why: The timeline has to be built after the card renders and undone when it leaves. How: This GSAP hook runs it in a context it reverts on unmount.
 import { useRef    } from 'react';                 // What: Use Reference. Why: The timeline animates specific elements. How: Each animated element gets a ref.
 
@@ -34,9 +35,12 @@ import type { RefObject } from 'react'; // What: Reference Object. Why: A fighte
  * step the two trade punches: the side outscored in that stretch takes the
  * heavy one and gains a blemish. At the final score the winner raises both
  * gloves, and the loser sags with crossed-out eyes while stars and swirls
- * circle its head. The game's scores live in one list, GAM_STE_ARR, which the
- * whole fight is worked out from. Under reduced motion the card opens on its
- * finished scene.
+ * circle its head. Last, the winner's cheer fills the middle of the screen
+ * and keeps moving: "Rock Chalk!" slams in a word at a time and rumbles for
+ * KU, and "M-I-Z!" slides in a character at a time and swells like a chant
+ * for MU. The game's scores live in one list, GAM_STE_ARR, which the whole
+ * fight is worked out from. Under reduced motion the card opens on its
+ * finished scene, the cheer standing still.
  *
  * Sections:
  *  - Types
@@ -124,13 +128,15 @@ const HIT_POS_ARR : PoiPosTyp[] = [ { xcoNum : 212, ycoNum : 118 }, { xcoNum : 2
 const SHO_POS_ARR : PoiPosTyp[] = [ { xcoNum : 126, ycoNum : 168 }, { xcoNum : 134, ycoNum : 164 } ]; // What: Shoulder Position Array. Why: Each arm runs from its shoulder to its glove. How: This holds the near shoulder, then the far one.
 const VIC_POS_ARR : PoiPosTyp[] = [ { xcoNum : 64,  ycoNum : 82  }, { xcoNum : 178, ycoNum : 60  } ]; // What: Victory Position Array. Why: The winner raises both gloves high, one either side of its head. How: This holds where the near glove, then the far glove, ends up.
 
-const FIN_STE_OBJ = GAM_STE_ARR[ GAM_STE_ARR.length - 1 ];        // What: Final Step Object. Why: The final score decides the winner and is read out to screen readers. How: This is the list's last row.
-const KAN_WIN_BOO = FIN_STE_OBJ.kanNum > FIN_STE_OBJ.misNum;      // What: Kansas Wins Boolean. Why: The ending depends on who won. How: This is true when KU's final score is the higher one.
-const ORB_KIN_ARR = [ 'star', 'swirl', 'star', 'swirl', 'star' ]; // What: Orbit Kind Array. Why: Stars and swirls take turns around the loser's head. How: The orbit draws one shape per row, evenly spaced.
-const WIN_NAM_STR = KAN_WIN_BOO ? 'KU' : 'MU';                    // What: Winner Name String. Why: The card names the winner. How: This picks the winning side's name.
+const FIN_STE_OBJ = GAM_STE_ARR[ GAM_STE_ARR.length - 1 ];                                 // What: Final Step Object. Why: The final score decides the winner and is read out to screen readers. How: This is the list's last row.
+const KAN_WIN_BOO = FIN_STE_OBJ.kanNum > FIN_STE_OBJ.misNum;                               // What: Kansas Wins Boolean. Why: The ending depends on who won. How: This is true when KU's final score is the higher one.
+const CHE_LIN_STR = KAN_WIN_BOO ? 'Rock Chalk!' : 'M-I-Z!';                                // What: Cheer Line String. Why: The card ends on the winner's cheer, which screen readers hear too. How: This picks KU's "Rock Chalk!" or MU's "M-I-Z!".
+const CHE_PIE_ARR = KAN_WIN_BOO ? [ 'Rock', 'Chalk!' ] : [ 'M', '-', 'I', '-', 'Z', '!' ]; // What: Cheer Piece Array. Why: KU's cheer arrives a word at a time and MU's a character at a time. How: This splits the winner's cheer into the pieces the timeline brings in one by one.
+const ORB_KIN_ARR = [ 'star', 'swirl', 'star', 'swirl', 'star' ];                          // What: Orbit Kind Array. Why: Stars and swirls take turns around the loser's head. How: The orbit draws one shape per row, evenly spaced.
+const WIN_NAM_STR = KAN_WIN_BOO ? 'KU' : 'MU';                                             // What: Winner Name String. Why: The card names the winner. How: This picks the winning side's name.
 
-const FIN_SCO_STR = `Final score: KU ${ FIN_STE_OBJ.kanNum }, MU ${ FIN_STE_OBJ.misNum }. ${ WIN_NAM_STR } wins.`; // What: Final Score String. Why: Screen readers get the game's result in one line. How: This joins the final scores and the winner's name.
-const RES_LIN_STR = `${ WIN_NAM_STR } Wins!`;                                                                      // What: Result Line String. Why: The card names the winner at the end. How: This joins the winner's name and "Wins!".
+const FIN_SCO_STR = `Final score: KU ${ FIN_STE_OBJ.kanNum }, MU ${ FIN_STE_OBJ.misNum }. ${ WIN_NAM_STR } wins. ${ CHE_LIN_STR }`; // What: Final Score String. Why: Screen readers get the game's result in one line. How: This joins the final scores, the winner's name, and the winner's cheer.
+const RES_LIN_STR = `${ WIN_NAM_STR } Wins!`;                                                                                       // What: Result Line String. Why: The card names the winner at the end. How: This joins the winner's name and "Wins!".
 
 // #endregion Constants
 
@@ -913,15 +919,16 @@ function MisFigCom ( { figRefObj } : FigProTyp ) : JSX.Element {
  * in useGSAP, so leaving the card or replaying it reverts every tween. The
  * heading and the scoreboard sit at the top, and the ring fills the rest of
  * the screen above the card page's floating bar, with the winner's line
- * drawn over the fighters' heads. The scoreboard and the ring are
- * decoration, hidden from screen readers, which hear the heading and one
- * line giving the final score and the winner.
+ * drawn over the fighters' heads and the winner's cheer laid over the middle
+ * of the card. The scoreboard, the ring, and the cheer are decoration,
+ * hidden from screen readers, which hear the heading and one line giving the
+ * final score, the winner, and the cheer.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
  * @param props - This component does not use any props.
  *
- * @returns The card's heading, scoreboard, and ring.
+ * @returns The card's heading, scoreboard, ring, and cheer.
  *
  * @example
  * ```tsx
@@ -933,15 +940,17 @@ function MisFigCom ( { figRefObj } : FigProTyp ) : JSX.Element {
 function BowCarCom () : JSX.Element {
 
 
-	const carDivRef = useRef< HTMLDivElement >( null );  // What: Card Div Reference. Why: The timeline's cleanup is scoped to the card. How: This holds the card's root.
-	const kanBurRef = useRef< SVGGElement >( null );     // What: Kansas Burst Reference. Why: A burst flashes over KU's face when a heavy punch lands on it. How: This holds that burst.
-	const kanFigObj = useFigRefFun();                    // What: Kansas Fighter Object. Why: The timeline moves KU's fighter. How: This holds the refs of its animated parts.
-	const kanScoRef = useRef< HTMLSpanElement >( null ); // What: Kansas Score Reference. Why: KU's score counts up. How: This holds the scoreboard's KU number.
-	const misBurRef = useRef< SVGGElement >( null );     // What: Missouri Burst Reference. Why: A burst flashes over MU's face when a heavy punch lands on it. How: This holds that burst.
-	const misFigObj = useFigRefFun();                    // What: Missouri Fighter Object. Why: The timeline moves MU's fighter. How: This holds the refs of its animated parts.
-	const misScoRef = useRef< HTMLSpanElement >( null ); // What: Missouri Score Reference. Why: MU's score counts up. How: This holds the scoreboard's MU number.
-	const perLabRef = useRef< HTMLSpanElement >( null ); // What: Period Label Reference. Why: The scoreboard's label changes with each step. How: This holds the label.
-	const resGroRef = useRef< SVGGElement >( null );     // What: Result Group Reference. Why: The winner's line pops in at the end. How: This holds its group.
+	const carConRef = useRef< HTMLDivElement >( null );       // What: Card Content Reference. Why: The content jolts as each word of KU's cheer slams in. How: This holds the content column.
+	const carDivRef = useRef< HTMLDivElement >( null );       // What: Card Div Reference. Why: The timeline's cleanup is scoped to the card. How: This holds the card's root.
+	const cheParRef = useRef< HTMLParagraphElement >( null ); // What: Cheer Paragraph Reference. Why: The winner's cheer comes in piece by piece, then keeps moving as a whole. How: This holds the cheer.
+	const kanBurRef = useRef< SVGGElement >( null );          // What: Kansas Burst Reference. Why: A burst flashes over KU's face when a heavy punch lands on it. How: This holds that burst.
+	const kanFigObj = useFigRefFun();                         // What: Kansas Fighter Object. Why: The timeline moves KU's fighter. How: This holds the refs of its animated parts.
+	const kanScoRef = useRef< HTMLSpanElement >( null );      // What: Kansas Score Reference. Why: KU's score counts up. How: This holds the scoreboard's KU number.
+	const misBurRef = useRef< SVGGElement >( null );          // What: Missouri Burst Reference. Why: A burst flashes over MU's face when a heavy punch lands on it. How: This holds that burst.
+	const misFigObj = useFigRefFun();                         // What: Missouri Fighter Object. Why: The timeline moves MU's fighter. How: This holds the refs of its animated parts.
+	const misScoRef = useRef< HTMLSpanElement >( null );      // What: Missouri Score Reference. Why: MU's score counts up. How: This holds the scoreboard's MU number.
+	const perLabRef = useRef< HTMLSpanElement >( null );      // What: Period Label Reference. Why: The scoreboard's label changes with each step. How: This holds the label.
+	const resGroRef = useRef< SVGGElement >( null );          // What: Result Group Reference. Why: The winner's line pops in at the end. How: This holds its group.
 
 
 
@@ -960,9 +969,14 @@ function BowCarCom () : JSX.Element {
 	 * it lands on. When both scored the same, both land the heavy punch at
 	 * once. One step after the last, the winner raises its gloves, the loser
 	 * sags with its arms down and its eye crossed out, its stars and swirls
-	 * pop in and start circling, and the winner's line pops in. Under reduced
-	 * motion the timeline jumps straight to its end, and neither the bounce
-	 * nor the circling ever starts.
+	 * pop in and start circling, and the winner's line pops in. Two Base Plus
+	 * 5 steps after that line starts, the winner's cheer arrives over the
+	 * middle of the card. KU's grows from nothing a word at a time, speeding
+	 * up until it lands, the content jolting under each landing, and then
+	 * rumbles; MU's slides in from the right edge a character at a time and
+	 * then swells and settles, over and over, like a chant. Under reduced
+	 * motion the timeline jumps straight to its end, and the bounce, the
+	 * circling, and the cheer's rumble or chant never start.
 	 *
 	 * @author z4nta0 <https://github.com/z4nta0>
 	 *
@@ -1302,9 +1316,94 @@ function BowCarCom () : JSX.Element {
 
 
 
+		// #region Winner's Cheer
+
+		/**
+		 * border-war-2026-card.tsx = Winner's Cheer
+		 *
+		 * @summary
+		 * The cheer that ends the card. Its pieces come in one after
+		 * another on the timeline, so reduced motion's jump leaves them
+		 * all in place, while the rumble and the chant are endless and
+		 * built paused, like the bounce, for the motion branch below to
+		 * start once the last piece has landed.
+		 *
+		 * @author z4nta0 <https://github.com/z4nta0>
+		 *
+		*/
+
+		const chaScaNum = cdnPowFun( 1 );                               // What: Chant Scale Number. Why: A chanted cheer swells with each shout. How: This is the core design number, the size MU's cheer grows to. // Core-Design-Number to the Power of 1 ~= 1.325
+		const chePieArr = Array.from( cheParRef.current!.children );    // What: Cheer Piece Array. Why: The cheer comes in a piece at a time. How: This lists the cheer's spans. // What: Non-Null Note. Why: The cheer is rendered with the card. How: Its ref is set before this hook runs.
+		const cheStaNum = endStaNum + recDurNum + endDurNum * 2;        // What: Cheer Start Number. Why: The cheer follows the winner's line, once it has landed and held a beat. How: This is the line's start plus two ending durations, in seconds.
+		const jolDurNum = punOutNum / 2;                                // What: Jolt Duration Number. Why: A slam knocks the content down and back in an instant. How: This is half a punch's time each way, in seconds.
+		const jolPixNum = rhyPixFun( 'm02' );                           // What: Jolt Pixel Number. Why: The content drops a little under each slam. How: This is the Vertical Rhythm Base Minus 2 step, in pixels. // Vertical Rhythm Base Minus 2 ~= 8.304px
+		const pieDurNum = durSecFun( 'p03' );                           // What: Piece Duration Number. Why: Each piece of the cheer arrives quickly. How: This is the Base Plus 3 step, in seconds. // Duration Animation Base Plus 3 ~= 366.9ms
+		const pieGapNum = KAN_WIN_BOO ? durSecFun( 'p04' ) : burDurNum; // What: Piece Gap Number. Why: KU's two words land a beat apart, while MU's six characters follow each other closely. How: This is the Base Plus 4 step between KU's pieces and the Base Plus 1 step between MU's, in seconds. // Duration Animation Base Plus 4 ~= 486.1ms, Duration Animation Base Plus 1 ~= 209.1ms
+		const rumDurNum = durSecFun( 'm04' );                           // What: Rumble Duration Number. Why: A rumble shakes many times a second. How: This is the Base Minus 4 step a shake, in seconds. // Duration Animation Base Minus 4 ~= 51.3ms
+		const rumPixNum = rhyPixFun( 'm05' );                           // What: Rumble Pixel Number. Why: A rumble moves the cheer only slightly. How: This is the Vertical Rhythm Base Minus 5 step, the farthest a shake goes each way, in pixels. // Vertical Rhythm Base Minus 5 ~= 3.572px
+		const sliOffNum = carDivRef.current!.offsetWidth;               // What: Slide Offset Number. Why: MU's characters start past the card's right edge. How: This is the card's width, in pixels. // What: Non-Null Note. Why: The card's root is rendered with the card. How: Its ref is set before this hook runs.
+
+		const looStaNum = cheStaNum + ( chePieArr.length - 1 ) * pieGapNum + pieDurNum; // What: Loop Start Number. Why: The rumble or the chant starts once the whole cheer is in. How: This is the last piece's start plus its duration, in seconds.
+
+		const chaTimObj = gsap.timeline( { paused : true, repeat : -1, repeatDelay : pieDurNum } ); // What: Chant Timeline Object. Why: MU's cheer swells and settles over and over, like a crowd chanting it, but never under reduced motion. How: This builds a paused, endless timeline with a beat between shouts.
+
+		const rumTweObj = gsap.to( cheParRef.current, { // What: Rumble Tween Object. Why: KU's cheer rumbles once it has slammed in, but never under reduced motion. How: This builds a paused, endless tween that moves the cheer to a new random spot and tilt on every repeat.
+
+
+			duration      : rumDurNum, // What: Duration. Why: A rumble shakes many times a second. How: This is the rumble's duration.
+			ease          : 'none',    // What: Ease. Why: A shake has no time to ease. How: This uses no easing.
+			paused        : true,      // What: Paused. Why: The rumble starts only once the cheer is in. How: This builds it paused.
+			repeat        : -1,        // What: Repeat. Why: The cheer keeps rumbling. How: This repeats the shake endlessly.
+			repeatRefresh : true,      // What: Repeat Refresh. Why: Every shake goes somewhere new. How: This has each repeat read the random values again, starting from where the last shake ended.
+
+			rotation : () => gsap.utils.random( -1, 1 ),                 // What: Rotation. Why: A rumble tilts as well as moves. How: This picks a tilt of up to a degree either way.
+			x        : () => gsap.utils.random( -rumPixNum, rumPixNum ), // What: X. Why: A rumble moves side to side. How: This picks a spot up to the rumble's reach either way.
+			y        : () => gsap.utils.random( -rumPixNum, rumPixNum )  // What: Y. Why: A rumble moves up and down. How: This picks a spot up to the rumble's reach either way.
+
+
+		} );
+
+
+		chaTimObj.to( cheParRef.current, { duration : bleDurNum, scale : chaScaNum } );           // What: Chant Swell. Why: Each shout bursts out. How: This grows the cheer quickly, slowing as it peaks.
+		chaTimObj.to( cheParRef.current, { duration : pieDurNum, ease : inoEasStr, scale : 1 } ); // What: Chant Settle. Why: The cheer shrinks back between shouts. How: This eases it smoothly back to its own size.
+
+
+
+		gsap.set( chePieArr, { autoAlpha : 0 } ); // What: Cheer Hide Set. Why: The cheer shows only at the end. How: This hides every piece until the timeline shows it.
+
+
+
+		chePieArr.forEach( ( chePieEle, pieIndNum ) => { // What: Cheer Piece Loop. Why: The cheer's pieces come in one after another. How: This adds each piece's entrance to the timeline, a gap after the piece before.
+
+
+			const pieStaNum = cheStaNum + pieIndNum * pieGapNum; // What: Piece Start Number. Why: The pieces follow each other. How: This is the cheer's start plus a gap for each earlier piece, in seconds.
+
+
+			timLinObj.set( chePieEle, { autoAlpha : 1 }, pieStaNum ); // What: Piece Show Set. Why: A piece stays hidden until its turn, then arrives solid. How: This shows it at once as its entrance starts.
+
+
+			if ( KAN_WIN_BOO ) { // What: Kansas Cheer Check. Why: KU's words slam into the screen. How: This adds the word's growth and the jolt as it lands.
+
+
+				timLinObj.fromTo( chePieEle, { scale : 0 }, { duration : pieDurNum, ease : accEasStr, scale : 1 }, pieStaNum ); // What: Word Slam. Why: A word rushes at the screen and hits it. How: This grows it from nothing, speeding up until it stops dead at full size.
+
+				timLinObj.to( carConRef.current, { duration : jolDurNum, ease : 'none', repeat : 1, y : jolPixNum, yoyo : true }, pieStaNum + pieDurNum ); // What: Content Jolt. Why: The slam shakes everything under it. How: This knocks the content down and straight back as the word lands.
+
+
+			}
+
+			else timLinObj.fromTo( chePieEle, { x : sliOffNum }, { duration : pieDurNum, x : 0 }, pieStaNum ); // What: Character Slide. Why: MU's characters come in from the right, one at a time. How: This slides the character from past the card's right edge to its place, slowing as it arrives.
+
+
+		} );
+
+		// #endregion Winner's Cheer
+
+
+
 		if ( redMotBoo ) timLinObj.progress( 1 ); // What: Reduced Motion Jump. Why: A visitor who asked for less motion should see the finished card at once. How: This jumps the timeline to its end, running its label and score updates on the way.
 
-		else { // What: Motion Branch. Why: The bounce and the circling stars loop, so they run only with motion allowed. How: This starts the bounces now and schedules the ending's loop changes.
+		else { // What: Motion Branch. Why: The bounce, the circling stars, and the cheer's rumble or chant loop, so they run only with motion allowed. How: This starts the bounces now and schedules the ending's loop changes.
 
 
 			kanBobObj.play();                // What: Kansas Bob Start. Why: KU's fighter bounces from the start. How: This plays its paused bounce.
@@ -1312,6 +1411,7 @@ function BowCarCom () : JSX.Element {
 
 			timLinObj.call( () => { ( KAN_WIN_BOO ? misBobObj : kanBobObj ).pause(); }, [], endStaNum ); // What: Loser Bob Stop Call. Why: A dazed fighter stops bouncing, while the winner bounces on. How: This pauses the loser's bounce as the ending starts.
 			timLinObj.call( () => { orbTweObj.play(); }, [], endStaNum );                                // What: Orbit Start Call. Why: The stars and swirls circle once they appear. How: This plays the paused orbit as the ending starts.
+			timLinObj.call( () => { ( KAN_WIN_BOO ? rumTweObj : chaTimObj ).play(); }, [], looStaNum );  // What: Cheer Loop Start Call. Why: The cheer keeps moving once it's all in. How: This plays KU's rumble or MU's chant as the last piece lands.
 
 
 		}
@@ -1333,7 +1433,11 @@ function BowCarCom () : JSX.Element {
 		>{ /* What: Border-War Card Div Element. Why: The card fills the screen with a dark arena. How: This holds the card's content. */ }
 
 
-			<div className={ cssModObj.carConDiv }>{ /* What: Card Content Div Element. Why: The heading, scoreboard, and ring stack down the screen. How: This lays them out in a column clear of the floating bar. */ }
+			<div
+				ref={ carConRef }
+
+				className={ cssModObj.carConDiv }
+			>{ /* What: Card Content Div Element. Why: The heading, scoreboard, and ring stack down the screen. How: This lays them out in a column clear of the floating bar. */ }
 
 
 				<div className={ cssModObj.topRowDiv }>{ /* What: Top Row Div Element. Why: The heading and scoreboard stack on a tall screen and sit side by side on a short, wide one. How: This holds the two. */ }
@@ -1566,6 +1670,36 @@ function BowCarCom () : JSX.Element {
 
 
 				</div>
+
+
+			</div>
+
+
+
+			<div
+				className={ cssModObj.cheWraDiv }
+
+				aria-hidden='true'
+			>{ /* What: Cheer Wrap Div Element. Why: The winner's cheer sits in the middle of the screen, over the fight, and screen readers hear it in the result line instead. How: This covers the card and centers the cheer, hidden from screen readers. */ }
+
+
+				<p
+					ref={ cheParRef }
+
+					className={` ${ cssModObj.cheTexPar }   ${ KAN_WIN_BOO ? cssModObj.cheTexParKansas : cssModObj.cheTexParMissouri } `}
+				>{ /* What: Cheer Text Paragraph Element. Why: The card ends on the winner's cheer in very big letters. How: This holds the cheer's pieces in the winner's colors, which the timeline brings in and then keeps moving. */ }
+
+
+					{ CHE_PIE_ARR.map( ( chePieStr, pieIndNum ) => ( // What: Cheer Piece Map. Why: Each piece of the cheer arrives on its own. How: This draws a span per word of KU's cheer or per character of MU's.
+
+
+						<span key={ pieIndNum }>{ chePieStr }</span> // What: Cheer Piece Span Element. Why: The timeline moves each piece by itself. How: This holds one word or character.
+
+
+					))}
+
+
+				</p>
 
 
 			</div>
