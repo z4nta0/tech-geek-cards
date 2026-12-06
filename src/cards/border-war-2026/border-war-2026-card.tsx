@@ -913,9 +913,9 @@ function MisFigCom ( { figRefObj } : FigProTyp ) : JSX.Element {
  * in useGSAP, so leaving the card or replaying it reverts every tween. The
  * heading and the scoreboard sit at the top, and the ring fills the rest of
  * the screen above the card page's floating bar, with the winner's line
- * drawn over the fighters' heads. The scoreboard and the ring are decoration, hidden from screen
- * readers, which hear the heading and one line giving the final score and
- * the winner.
+ * drawn over the fighters' heads. The scoreboard and the ring are
+ * decoration, hidden from screen readers, which hear the heading and one
+ * line giving the final score and the winner.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -1091,7 +1091,7 @@ function BowCarCom () : JSX.Element {
 		 *
 		 * @example
 		 * ```ts
-		 * armMovFun(gloGroRef, sleGroRef, HIT_POS_ARR[0], 0.1, 'mot-acc-eas', 2) // => void
+		 * armMovFun(gloGroRef, sleGroRef, endPosObj, ...) // => void
 		 * ```
 		 *
 		*/
@@ -1116,10 +1116,10 @@ function BowCarCom () : JSX.Element {
 		 * punThrFun = Punch Throw Function
 		 *
 		 * @summary
-		 * Adds one punch to the timeline: the attacker's glove snaps out to the
-		 * target's face and returns to its guard, and as it lands the target
-		 * leans back and rights itself. A heavy punch uses the near glove and
-		 * rocks the target further; a jab uses the far glove.
+		 * Adds one punch to the timeline: the attacker's glove snaps out to
+		 * the target's face and returns to its guard, and as it lands the
+		 * target leans back and rights itself. A heavy punch uses the near
+		 * glove and rocks the target further; a jab uses the far glove.
 		 *
 		 * @author z4nta0 <https://github.com/z4nta0>
 		 *
@@ -1176,8 +1176,8 @@ function BowCarCom () : JSX.Element {
 		 *
 		 * @author z4nta0 <https://github.com/z4nta0>
 		 *
-		 * @param tarFigObj - Target Fighter Object: The refs of the fighter the
-		 *                    punch lands on.
+		 * @param tarFigObj - Target Fighter Object: The refs of the fighter
+		 *                    the punch lands on.
 		 * @param burGroRef - Burst Group Reference: The ref of the burst over
 		 *                    that fighter's face.
 		 * @param bleIndNum - Blemish Index Number: Which of the fighter's
