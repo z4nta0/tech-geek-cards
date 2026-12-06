@@ -149,6 +149,20 @@
 
 
 }
+@media ( max-width : 360px ) { /* What: Narrow Score Board Div. Why: Below about 350px wide the board's row is wider than the screen, which pushed MU's plate out of the board. How: This applies at 360px wide and below. */
+
+
+	.scoBoaDiv { /* What: Tightened Score Board Div. Why: The row has to fit a narrow phone. How: This narrows the gaps between its three parts and its side padding by two steps. */
+
+
+		column-gap : var( --spa-hor-m02 );                      /* Spacing Horizontal Base Minus 2 ~= 8.304px */
+		padding    : var( --spa-ver-m02 ) var( --spa-hor-m02 ); /* Spacing Vertical Base Minus 2 ~= 8.304px, Spacing Horizontal Base Minus 2 ~= 8.304px */
+
+
+	}
+
+
+}
 
 
 /* #region scoTeaDiv */
@@ -202,6 +216,20 @@
 	line-height : var( --ver-rhy-m01 );                  /* Vertical Rhythm Base Minus 1 = 1 */
 	min-width   : calc( var( --ver-rhy-p04 ) * 1rem );   /* Vertical Rhythm Base Plus 4 ~= 44.876px */
 	text-align  : center;
+
+
+}
+@media ( max-width : 360px ) { /* What: Narrow Team Score Span. Why: Below about 350px wide the board's row is wider than the screen. How: This applies at 360px wide and below. */
+
+
+	.teaScoSpa { /* What: Smaller Team Score Span. Why: The scores are the row's widest parts. How: This sets each number and its box one step smaller. */
+
+
+		font-size : var( --fon-siz-p04 );                /* Font Size Base Plus 4 ~= 33.876px */
+		min-width : calc( var( --ver-rhy-p03 ) * 1rem ); /* Vertical Rhythm Base Plus 3 ~= 33.876px */
+
+
+	}
 
 
 }
