@@ -99,8 +99,8 @@ type GamSteTyp = { kanNum : number, labStr : string, misNum : number }; // What:
  * each step after the first, the side that scored fewer points since the row
  * before takes the heavy punch and gains a blemish (both do when they scored
  * the same), and the side ahead in the last row wins. A fighter shows up to
- * three blemishes. The rows are placeholders until the real game's scores
- * are entered.
+ * three blemishes. The rows are the real game's scores, which KU won 97 to
+ * 64.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -110,10 +110,10 @@ const GAM_STE_ARR : GamSteTyp[] = [ // What: Game Step Array. Why: The scoreboar
 
 
 	{ kanNum : 0,  labStr : 'Tip-Off',  misNum : 0  }, // What: Tip-Off Step. Why: The game starts level. How: The scoreboard opens on this row.
-	{ kanNum : 18, labStr : '1st Half', misNum : 21 }, // What: First Half Step. Why: This is the score partway through the first half. How: The scoreboard counts up to it.
-	{ kanNum : 36, labStr : 'Halftime', misNum : 33 }, // What: Halftime Step. Why: This is the score at the half. How: The scoreboard counts up to it.
-	{ kanNum : 55, labStr : '2nd Half', misNum : 57 }, // What: Second Half Step. Why: This is the score partway through the second half. How: The scoreboard counts up to it.
-	{ kanNum : 74, labStr : 'Final',    misNum : 70 }  // What: Final Step. Why: This is the final score, which decides the winner. How: The scoreboard counts up to it, and the ending follows.
+	{ kanNum : 25, labStr : '1st Half', misNum : 14 }, // What: First Half Step. Why: This is the score partway through the first half. How: The scoreboard counts up to it.
+	{ kanNum : 43, labStr : 'Halftime', misNum : 34 }, // What: Halftime Step. Why: This is the score at the half. How: The scoreboard counts up to it.
+	{ kanNum : 70, labStr : '2nd Half', misNum : 51 }, // What: Second Half Step. Why: This is the score partway through the second half. How: The scoreboard counts up to it.
+	{ kanNum : 97, labStr : 'Final',    misNum : 64 }  // What: Final Step. Why: This is the final score, which decides the winner. How: The scoreboard counts up to it, and the ending follows.
 
 
 ];
@@ -1679,8 +1679,10 @@ function BowCarCom () : JSX.Element {
 			<div
 				className={ cssModObj.cheWraDiv }
 
+				data-preview-hide-layer=''
+
 				aria-hidden='true'
-			>{ /* What: Cheer Wrap Div Element. Why: The winner's cheer sits in the middle of the screen, over the fight, and screen readers hear it in the result line instead. How: This covers the card and centers the cheer, hidden from screen readers. */ }
+			>{ /* What: Cheer Wrap Div Element. Why: The winner's cheer sits in the middle of the screen, over the fight, and screen readers hear it in the result line instead. How: This covers the card and centers the cheer, hidden from screen readers, and its data-preview-hide-layer attribute lets the preview captures leave it out, so they show the fight. */ }
 
 
 				<p
