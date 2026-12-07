@@ -229,8 +229,8 @@ the family's fonts and colors.
 - **Occasions**: Birthday (orange), Family (berry: Mother's and Father's
   Day), and Holiday (blue: Fourth of July, Halloween, Thanksgiving, and
   Christmas).
-- **Sports occasion** (added by Claude 2026-12-06 with the Border War 2026
-  card, not yet confirmed by the user): a fourth occasion, Sports, whose tag
+- **Sports occasion** (added 2026-12-06 with the Border War 2026 card,
+  confirmed by the user the same day): a fourth occasion, Sports, whose tag
   is green, the color of a playing field, from the success role's tint and
   dark shades (`--suc-tin-col` #CFF3DC and `--suc-dar-col` #0F6B36), which
   this site fills in `styles.css` since the design package leaves them empty.
