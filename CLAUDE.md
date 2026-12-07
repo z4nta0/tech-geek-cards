@@ -229,6 +229,11 @@ the family's fonts and colors.
 - **Occasions**: Birthday (orange), Family (berry: Mother's and Father's
   Day), and Holiday (blue: Fourth of July, Halloween, Thanksgiving, and
   Christmas).
+- **Sports occasion** (added 2026-12-06 with the Border War 2026 card,
+  confirmed by the user the same day): a fourth occasion, Sports, whose tag
+  is green, the color of a playing field, from the success role's tint and
+  dark shades (`--suc-tin-col` #CFF3DC and `--suc-dar-col` #0F6B36), which
+  this site fills in `styles.css` since the design package leaves them empty.
 - **Holiday filters** (decided by the user 2026-11-14): besides the three
   occasions, the Gallery's filter offers each holiday on its own, in the order
   they fall in the year: Fourth of July, Halloween, Thanksgiving, and
@@ -313,6 +318,66 @@ and no sender.
   with no tap and none after one, a turn mid-play switches
   the layout without restarting, the set's size limits, and the sideways
   screen clearing the bar.
+
+## The Border War 2026 card
+Planned and decided with the user 2026-12-06, the day of the game, built on
+the `ku-mu-card` branch. A one-time card at `/border-war-2026` for the 2026
+Kansas and Missouri basketball game, titled "Border War 2026" (the user's
+choice over "KU vs. MU 2026"), listed under Sports. It takes no recipient and
+no sender, and shows this one game's real result only.
+- **The scene**: a cartoon boxing match in SVG under a scoreboard reading KU
+  and MU. A blue and crimson bird stands for KU and a gold and black tiger
+  for MU, in side profile with gloves up. The scoreboard steps through the
+  game's scores, and with each step the two trade punches; at the final the
+  winner raises both gloves and the loser sags with a crossed-out eye under
+  circling stars and swirls.
+- **The mascots** (decided by the user 2026-12-06): drawn close to the
+  schools' own, altered only slightly so they aren't exact copies, since the
+  site is for fun and makes no money. The user accepts full responsibility
+  for any claim, and if one comes, the art is changed at once and this route
+  isn't taken again. The drawings are our own, in the schools' colors, with
+  no school logo or lettering.
+- **One list drives the fight**: `GAM_STE_ARR` in
+  `cards/border-war-2026/border-war-2026-card.tsx` holds the score at each
+  moment the scoreboard shows. In each step, the side that scored fewer
+  points since the row before jabs first, then takes the other's heavy punch
+  and gains its next blemish (a black eye, a bandage, then a lump; both sides
+  when they scored the same), and the side ahead in the last row wins. The rows
+  are the real game's scores, given by the user 2026-12-06: KU 25, MU 14
+  partway through the first half, 43 to 34 at halftime, 70 to 51 partway
+  through the second half, and a 97 to 64 final, so MU lands the halftime
+  punch and KU the other three. Changing them means rebuilding the tile and
+  link previews and the card's three screenshots in each engine.
+- **The winner's cheer** (asked for by the user 2026-12-06): the card ends
+  with the winner's cheer in very big letters over the middle of the screen,
+  sized from the screen's shorter side. If KU wins, "Rock Chalk!" grows from
+  nothing a word at a time, speeding up until it slams into place, the
+  content jolting under each word, and then rumbles without stopping. If MU
+  wins, "M-I-Z!" slides in from the right a character at a time, then swells
+  and settles over and over, like a chant. Under reduced motion the cheer
+  shows whole and still. It's hidden from screen readers, and the visually
+  hidden result line ends with it instead.
+- **Layout**: the heading and scoreboard sit over a ring that scales to fit
+  the height left above the floating bar; on a landscape screen 640px tall
+  and 1,024px wide and below, the heading sits beside the scoreboard. The
+  winner's line is drawn inside the ring's SVG, over the fighters' heads.
+- **Screen readers** hear the heading and one visually hidden line with the
+  final score, the winner, and the cheer; the counting scoreboard, the ring,
+  and the drawn cheer are hidden from them.
+- **Font**: Bangers, Fontsource's Latin file, in the card's folder.
+- **Previews**: the link preview is `public/social/border-war-2026.jpg`, a
+  JPEG at quality 80 (its PNG was about 349 KB), Birthday's quality taken
+  without a lower one having been tried. The tile preview's original is
+  captured at 1,024 by 576, at 1.875 times, with the floating bar hidden.
+  Both previews show the finished fight without the cheer (decided by the
+  user 2026-12-06), which would cover the fighters: the cheer's wrap carries
+  `data-preview-hide-layer`, which the link preview script and the tile
+  capture hide.
+- **Tests**: the card's states are desktop, phone, and a phone held sideways
+  (844 by 390). `tests/interaction/border-war.spec.ts` checks the cheer
+  arrives at the end of the fight and keeps moving, and shows whole and still
+  under reduced motion. The responsive layout check's text spill test now
+  skips SVG text, which has no box of its own.
 
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's

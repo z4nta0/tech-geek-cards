@@ -197,6 +197,14 @@
 
 
 }
+.carTilArt[data-card-occasion-name='Sports'] .occTagSpa { /* What: Occasion Tag Span Sports. Why: Each occasion has its own color, and sports take the green of a playing field. How: This sets dark green text on a pale green pill. */
+
+
+	background : var( --suc-tin-col ); /* Success Tint Color = #CFF3DC */
+	color      : var( --suc-dar-col ); /* Success Dark Color = #0F6B36 */
+
+
+}
 
 .perTagSpa { /* What: Personalize Tag Span. Why: The name tag should read as a quieter note beside the occasion. How: This sets a dashed outline pill in muted mono capitals, the same size as the occasion tag. */
 

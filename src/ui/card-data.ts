@@ -26,7 +26,7 @@
 // #region Types
 
 type HolNamTyp = 'Christmas' | 'Fourth of July' | 'Halloween' | 'Thanksgiving'; // What: Holiday Name Type. Why: A Holiday card also belongs to one holiday the Gallery can filter by. How: This lists the holiday names.
-type OccNamTyp = 'Birthday' | 'Family' | 'Holiday';                             // What: Occasion Name Type. Why: Every card belongs to one occasion the Gallery can filter by. How: This lists the three occasion names.
+type OccNamTyp = 'Birthday' | 'Family' | 'Holiday' | 'Sports';                  // What: Occasion Name Type. Why: Every card belongs to one occasion the Gallery can filter by. How: This lists the occasion names.
 
 // #endregion Types
 
@@ -225,6 +225,25 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 
 	},
 
+	{ // What: Border War 2026 Card Row. Why: A one-time card plays the 2026 Kansas and Missouri basketball game as a cartoon boxing match. How: Its page plays the card full screen.
+
+
+		cusBoo : false,
+		froBoo : false,
+		holStr : null,
+		lisBoo : true,
+		occStr : 'Sports',
+		sluStr : 'border-war-2026',
+		socStr : 'border-war-2026.jpg',
+		titStr : 'Border War 2026',
+
+		altStr : 'The Border War 2026 card, a cartoon bird and tiger boxing in a ring under the final KU and MU score.',
+		desStr : 'The 2026 KU vs. MU basketball game as a cartoon boxing match, with the score ticking up as the punches fly.',
+		seaStr : 'Watch the 2026 Border War, KU vs. MU basketball, replayed as a cartoon boxing match, punch for punch with the score. Free.'
+
+
+	},
+
 	{ // What: Father's Day Special Card Row. Why: A playful second Father's Day card was never listed in TechGeek.support's gallery. How: It keeps its own address but stays out of the Gallery and Home.
 
 
@@ -271,7 +290,7 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 
 
 const HOL_NAM_ARR : HolNamTyp[] = [ 'Fourth of July', 'Halloween', 'Thanksgiving', 'Christmas' ]; // What: Holiday Name Array. Why: The Gallery's filter offers every holiday too, in the order they fall in the year. How: The filter renders a button for each, after the occasions.
-const OCC_NAM_ARR : OccNamTyp[] = [ 'Birthday', 'Family', 'Holiday' ];                            // What: Occasion Name Array. Why: The Gallery's filter offers every occasion in a fixed order. How: The filter renders a button for each, after "All".
+const OCC_NAM_ARR : OccNamTyp[] = [ 'Birthday', 'Family', 'Holiday', 'Sports' ];                  // What: Occasion Name Array. Why: The Gallery's filter offers every occasion in a fixed order. How: The filter renders a button for each, after "All".
 
 // #endregion Constants
 

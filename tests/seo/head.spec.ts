@@ -215,6 +215,17 @@ const PAG_HEA_ARR = [ // What: Page Head Array. Why: Every page's head is checke
 
 	},
 
+	{ // What: Border War 2026 Page Head Row. Why: This page is indexed under its own canonical address. How: This names its path, its title, and its canonical address.
+
+
+		canStr : `${ LIV_URL_STR }border-war-2026`,
+		heaBoo : true,
+		patStr : '/border-war-2026',
+		titStr : 'Border War 2026 Card | TechGeek.cards'
+
+
+	},
+
 	{ // What: Merry Christmas Page Head Row. Why: This page is indexed under its own canonical address. How: This names its path, its title, and its canonical address.
 
 

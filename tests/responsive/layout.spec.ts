@@ -70,6 +70,7 @@ const LAY_CAS_ARR : LayCasTyp[] = [ // What: Layout Case Array. Why: Every page 
 	{ ideStr : 'halloween',         menBoo : false, patStr : '/happy-halloween'       }, // What: Halloween Case. Why: The Halloween card's heading, ghosts, and pumpkins share the screen. How: This measures its finished scene, which reduced motion shows at once.
 	{ ideStr : 'thanksgiving',      menBoo : false, patStr : '/happy-thanksgiving'    }, // What: Thanksgiving Case. Why: The Thanksgiving card's illustrations and message stack on a phone. How: This measures its finished illustrations and message, which reduced motion shows at once.
 	{ ideStr : 'turkeys-away',      menBoo : false, patStr : '/turkeys-away'          }, // What: Turkeys Away Case. Why: The Turkeys Away card lays its lettering over a pixel scene that changes shape with the screen. How: This measures its finished studio, which reduced motion shows at once.
+	{ ideStr : 'border-war-2026',   menBoo : false, patStr : '/border-war-2026'       }, // What: Border War 2026 Case. Why: The Border War 2026 card's scoreboard and ring have to fit a phone. How: This measures its finished fight, which reduced motion shows at once.
 	{ ideStr : 'christmas-prank',   menBoo : false, patStr : '/merry-christmas-prank' }, // What: Christmas Prank Case. Why: The Christmas prank opens on a fake hacked screen no other card shows. How: This measures its finished snowy scene, which reduced motion shows at once.
 	{ ideStr : 'fathers-day-prank', menBoo : false, patStr : '/fathers-day-prank'     }, // What: Father's Day Prank Case. Why: The Father's Day prank shares the Family engine with its own photos and lines. How: This measures its finished greeting and mosaic, which reduced motion shows at once.
 	{ ideStr : 'menu',              menBoo : true,  patStr : '/'                      }  // What: Menu Case. Why: The open menu stacks the page links its own way. How: This measures the Home page with the menu open.
@@ -236,11 +237,12 @@ function layProFun () : string[] {
 
 
 		const bloBoxBoo = styCurObj.display !== 'inline';                                                                                                // What: Block Box Boolean. Why: An inline element has no box width to compare with. How: This checks it isn't inline.
+		const htmEleBoo = layCurEle instanceof HTMLElement;                                                                                              // What: HTML Element Boolean. Why: An SVG text element has no box of its own for its text to spill from. How: This checks the element is an HTML one.
 		const ownTexBoo = [ ...layCurEle.childNodes ].some( ( chiCurNod ) => chiCurNod.nodeType === Node.TEXT_NODE && !!chiCurNod.textContent?.trim() ); // What: Own Text Boolean. Why: Only an element holding text itself can spill it. How: This checks its direct children for text that isn't just whitespace.
 		const spiBoxBoo = texSpiFun( layCurEle ); // What: Spill Box Boolean. Why: Text running past its box has spilled out of it. How: This checks whether any line of the element's own text runs past an inner edge.
 		const visOveBoo = styCurObj.overflowX === 'visible';                                                                                             // What: Visible Overflow Boolean. Why: Content a box clips or scrolls on purpose isn't a spill. How: This checks the box shows its overflow.
 
-		const texSpiBoo = ownTexBoo && spiBoxBoo && visOveBoo && bloBoxBoo; // What: Text Spill Boolean. Why: All four together mean text has spilled out of its box. How: This combines them.
+		const texSpiBoo = ownTexBoo && spiBoxBoo && visOveBoo && bloBoxBoo && htmEleBoo; // What: Text Spill Boolean. Why: All five together mean text has spilled out of its box. How: This combines them.
 
 
 		if ( texSpiBoo ) proLisArr.push( `${ desEleFun( layCurEle ) } spills its text past its box` ); // What: Text Spill Check. Why: Text outside its box overlaps its neighbors or gets cut off. How: This records the element.
