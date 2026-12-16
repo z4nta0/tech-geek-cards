@@ -224,6 +224,45 @@ const STA_REC_ARR : StaRecTyp[] = [ // What: State Record Array. Why: The suites
 
 // #region Helpers
 
+// #region opePagFun
+
+/**
+ * opePagFun = Open Page Function
+ *
+ * @summary
+ * Loads a path and waits until the main landmark holds its page. The site
+ * renders once the page's code has loaded, which can be after the browser's
+ * load event, so a test that scrolled or measured right after the load could
+ * find no page there yet.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+ * @param curPagObj - Current Page Object: The Playwright page to load it in.
+ * @param rouPatStr - Route Path String: The path to load.
+ *
+ * @returns A promise that settles once the page has rendered, with no value.
+ *
+ * @example
+ * ```ts
+ * opePagFun(page, '/gallery') // => Promise<void>
+ * ```
+ *
+*/
+
+async function opePagFun ( curPagObj : Page, rouPatStr : string ) : Promise< void > {
+
+
+	await curPagObj.goto( rouPatStr ); // What: Page Load Call. Why: The page starts from a fresh load of its address. How: This opens the path on the suite's server.
+
+	await curPagObj.locator( '#main > *' ).first().waitFor( { state : 'attached' } ); // What: Page Render Wait. Why: The page's code can arrive after the load event. How: This waits until the main landmark holds the page.
+
+
+}
+
+// #endregion opePagFun
+
+
+
 // #region revPagFun
 
 /**
@@ -387,7 +426,7 @@ async function opeStaFun ( curPagObj : Page, staRecObj : StaRecTyp ) : Promise< 
 
 
 
-	await curPagObj.goto( staRecObj.patStr ); // What: Page Load Call. Why: Each state starts from a fresh load of its route. How: This opens the path on the suite's server.
+	await opePagFun( curPagObj, staRecObj.patStr ); // What: Page Open Call. Why: Each state starts from a fresh load of its route. How: This opens the path on the suite's server and waits for the page to render.
 
 
 	if ( staRecObj.redBoo ) await curPagObj.waitForFunction( () => !!document.querySelector( 'main [class*="carStaDiv"] > :not([class*="carLoaPar"])' ) ); // What: Card Mount Wait. Why: The card's code arrives on demand, and a card that mounts after reduced motion is lifted below would read the preference as off and play instead of opening finished. How: On a card's row, this waits until the stage holds something other than the loading message, found by the class names Vite keeps inside the hashed classes.
@@ -423,7 +462,7 @@ async function opeStaFun ( curPagObj : Page, staRecObj : StaRecTyp ) : Promise< 
 
 // #region Exports
 
-export { opeStaFun, STA_REC_ARR, type StaRecTyp }; // What: Named Exports. Why: The page suites share these states, their shape, and their opener. How: This exports the state list, its row type, and the helper that opens one.
+export { opePagFun, opeStaFun, STA_REC_ARR, type StaRecTyp }; // What: Named Exports. Why: The page suites share these states, their shape, and their openers. How: This exports the state list, its row type, and the helpers that open a page and a state.
 
 // #endregion Exports
 

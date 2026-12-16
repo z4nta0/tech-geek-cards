@@ -39,7 +39,7 @@ import type { JSX       } from 'react';      // What: JSX. Why: The component de
 
 // #region Components
 
-type CtcProTyp = { carRecObj : CarRecTyp, eagLoaBoo : boolean, onShaCarFun : ( carRecObj : CarRecTyp ) => void }; // What: Card-Tile-Component Props Type. Why: A tile shows one card, loads its preview when its page says, and hands "Share" presses back to its page. How: This types CarTilCom's props.
+type CtcProTyp = { carRecObj : CarRecTyp, eagLoaBoo : boolean, onShaCarFun : ( carRecObj : CarRecTyp ) => void, preSizStr : string }; // What: Card-Tile-Component Props Type. Why: A tile shows one card, loads its preview when and at the size its page says, and hands "Share" presses back to its page. How: This types CarTilCom's props.
 
 // #region CarTilCom
 
@@ -65,17 +65,21 @@ type CtcProTyp = { carRecObj : CarRecTyp, eagLoaBoo : boolean, onShaCarFun : ( c
  * @param props.onShaCarFun - On Share Card Function: Called with the card
  *                            when its "Share" button is pressed, so the page
  *                            can open its share dialog.
+ * @param props.preSizStr   - Preview Sizes String: How wide the tile's preview
+ *                            shows at each screen width on its page, as an
+ *                            image's sizes attribute reads it, so the browser
+ *                            picks the copy that fits.
  *
  * @returns The tile's article element.
  *
  * @example
  * ```tsx
- * CarTilCom({ carRecObj, eagLoaBoo, onShaCarFun }) // => <CarTilCom />
+ * CarTilCom({ carRecObj, eagLoaBoo, ... }) // => <CarTilCom />
  * ```
  *
 */
 
-function CarTilCom ( { carRecObj, eagLoaBoo, onShaCarFun } : CtcProTyp ) : JSX.Element {
+function CarTilCom ( { carRecObj, eagLoaBoo, onShaCarFun, preSizStr } : CtcProTyp ) : JSX.Element {
 
 
 	return (
@@ -97,13 +101,15 @@ function CarTilCom ( { carRecObj, eagLoaBoo, onShaCarFun } : CtcProTyp ) : JSX.E
 					<img
 						className={ cssModObj.staPreIma }
 
-						height='675' // What: Intrinsic Height. Why: The page shouldn't shift while the preview loads. How: This is the preview file's real height in pixels.
+						height='675' // What: Intrinsic Height. Why: The page shouldn't shift while the preview loads. How: This is the full preview file's real height in pixels.
 						loading={ eagLoaBoo ? 'eager' : 'lazy' } // What: Loading Choice. Why: A preview in view as the page opens shouldn't wait, while one further down can. How: This loads the preview at once when the page marks the tile as possibly in view, and lazily otherwise.
+						sizes={ preSizStr }
 						src={ carRecObj.imaStr }
-						width='1200' // What: Intrinsic Width. Why: The page shouldn't shift while the preview loads. How: This is the preview file's real width in pixels.
+						srcSet={ carRecObj.setStr }
+						width='1200' // What: Intrinsic Width. Why: The page shouldn't shift while the preview loads. How: This is the full preview file's real width in pixels.
 
 						alt={ carRecObj.altStr }
-					/>{ /* What: Stamp Preview Image Element. Why: A still of the card shows what it looks like. How: This shows the card's preview, at once or once it nears the screen, as its page decides. */ }
+					/>{ /* What: Stamp Preview Image Element. Why: A still of the card shows what it looks like. How: This shows the card's preview, at once or once it nears the screen, as its page decides, in the copy that fits the width its page gives. */ }
 
 
 				</div>

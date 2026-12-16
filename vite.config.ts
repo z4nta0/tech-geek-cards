@@ -10,11 +10,12 @@ import { CAR_DAT_ARR  } from './src/ui/card-data.ts'; // What: Card Data Array. 
 import { defineConfig } from 'vite';                  // What: Define Config. Why: Vite's config helper passes the config through with its types. How: This wraps VIT_CON_OBJ.
 import { readFile     } from 'node:fs/promises';      // What: Read File. Why: The card pages are copies of the built page. How: This reads the built index.html, _redirects, and _headers.
 import { resolve      } from 'node:path';             // What: Resolve. Why: The card pages are written beside the built index.html. How: This joins the build folder with each file name.
-import { writeFile    } from 'node:fs/promises';      // What: Write File. Why: Each card's page, the rewrite rules, and the noindex header rules are files in the build. How: This writes them.
+import { writeFile    } from 'node:fs/promises';      // What: Write File. Why: Each card's page, the rewrite rules, and the noindex header rules are files in the build. How: This writes them, and the site's summary for AI assistants.
 
 
 import type { CarDatTyp } from './src/ui/card-data.ts'; // What: Card Data Type. Why: A card's page is written from its data. How: This types the card carTagFun reads.
-import type { Plugin    } from 'vite';                  // What: Plugin. Why: The page minifier and the card pages are Vite plugins. How: This types their returns, which types their hooks.
+import type { Plugin    } from 'vite';                  // What: Plugin. Why: The config's own plugins are Vite plugins. How: This types their returns, which types their hooks.
+import type { Rollup    } from 'vite';                  // What: Rollup. Why: The raw pages load the files the build split out for them. How: This names the types of the bundle the build hands its plugins.
 
 // #endregion Imports
 
@@ -33,7 +34,12 @@ import type { Plugin    } from 'vite';                  // What: Plugin. Why: Th
  * copy of index.html carrying the card's title, description, and link preview
  * tags, since link scrapers read only a page's raw HTML: the dev server serves
  * each card's address that way, and the build writes the copies with the
- * rewrite rules that serve them. The dev server's file watcher stays off
+ * rewrite rules that serve them. Each card's page, and a copy of the page for
+ * each site page that loads its code as a file of its own, also asks for that
+ * page's files early, and the built page preloads the site's fonts. The build
+ * and the dev server both serve llms.txt, the site's summary for AI
+ * assistants, and every script ships with a source map, since the code is
+ * public. The dev server's file watcher stays off
  * folders that hold no app code, such as the test output. Every other setting
  * stays at Vite's default, including copying the files in public/ (such as
  * the crawler files) into the build untouched.
@@ -51,7 +57,12 @@ import type { Plugin    } from 'vite';                  // What: Plugin. Why: Th
 
 // #region Constants
 
-const LIV_URL_STR = 'https://techgeek.cards/'; // What: Live URL String. Why: Link preview tags need absolute addresses. How: Each card's address and image are built on the live site's root.
+const LIV_URL_STR = 'https://techgeek.cards/'; // What: Live URL String. Why: Link preview tags and the AI summary need absolute addresses. How: Each card's address and image are built on the live site's root.
+
+const CAR_DIR_OBJ : Record< string, string > = { 'merry-christmas' : 'christmas', 'merry-christmas-prank' : 'christmas' };                           // What: Card Directory Object. Why: A card's page loads its card's code early, and both Christmas cards play one component from a folder named differently from their addresses. How: This maps each such address to its card's folder in src/cards, and any other card's folder is its address.
+const CAR_FON_ARR : string[]                 = [ 'dm-mono-latin-500-normal', 'syne-latin-normal' ];                                                  // What: Card Font Array. Why: A card's page shows the site's design only in its floating bar, which uses two of the site's fonts. How: The raw pages plugin keeps only these names' preloads on a card's page.
+const PRE_FON_ARR : string[]                 = [ 'dm-mono-latin-400-normal', 'dm-mono-latin-500-normal', 'lora-latin-italic', 'syne-latin-normal' ]; // What: Preload Font Array. Why: Only the site's own four fonts show on a page's first paint, while each card's fonts load with its card. How: The font preload plugin preloads the built files these names open.
+const RAW_PAG_ARR : string[]                 = [ 'about', 'contact', 'gallery' ];                                                                    // What: Raw Page Array. Why: Each site page that loads its code as a file of its own gets a copy of the built page that asks for that file early. How: Each name is the page's address, its folder in src/pages, and its file there.
 
 // #endregion Constants
 
@@ -132,21 +143,21 @@ const carTagFun = ( htmTexStr : string, carDatObj : CarDatTyp ) : string => { //
 
 
 
-// #region carPagFun
+// #region fonPreFun
 
 /**
- * carPagFun = Card Pages Function
+ * fonPreFun = Font Preload Function
  *
  * @summary
- * Builds the Vite plugin that gives every card a page of its own. On the dev
- * server it rewrites the page it serves for a card's address, so during
- * development a card's page carries its own tags, as the built site does.
- * After a production build it writes one copy of the built index.html per
- * card, as <address>.html, through carTagFun, and puts a rewrite rule for each
- * card's address ahead of the site's catch-all in _redirects, so Netlify
- * serves the card's own page at its address, while every other path still
- * loads index.html. It also adds a noindex header rule for each unlisted card
- * to _headers, for crawlers that never run the page's script.
+ * Builds the Vite plugin that has the shipped page fetch the site's fonts
+ * alongside its stylesheet. The fonts are named only inside the stylesheet,
+ * so the browser otherwise finds them only once the stylesheet has arrived,
+ * a step later, and the text waits on them. For production builds only, this
+ * adds a preload of each font PRE_FON_ARR names to the page's head, in the
+ * CORS mode a font face fetches in, so the preload is the copy the page uses.
+ * The cards' own fonts are left out, since each loads only with its card.
+ * The site pages' copies start from this page, so they carry the preloads
+ * too, and a card's page keeps the two its floating bar shows.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -156,82 +167,93 @@ const carTagFun = ( htmTexStr : string, carDatObj : CarDatTyp ) : string => { //
  *
  * @example
  * ```ts
- * carPagFun() // => { closeBundle, configResolved, name, transformIndexHtml }
+ * fonPreFun() // => { apply, name, transformIndexHtml }
  * ```
  *
 */
 
-const carPagFun = () : Plugin => { // What: Card Pages Function. Why: Link scrapers read only a page's raw HTML, so each card needs a page of its own. How: This returns a plugin that serves and writes them.
+const fonPreFun = () : Plugin => ({ // What: Font Preload Function. Why: The text shouldn't wait for the stylesheet before its fonts start loading. How: This returns a build-only Vite plugin that preloads the site's fonts from the page itself.
 
 
-	let buiRecObj = { buiBoo : false, outStr : '' }; // What: Build Record Object. Why: The pages are written only after a production build, into its output folder. How: This holds whether the run is a build and where it writes, once Vite has resolved its config.
+	apply : 'build',        // What: Apply. Why: Only a build knows the fonts' hashed names. How: This runs the plugin only during a production build.
+	name  : 'font-preload', // What: Name. Why: Vite reports a plugin's warnings and errors under its name. How: This names the plugin.
+
+	transformIndexHtml : ( htmTexStr, cotIndObj ) => ({ // What: Transform Index HTML Hook. Why: The preload belongs in the page's head. How: This keeps the page and adds a tag for each of the site's fonts in the bundle.
 
 
-
-	return { // What: Plugin Return. Why: Vite runs each hook at its own stage. How: This returns the plugin's hooks.
-
-
-		name : 'card-pages', // What: Name. Why: Vite reports a plugin's warnings and errors under its name. How: This names the plugin.
-
-		closeBundle : async () => { // What: Close Bundle Hook. Why: The card pages copy the built page, which exists only once the build is written. How: This writes each card's page and its rewrite rules after the build.
+		html : htmTexStr, // What: HTML. Why: The page itself stays as it is. How: This hands it back unchanged.
+		tags : Object.keys( cotIndObj.bundle ?? {} ).filter( ( bunFilStr ) => bunFilStr.endsWith( '.woff2' ) && PRE_FON_ARR.some( ( preFonStr ) => bunFilStr.startsWith( `assets/${ preFonStr }-` ) ) ).map( ( bunFilStr ) => ({ attrs : { as : 'font', crossorigin : '', href : `/${ bunFilStr }`, rel : 'preload', type : 'font/woff2' }, injectTo : 'head' as const, tag : 'link' }) ) // What: Tags. Why: Each font the first paint shows should start loading with the page. How: This adds a preload link for each built font file a listed name opens, in the anonymous CORS mode a font face uses. // What: Type Assertion Note. Why: Vite's tag type takes only its named spots. How: The as const keeps 'head' a literal.
 
 
-			if ( !buiRecObj.buiBoo ) return; // What: Build Guard. Why: The dev server writes nothing. How: This returns early outside a build.
+	})
 
 
+});
 
-			const indHtmStr = await readFile( resolve( buiRecObj.outStr, 'index.html' ), 'utf8' );                                             // What: Index HTML String. Why: Every card page starts from the built page, bundle tags and all. How: This reads it.
-			const redPatStr = resolve( buiRecObj.outStr, '_redirects' );                                                                       // What: Redirects Path String. Why: The rewrite rules go into the built copy of _redirects. How: This is its path.
-			const redTexStr = await readFile( redPatStr, 'utf8' );                                                                             // What: Redirects Text String. Why: The card rules go ahead of the site's existing rules. How: This reads the built copy.
-			const carRulStr = CAR_DAT_ARR.map( ( carDatObj ) => `/${ carDatObj.sluStr }    /${ carDatObj.sluStr }.html    200` ).sort().join( '\n' ); // What: Card Rules String. Why: Each card's address has to serve its own page rather than index.html. How: This writes a rewrite rule per card, sorted by address, since each matches only its own.
-			const heaPatStr = resolve( buiRecObj.outStr, '_headers' );                                                                         // What: Headers Path String. Why: The unlisted cards' rules go into the built copy of _headers. How: This is its path.
-			const heaTexStr = await readFile( heaPatStr, 'utf8' );                                                                             // What: Headers Text String. Why: The card rules follow the site's existing rules. How: This reads the built copy.
-			const unlRulStr = CAR_DAT_ARR.filter( ( carDatObj ) => !carDatObj.lisBoo ).flatMap( ( carDatObj ) => [ `/${ carDatObj.sluStr }`, `/${ carDatObj.sluStr }.html` ] ).map( ( pagPatStr ) => `${ pagPatStr }\n\tX-Robots-Tag: noindex` ).sort().join( '\n' ); // What: Unlisted Rules String. Why: An unlisted card stays out of search even for crawlers that never run its script, which never see the card page's noindex tag. How: This writes a noindex header rule for each unlisted card's address and file name, sorted by address.
-
-
-			await Promise.all( CAR_DAT_ARR.map( ( carDatObj ) => writeFile( resolve( buiRecObj.outStr, `${ carDatObj.sluStr }.html` ), carTagFun( indHtmStr, carDatObj ) ) ) ); // What: Card Pages Write. Why: Each card needs its own page. How: This writes one tagged copy of the built page per card.
-
-			await writeFile( heaPatStr, `${ heaTexStr }\n\n\n# What: Unlisted Card Rules. Why: An unlisted card is made for one person and should stay out of search. How: These send a noindex header with each unlisted card's page.\n${ unlRulStr }\n` );        // What: Headers Write. Why: The unlisted cards' noindex rules join the site's headers. How: This appends them.
-			await writeFile( redPatStr, `# What: Card Page Rules. Why: Each card's address serves its own page, which carries its link preview. How: These rewrite each card's address to its page, ahead of the catch-all.\n${ carRulStr }\n\n\n\n${ redTexStr }` ); // What: Redirects Write. Why: The card rules must come before the catch-all, which would otherwise answer every card's address. How: This writes them ahead of the existing rules.
-
-
-		},
-
-		configResolved : ( conResObj ) => { // What: Config Resolved Hook. Why: The pages are written only after a build, into its output folder. How: This records both once Vite has resolved its config.
-
-
-			buiRecObj = { // What: Build Record Assignment. Why: closeBundle needs both. How: This stores whether this is a build and its output folder.
-
-
-				buiBoo : conResObj.command === 'build',                    // What: Build Boolean. Why: The dev server writes nothing. How: This is true only for a production build.
-				outStr : resolve( conResObj.root, conResObj.build.outDir ) // What: Output String. Why: The pages are written beside the built index.html. How: This is the build's resolved output folder.
-
-
-			};
-
-
-		},
-
-		transformIndexHtml : ( htmTexStr, cotIndObj ) => { // What: Transform Index HTML Hook. Why: On the dev server, a card's address should serve the card's own tags, as the built site does. How: This rewrites the page for a card's address and leaves every other page alone.
-
-
-			const reqSluStr = new URL( cotIndObj.originalUrl ?? '/', LIV_URL_STR ).pathname.slice( 1 ); // What: Requested Slug String. Why: The requested address names the card, if any. How: This reads the path without its slash or query.
-			const carDatObj = CAR_DAT_ARR.find( ( carCurObj ) => carCurObj.sluStr === reqSluStr );      // What: Card Data Object. Why: Only a card's address gets a card's tags. How: This finds the card, if the address names one.
+// #endregion fonPreFun
 
 
 
-			return carDatObj ? carTagFun( htmTexStr, carDatObj ) : htmTexStr; // What: Page Return. Why: Every other page keeps the Home page's tags. How: This returns the card's page or the page as it was.
+// #region llmTexFun
+
+/**
+ * llmTexFun = Large-Language-Model Text Function
+ *
+ * @summary
+ * Builds the site's llms.txt, a Markdown summary of the site for AI
+ * assistants, which can read it to learn what a site holds before they read
+ * its pages. It opens with the site's name and a one-line summary, then links
+ * each of the main pages with a line on what it holds, then each listed card
+ * with its own search description. The cards come from the card data, so the
+ * list never falls behind them, and the unlisted cards stay out.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+ * @param void - This function takes no parameters.
+ *
+ * @returns The file's text.
+ *
+ * @example
+ * ```ts
+ * llmTexFun() // => '# TechGeek.cards\n\n> Free animated greeting ...'
+ * ```
+ *
+*/
+
+const llmTexFun = () : string => { // What: Large-Language-Model Text Function. Why: AI assistants look for llms.txt to learn what a site holds. How: This writes the site's summary and links as Markdown.
 
 
-		}
+	const carLinArr = CAR_DAT_ARR.filter( ( carDatObj ) => carDatObj.lisBoo ).map( ( carDatObj ) => `- [${ carDatObj.titStr }](${ LIV_URL_STR }${ carDatObj.sluStr }): ${ carDatObj.seaStr }` ); // What: Card Line Array. Why: Each listed card has a page of its own worth opening. How: This links each one with its search description.
+
+	const pagLinArr = [ // What: Page Line Array. Why: Each main page gets a line saying what it holds. How: Each row is a Markdown link and its description.
 
 
-	};
+		`- [Home](${ LIV_URL_STR }): What the site is, a few cards picked at random, and how sending a card works.`,              // What: Home Line. Why: Home introduces the site. How: This links it.
+		`- [Gallery](${ LIV_URL_STR }gallery): Every listed card, with a search and a filter by occasion and holiday.`,           // What: Gallery Line. Why: The Gallery is the way into every listed card. How: This links it.
+		`- [About](${ LIV_URL_STR }about): Who makes the cards, how they're made, and the TechGeek sister sites.`,                // What: About Line. Why: A reader may want to know who's behind the cards. How: This links it.
+		`- [Contact](${ LIV_URL_STR }contact): The form and email address for questions, card ideas, and anything that's broken.` // What: Contact Line. Why: A reader may want to get in touch. How: This links it.
+
+
+	];
+
+
+
+	return `${ [ // What: Text Return. Why: The file reads as one Markdown document. How: This joins the title, the summary, and both lists with blank lines between them, and ends with a newline.
+
+
+		'# TechGeek.cards', // What: Title Line. Why: The llms.txt format opens with the site's name as its one top heading. How: This names the site.
+		'> Free animated digital greeting cards, coded by hand by z4nta0, that open in a browser and are shared by link.',                                                                  // What: Summary Line. Why: The format follows the title with a short summary in a quote. How: This sums the site up.
+		"Each card plays at its own address. Some show the recipient's name, given as ?name= in the link, and some also show the sender's, given as ?from=. Every card is free to send.", // What: Detail Line. Why: An assistant should know how a card is sent and made out to someone. How: This says so in a few sentences.
+		`## Pages\n\n${ pagLinArr.join( '\n' ) }`,                                                                                                                                              // What: Pages Section. Why: The main pages come first. How: This lists them under their own heading.
+		`## Cards\n\n${ carLinArr.join( '\n' ) }`                                                                                                                                               // What: Cards Section. Why: The cards are most of what the site holds. How: This lists them under their own heading.
+
+
+	].join( '\n\n' ) }\n`;
 
 
 };
 
-// #endregion carPagFun
+// #endregion llmTexFun
 
 
 
@@ -301,12 +323,240 @@ const minHtmFun = () : Plugin => ({ // What: Minify HTML Function. Why: index.ht
 
 
 
-const VIT_CON_OBJ = defineConfig({ // What: Vite Config Object. Why: Vite reads its whole configuration from this file's default export. How: This builds the config, including the minHtmFun plugin above.
+// #region modTagFun
+
+/**
+ * modTagFun = Module Tag Function
+ *
+ * @summary
+ * Builds the tags that have a raw page fetch the scripts and stylesheets its
+ * page needs while the app's own script is still loading: the page's code,
+ * and a card's on a card's page, each split out by the build, and the shared
+ * code they import. What the built page already loads, the app's own script,
+ * what it imports, and their stylesheets, is left out. A stylesheet is only
+ * fetched early here, not applied, so it never holds up the first paint, and
+ * the app applies it when it loads the page. The build stops if a module it's
+ * given has no script of its own, so a renamed file can't quietly drop its
+ * tags.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+ * @param bunOutObj - Bundle Output Object: The bundle the build wrote.
+ * @param modEndArr - Module End Array: The source files the page loads, each
+ *                    as the end of its path.
+ *
+ * @returns The preload tags, one per line.
+ *
+ * @example
+ * ```ts
+ * modTagFun(bunOutObj, ['/src/pages/about/about.tsx']) // => '<link ...>'
+ * ```
+ *
+*/
+
+const modTagFun = ( bunOutObj : Rollup.OutputBundle, modEndArr : string[] ) : string => { // What: Module Tag Function. Why: A slow phone shouldn't wait for the app's script before fetching the page's own. How: This lists the page's scripts and stylesheets as preload tags.
 
 
-	build   : { assetsInlineLimit : 0 },                                                                                    // What: Build. Why: Vite inlines any asset under 4 KB as a data: URI, which the Content-Security-Policy blocks as an image from another origin, hiding the bar's mark and the Family cards' heart mask. How: This turns inlining off, so every asset ships as its own file on the site's own origin.
+	const chuOutArr = Object.values( bunOutObj ).filter( ( bunIteObj ) => bunIteObj.type === 'chunk' );                                                                                   // What: Chunk Output Array. Why: Only the bundle's scripts are walked. How: This keeps its chunks, each of which lists its own stylesheets.
+	const entChuObj = chuOutArr.find( ( chuIteObj ) => chuIteObj.isEntry );                                                                                                               // What: Entry Chunk Object. Why: The built page already loads the app's own script. How: This finds it.
+	const fouFilSet = new Set< string >( [ entChuObj?.fileName ?? '', ...entChuObj?.imports ?? [] ] );                                                                                    // What: Found File Set. Why: A script the page already loads, or one already listed, isn't listed again. How: This starts with the app's script and its imports.
+	const appStySet = new Set( chuOutArr.flatMap( ( chuIteObj ) => fouFilSet.has( chuIteObj.fileName ) ? [ ...chuIteObj.viteMetadata?.importedCss ?? [] ] : [] ) );                       // What: App Style Set. Why: The built page already loads the app's own stylesheets. How: This gathers those of the app's script and its imports.
+	const pagFilArr = chuOutArr.filter( ( chuIteObj ) => modEndArr.some( ( modEndStr ) => chuIteObj.facadeModuleId?.endsWith( modEndStr ) ) ).map( ( chuIteObj ) => chuIteObj.fileName ); // What: Page File Array. Why: The page's own files are where the walk starts. How: This finds the script built from each module.
+	const styFilSet = new Set< string >();                                                                                                                                                // What: Style File Set. Why: Two scripts can share a stylesheet, which needs one tag. How: This gathers the page's stylesheets once each.
+
+	const tagFilArr : string[] = []; // What: Tag File Array. Why: Each script the page needs gets one tag. How: This gathers their names.
+
+
+
+	if ( pagFilArr.length !== modEndArr.length ) throw new Error( `The build should have a script of its own for each of ${ modEndArr.join( ', ' ) }, and has ${ pagFilArr.length }.` ); // What: Missing Script Guard. Why: A renamed page or card, or a changed split, would quietly drop the preloads. How: This stops the build, naming the modules.
+
+
+
+	while ( pagFilArr.length > 0 ) { // What: Import Walk Loop. Why: A split-out script may import shared code split out beside it. How: This takes each script in turn, lists it, and queues what it imports.
+
+
+		const chuFilStr = pagFilArr.pop()!; // What: Chunk File String. Why: Each script is handled once. How: This takes the next one. // What: Non-Null Note. Why: pop() allows undefined for an empty array. How: The loop runs only while the list holds a name.
+
+
+		if ( fouFilSet.has( chuFilStr ) ) continue; // What: Seen Guard. Why: A script is listed once, and the app's own aren't listed. How: This skips one already found.
+
+
+
+		const chuCurObj = chuOutArr.find( ( chuIteObj ) => chuIteObj.fileName === chuFilStr ); // What: Chunk Current Object. Why: The script's imports and stylesheets are needed too. How: This finds its chunk by its file name.
+
+
+		fouFilSet.add( chuFilStr ); // What: Found Add Call. Why: The script shouldn't be listed twice. How: This marks it found.
+
+		tagFilArr.push( chuFilStr );                   // What: Tag File Push. Why: The script gets a tag. How: This lists it.
+		pagFilArr.push( ...chuCurObj?.imports ?? [] ); // What: Imports Push. Why: What the script imports is needed too. How: This queues its imports.
+
+
+		for ( const styFilStr of chuCurObj?.viteMetadata?.importedCss ?? [] ) if ( !appStySet.has( styFilStr ) ) styFilSet.add( styFilStr ); // What: Style File Loop. Why: The page can't show until its stylesheets load too. How: This lists each one the app's own page doesn't already load.
+
+
+	}
+
+
+
+	return [ // What: Tags Return. Why: The tags go into the page's head. How: This builds a tag for each stylesheet and each script, in the CORS mode the app loads both in, so it reuses them, and joins them one per line.
+
+
+		...Array.from( styFilSet, ( styFilStr ) => `<link rel='preload' as='style' crossorigin href='/${ styFilStr }'>` ), // What: Style Tags Spread. Why: Each stylesheet is fetched early. How: This builds a preload tag for each.
+		...tagFilArr.map( ( tagFilStr ) => `<link rel='modulepreload' crossorigin href='/${ tagFilStr }'>` )               // What: Script Tags Spread. Why: Each script is fetched early. How: This builds a modulepreload tag for each.
+
+
+	].join( '\n' );
+
+
+};
+
+// #endregion modTagFun
+
+
+
+// #region rawPagFun
+
+/**
+ * rawPagFun = Raw Pages Function
+ *
+ * @summary
+ * Builds the Vite plugin that gives every card, and every site page that
+ * loads its code as a file of its own, a page of its own. On the dev server
+ * it rewrites the page it serves for a card's address, so during development
+ * a card's page carries its own tags, as the built site does, and it serves
+ * llms.txt from llmTexFun. After a production build it writes one copy of the
+ * built index.html per card, as <address>.html, through carTagFun, with
+ * modTagFun's tags for the card page's code and the card's own, and one copy
+ * per name in RAW_PAG_ARR, which keeps the Home page's tags and adds
+ * modTagFun's for that page's code. It puts a rewrite rule for each of those
+ * addresses ahead of the site's other rules in _redirects, so Netlify serves
+ * each one's own page, while every other path still loads index.html. It
+ * also adds a noindex header rule for each unlisted card to _headers, for
+ * crawlers that never run the page's script, and writes llms.txt.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+ * @param void - This function takes no parameters.
+ *
+ * @returns The plugin object, for the config's plugins array.
+ *
+ * @example
+ * ```ts
+ * rawPagFun() // => the plugin object
+ * ```
+ *
+*/
+
+const rawPagFun = () : Plugin => { // What: Raw Pages Function. Why: Link scrapers read only a page's raw HTML, and a browser can only start early on the files it names. How: This returns a plugin that serves and writes a page per card and per split-out site page.
+
+
+	let rooDirStr = ''; // What: Root Directory String. Why: The build's output folder is resolved from the project's root. How: This holds the root once Vite has resolved its config.
+
+	let bunRecObj : { bunOutObj : Rollup.OutputBundle, outStr : string } | undefined; // What: Bundle Record Object. Why: The pages are written only after a production build, into its output folder, and load files whose built names carry hashes. How: This holds the build's bundle and output folder once a build has made them, and stays undefined on the dev server.
+
+
+
+	return { // What: Plugin Return. Why: Vite runs each hook at its own stage. How: This returns the plugin's hooks.
+
+
+		name : 'raw-pages', // What: Name. Why: Vite reports a plugin's warnings and errors under its name. How: This names the plugin.
+
+		closeBundle : async () => { // What: Close Bundle Hook. Why: The pages copy the built page, which exists only once the build is written. How: This writes each card's page, each split-out site page's, the AI summary, the rewrite rules, and the noindex header rules after the build.
+
+
+			const bunCurObj = bunRecObj; // What: Bundle Current Object. Why: The pages are written inside callbacks, where TypeScript can't see the build guard still holds. How: This keeps the record as it is now.
+
+
+			if ( !bunCurObj ) return; // What: Build Guard. Why: The dev server writes nothing, and nor does a build that failed before making its bundle. How: This returns early without one.
+
+
+
+			const indHtmStr = await readFile( resolve( bunCurObj.outStr, 'index.html' ), 'utf8' );                                                           // What: Index HTML String. Why: Every page starts from the built page, bundle tags and all. How: This reads it.
+			const carHtmStr = indHtmStr.replace( /<link as="font"[^>]*>\n?/g, ( preTagStr ) => CAR_FON_ARR.some( ( carFonStr ) => preTagStr.includes( `/${ carFonStr }-` ) ) ? preTagStr : '' ); // What: Card HTML String. Why: A card's page shows only its floating bar from the site's design, so preloading the site's other fonts there would download fonts the page never shows. How: This is the built page with only the bar's fonts' preloads left.
+			const redPatStr = resolve( bunCurObj.outStr, '_redirects' );                                                                                     // What: Redirects Path String. Why: The rewrite rules go into the built copy of _redirects. How: This is its path.
+			const redTexStr = await readFile( redPatStr, 'utf8' );                                                                                           // What: Redirects Text String. Why: The page rules go ahead of the site's existing rules. How: This reads the built copy.
+			const carRulStr = CAR_DAT_ARR.map( ( carDatObj ) => `/${ carDatObj.sluStr }    /${ carDatObj.sluStr }.html    200` ).sort().join( '\n' );        // What: Card Rules String. Why: Each card's address has to serve its own page rather than index.html. How: This writes a rewrite rule per card, sorted by address, since each matches only its own.
+			const pagRulStr = RAW_PAG_ARR.map( ( rawPagStr ) => `/${ rawPagStr }    /${ rawPagStr }.html    200` ).join( '\n' );                             // What: Page Rules String. Why: Each split-out site page's address has to serve its own copy rather than index.html. How: This writes a rewrite rule per page.
+			const heaPatStr = resolve( bunCurObj.outStr, '_headers' );                                                                                       // What: Headers Path String. Why: The unlisted cards' rules go into the built copy of _headers. How: This is its path.
+			const heaTexStr = await readFile( heaPatStr, 'utf8' );                                                                                           // What: Headers Text String. Why: The card rules follow the site's existing rules. How: This reads the built copy.
+			const unlRulStr = CAR_DAT_ARR.filter( ( carDatObj ) => !carDatObj.lisBoo ).flatMap( ( carDatObj ) => [ `/${ carDatObj.sluStr }`, `/${ carDatObj.sluStr }.html` ] ).map( ( pagPatStr ) => `${ pagPatStr }\n\tX-Robots-Tag: noindex` ).sort().join( '\n' ); // What: Unlisted Rules String. Why: An unlisted card stays out of search even for crawlers that never run its script, which never see the card page's noindex tag. How: This writes a noindex header rule for each unlisted card's address and file name, sorted by address.
+
+
+			await Promise.all( CAR_DAT_ARR.map( ( carDatObj ) => writeFile( resolve( bunCurObj.outStr, `${ carDatObj.sluStr }.html` ), carTagFun( carHtmStr, carDatObj ).replace( '</head>', `${ modTagFun( bunCurObj.bunOutObj, [ '/src/pages/card/card.tsx', `/src/cards/${ CAR_DIR_OBJ[ carDatObj.sluStr ] ?? carDatObj.sluStr }/${ CAR_DIR_OBJ[ carDatObj.sluStr ] ?? carDatObj.sluStr }-card.tsx` ] ) }\n</head>` ) ) ) ); // What: Card Pages Write. Why: Each card needs its own page, which fetches the card page's code and the card's own early. How: This writes one tagged copy of the built page per card, preloading only the bar's fonts and with the tags for its files at the end of its head.
+			await Promise.all( RAW_PAG_ARR.map( ( rawPagStr ) => writeFile( resolve( bunCurObj.outStr, `${ rawPagStr }.html` ), indHtmStr.replace( '</head>', `${ modTagFun( bunCurObj.bunOutObj, [ `/src/pages/${ rawPagStr }/${ rawPagStr }.tsx` ] ) }\n</head>` ) ) ) );                                                                                                                                         // What: Site Pages Write. Why: A split-out site page's code would otherwise wait for the app's script. How: This writes each one a copy of the built page that fetches its files early.
+
+			await writeFile( resolve( bunCurObj.outStr, 'llms.txt' ), llmTexFun() ); // What: AI Summary Write. Why: AI assistants look for llms.txt at the site's root. How: This writes the site's summary into the build.
+			await writeFile( heaPatStr, `${ heaTexStr }\n\n\n# What: Unlisted Card Rules. Why: An unlisted card is made for one person and should stay out of search. How: These send a noindex header with each unlisted card's page.\n${ unlRulStr }\n` ); // What: Headers Write. Why: The unlisted cards' noindex rules join the site's headers. How: This appends them.
+			await writeFile( redPatStr, `# What: Card Page Rules. Why: Each card's address serves its own page, which carries its link preview and fetches its files early. How: These rewrite each card's address to its page, ahead of the catch-all.\n${ carRulStr }\n\n\n\n# What: Site Page Rules. Why: Each site page that loads its code as a file of its own has a copy of the page that fetches that file early. How: These rewrite each one's address to its copy, ahead of the catch-all.\n${ pagRulStr }\n\n\n\n${ redTexStr }` ); // What: Redirects Write. Why: The pages' rules must come before the catch-all, which would otherwise answer their addresses. How: This writes them ahead of the existing rules.
+
+
+		},
+
+		configResolved : ( conResObj ) => { // What: Config Resolved Hook. Why: The build's output folder is resolved from the project's root. How: This records the root once Vite has resolved its config.
+
+
+			rooDirStr = conResObj.root; // What: Root Directory Assignment. Why: generateBundle needs it. How: This stores the project's root.
+
+
+		},
+
+		configureServer : ( serInsObj ) => { // What: Configure Server Hook. Why: The dev server should serve the llms.txt the build writes, so it matches what ships. How: This answers its address itself, ahead of Vite's own file serving.
+
+
+			serInsObj.middlewares.use( ( reqInsObj, resInsObj, nexMidFun ) => { // What: AI Summary Middleware. Why: No llms.txt file exists in public/, since it's built from the card data. How: This answers its address with the summary, as text, and passes every other request on.
+
+
+				if ( reqInsObj.url !== '/llms.txt' ) return nexMidFun(); // What: Other Request Guard. Why: Only llms.txt is answered here. How: This hands any other request on.
+
+
+
+				resInsObj.setHeader( 'Content-Type', 'text/plain; charset=utf-8' ); // What: Content Type Header. Why: The file is plain text, as Netlify serves it. How: This marks the reply.
+
+				resInsObj.end( llmTexFun() ); // What: AI Summary Reply. Why: The reply carries every page and listed card. How: This sends the summary.
+
+
+			} );
+
+
+		},
+
+		generateBundle : ( outOptObj, genBunObj ) => { // What: Generate Bundle Hook. Why: The pages load files the build names, and are written into its output folder. How: This keeps the bundle and the folder for closeBundle.
+
+
+			bunRecObj = { bunOutObj : genBunObj, outStr : resolve( rooDirStr, outOptObj.dir ?? 'dist' ) }; // What: Bundle Record Assignment. Why: closeBundle needs both. How: This stores the bundle and the build's output folder. // What: Bundle Output Object. Why: Each page's files are found in it. How: This is the bundle the build made. // What: Output String. Why: The pages sit beside the built index.html. How: This is the build's folder, as a full path.
+
+
+		},
+
+		transformIndexHtml : ( htmTexStr, cotIndObj ) => { // What: Transform Index HTML Hook. Why: On the dev server, a card's address should serve the card's own tags, as the built site does. How: This rewrites the page for a card's address and leaves every other page alone.
+
+
+			const reqSluStr = new URL( cotIndObj.originalUrl ?? '/', LIV_URL_STR ).pathname.slice( 1 ); // What: Requested Slug String. Why: The requested address names the card, if any. How: This reads the path without its slash or query.
+			const carDatObj = CAR_DAT_ARR.find( ( carCurObj ) => carCurObj.sluStr === reqSluStr );      // What: Card Data Object. Why: Only a card's address gets a card's tags. How: This finds the card, if the address names one.
+
+
+
+			return carDatObj ? carTagFun( htmTexStr, carDatObj ) : htmTexStr; // What: Page Return. Why: Every other page keeps the Home page's tags. How: This returns the card's page or the page as it was.
+
+
+		}
+
+
+	};
+
+
+};
+
+// #endregion rawPagFun
+
+
+
+const VIT_CON_OBJ = defineConfig({ // What: Vite Config Object. Why: Vite reads its whole configuration from this file's default export. How: This builds the config, including the plugins above.
+
+
+	build   : { assetsInlineLimit : 0, sourcemap : true },                                                                  // What: Build. Why: Vite inlines any asset under 4 KB as a data: URI, which the Content-Security-Policy blocks as an image from another origin, hiding the bar's mark and the Family cards' heart mask, and a live error is easier to trace in readable source, which is public on GitHub already. How: This turns inlining off, so every asset ships as its own file on the site's own origin, and writes a source map beside each script, which browsers fetch only for their developer tools.
 	css     : { modules : { localsConvention : 'camelCaseOnly' } },                                                         // What: CSS. Why: CSS modules expose each class name as a camelCase key only, so every module reads the same way, per the CSS modules rules. How: This sets the locals convention.
-	plugins : [ reaPluFun(), minHtmFun(), carPagFun() ],                                                                    // What: Plugins. Why: Vite builds the site through these plugins, in this order. How: This lists React, the page minifier, and the card pages.
+	plugins : [ reaPluFun(), fonPreFun(), minHtmFun(), rawPagFun() ],                                                       // What: Plugins. Why: Vite builds the site through these plugins, in this order. How: This lists React, the font preload, the page minifier, and the raw pages, which copy the page after the minifier has compacted it.
 	server  : { watch : { ignored : [ '**/*.log', '**/design/images/originals/**', '**/dist/**', '**/tests/output/**' ] } } // What: Server. Why: A test run writes thousands of trace frames into the test output, which kept every dev server watching the project busy for hours (measured 2026-11-13), and none of these folders hold app code. How: This keeps the file watcher off logs, the image originals, the build, and the test output.
 
 

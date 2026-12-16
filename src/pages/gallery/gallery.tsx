@@ -307,6 +307,8 @@ function GalPagCom () : JSX.Element {
 										carRecObj={ carRecObj }
 										eagLoaBoo={ carIndNum < 9 } // What: Eager Loading Choice. Why: The grid's first three rows of three can be in view as the page opens, as on a monitor turned upright, while later tiles start further down. How: This loads the first nine tiles' previews at once and the rest lazily.
 
+										preSizStr='(max-width: 640px) calc(100vw - 53px), (max-width: 1024px) 43vw, (max-width: 1440px) 29vw, 418px' // What: Preview Sizes String. Why: The browser picks a preview's copy before it lays the page out, so it has to be told how wide the tile shows. How: This gives the widths measured for the grid's one, two, and three tiles across, the first as the screen less the page's side room, which is closer than a share of the screen and lets a phone take the 640px copy, and the last capped where the content stops growing.
+
 										onShaCarFun={ setShaCarObj }
 									/> // What: Card Tile Component. Why: Each card shows as a tile. How: This renders the card's tile, its "Share" opening the dialog for it.
 

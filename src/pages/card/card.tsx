@@ -7,10 +7,13 @@ import cssModObj from './card.module.css';                        // What: CSS M
 import marSvgUrl from 'techgeek-design/assets/brand/favicon.svg'; // What: Mark SVG URL. Why: The floating bar shows the design package's hexagon mark, which stands in for the wordmark at 640px and below. How: This is the design package's mark, fingerprinted by Vite.
 
 
+import { carLodFun       } from '../../ui/cards.ts';                      // What: Card Load Function. Why: A card's code is a file of its own. How: CarPlaCom reads the card's component from the promise this gives.
+import { createElement   } from 'react';                                  // What: Create Element. Why: A card's component arrives as a value rather than a name JSX can use as a tag. How: CarPlaCom builds the card's element with it.
 import { Link            } from 'react-router';                           // What: Link. Why: The floating bar moves to the Home page and the Gallery without a full page load. How: This renders those two links.
 import { modCliFun       } from '../../ui/section-link.ts';               // What: Modified Click Function. Why: The skip link leaves a Ctrl, Cmd, Shift, Alt, or middle click to the browser. How: Its click handler returns early when this reports such a click.
 import { ShaDiaCom       } from '../../ui/share-dialog.tsx';              // What: Share Dialog Component. Why: Someone viewing a card can send it on. How: The page mounts it when "Share" is pressed.
 import { Suspense        } from 'react';                                  // What: Suspense. Why: A card's code loads the first time its page opens. How: This shows the loading message until it arrives.
+import { use             } from 'react';                                  // What: Use. Why: A card waits for its code the first time. How: CarPlaCom reads the card's loading promise with it.
 import { useLocation     } from 'react-router';                           // What: Use Location. Why: The share dialog's preview link can open the card's own page again. How: The page reads the location's key, which changes on every navigation.
 import { usePagDesFun    } from 'techgeek-design/ui/page-description.ts'; // What: Use Page Description Function. Why: Each card's search description differs from the Home page's. How: The page calls it to swap the one description tag's text while it shows.
 import { useSearchParams } from 'react-router';                           // What: Use Search Parameters. Why: The share dialog should start with the names the card is showing. How: The page reads them from its address.
@@ -36,7 +39,7 @@ import type { JSX       } from 'react';             // What: JSX. Why: The compo
  * opens the share dialog for this card. The page sets its own title and
  * description, and either its canonical address (a listed card) or a noindex
  * tag (an unlisted one). The card's code arrives on demand, so a short loading
- * message shows until it has.
+ * message shows until it has, when the page opens from inside the site.
  *
  * Sections:
  *  - Components
@@ -49,6 +52,45 @@ import type { JSX       } from 'react';             // What: JSX. Why: The compo
 
 
 // #region Components
+
+type ClcProTyp = { carSluStr : string }; // What: Card-Play-Component Props Type. Why: The card to play is named by its address. How: This types CarPlaCom's props, its middle letter taken from Play since CarPagCom's props hold the usual name.
+
+// #region CarPlaCom
+
+/**
+ * CarPlaCom = Card Play Component
+ *
+ * @summary
+ * Plays one card: it reads the card's component from the card's loading
+ * promise and renders it. A card whose code has already loaded renders at
+ * once, and one still loading suspends, so the Suspense around it shows its
+ * fallback until the code arrives.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+ * @param props.carSluStr - Card Slug String: The card's address, without its
+ *                          slash.
+ *
+ * @returns The card's own element.
+ *
+ * @example
+ * ```tsx
+ * CarPlaCom({ carSluStr }) // => <CarPlaCom />
+ * ```
+ *
+*/
+
+function CarPlaCom ( { carSluStr } : ClcProTyp ) : JSX.Element {
+
+
+	return createElement( use( carLodFun( carSluStr ) ) ); // What: Card Element Return. Why: The card is the page, and its component arrives as a value, which JSX can't name as a tag without declaring a component during the render. How: This reads the card's component from its loading promise, suspending until it's there, and builds its element, which plays full screen.
+
+
+}
+
+// #endregion CarPlaCom
+
+
 
 type CpcProTyp = { carRecObj : CarRecTyp }; // What: Card-Page-Component Props Type. Why: The page plays the card its address names. How: This types CarPagCom's props.
 
@@ -90,7 +132,6 @@ type CpcProTyp = { carRecObj : CarRecTyp }; // What: Card-Page-Component Props T
 function CarPagCom ( { carRecObj } : CpcProTyp ) : JSX.Element {
 
 
-	const CarComCom = carRecObj.carCom;  // What: Card Component Component. Why: JSX only renders a component held in a capitalized name. How: This holds the card's lazy component.
 	const locKeyStr = useLocation().key; // What: Location Key String. Why: A link to this same page, such as the share dialog's preview, should play the card again with the names it carries. How: This reads the router's key for the current visit, which every navigation renews, even to the same address.
 
 
@@ -233,7 +274,11 @@ function CarPagCom ( { carRecObj } : CpcProTyp ) : JSX.Element {
 					<Suspense fallback={ carLoaEle }>{ /* What: Card Suspense. Why: The card's code arrives on demand. How: This shows the loading message until the card's component has loaded. */ }
 
 
-						<CarComCom key={ `${ locKeyStr }-${ repCouNum }` } />{ /* What: Card Component Component. Why: The card is the page. How: This plays the card full screen, keyed by the visit and the replay count so a link back to this page or "Replay" mounts it fresh and it plays again from the start. */ }
+						<CarPlaCom
+							key={ `${ locKeyStr }-${ repCouNum }` } // What: Card Play Key. Why: A link back to this page, or "Replay", should play the card again from the start. How: The visit's key and the replay count make React mount the card fresh.
+
+							carSluStr={ carRecObj.sluStr }
+						/>{ /* What: Card Play Component. Why: The card is the page. How: This plays the card full screen once its code has loaded. */ }
 
 
 					</Suspense>

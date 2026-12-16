@@ -141,6 +141,31 @@ test( 'every unknown path falls back to the app, which shows the 404 page', () =
 
 } );
 
+
+
+test( 'no address in /.well-known/ is answered as a page that exists', () => { // What: Well-Known Rule Test. Why: Tools that fetch a manifest from /.well-known/ read the catch-all's 200 as a broken file, when the site serves none. How: This reads the built dist/_redirects and checks the folder's rule answers 404 and sits ahead of the catch-all.
+
+
+	const rulLisArr = readFileSync( RED_FIL_STR, 'utf8' ).split( '\n' ).map( ( linCurStr ) => linCurStr.trim().split( /\s+/ ).join( ' ' ) ).filter( ( linCurStr ) => linCurStr && !linCurStr.startsWith( '#' ) ); // What: Rule List Array. Why: Netlify reads the file's rules top to bottom and ignores comments and blank lines. How: This keeps each rule line, its fields joined by single spaces.
+
+
+	expect( rulLisArr ).toContain( '/.well-known/* /index.html 404' );                                                         // What: Rule Found Assertion. Why: Every address in the folder should answer that nothing is there. How: This checks the rule serves the app with a 404 status.
+	expect( rulLisArr.indexOf( '/.well-known/* /index.html 404' ) ).toBeLessThan( rulLisArr.indexOf( '/* /index.html 200' ) ); // What: Rule Order Assertion. Why: Netlify uses the first rule that matches, so the catch-all has to come later. How: This compares their places.
+
+
+} );
+
+
+
+test( 'the built assets are cached for a year and the pages are not', () => { // What: Asset Caching Test. Why: A hashed asset never changes, so a browser can keep it without asking, while a page has to be fetched fresh to name the newest assets. How: This reads the built headers for an asset's path and a page's and checks only the asset carries the caching header.
+
+
+	expect( heaPatFun( '/assets/index-abc12345.js' )[ 'cache-control' ] ).toBe( 'public, max-age=31536000, immutable' ); // What: Asset Cache Assertion. Why: Every file in /assets/ carries a hash of its contents in its name. How: This checks an asset's path is kept for a year without checking back.
+	expect( heaPatFun( '/gallery' )[ 'cache-control' ] ).toBeUndefined();                                                // What: Page Cache Assertion. Why: A page kept for a year would go on naming assets a new version has removed. How: This checks a page's path carries no caching header.
+
+
+} );
+
 // #endregion Headers Checks
 
 

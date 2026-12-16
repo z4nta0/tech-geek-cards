@@ -25,7 +25,9 @@ import { writeFileSync } from 'node:fs';          // What: Write File Sync. Why:
  * no difference from the original at 3x zoom, except flat artwork, which is
  * encoded lossless. A card preview's box is about twice its largest display
  * size, and cuts it to exactly 16:9 around its center, so a 4:3 original
- * matches every other preview. A full-screen background's box is twice the
+ * matches every other preview, and each preview also gets 800px, 640px, and
+ * 400px copies for smaller screens, encoded at a lower quality that showed
+ * no difference at their sizes. A full-screen background's box is twice the
  * 1,920 by 1,080 stage, and the Family photos, shown up to that stage's size,
  * keep their full size, cut to one shared 1,671 by 941, while the flat
  * artwork keeps its own. Everything is written as WebP into src/assets, or
@@ -48,20 +50,28 @@ import { writeFileSync } from 'node:fs';          // What: Write File Sync. Why:
 
 // #region Constants
 
-type BoxRecTyp = { cutBoo : boolean, heiNum : number, losBoo : boolean, widNum : number }; // What: Box Record Type. Why: A kind of image is either fitted to cover its box or cut to exactly its size, and encoded lossy or lossless. How: This names whether it's cut, the box's height and width in pixels, Infinity for no limit, and whether it's lossless.
+type BoxRecTyp = { cutBoo : boolean, heiNum : number, losBoo : boolean, widNum : number, quaNum? : number }; // What: Box Record Type. Why: A kind of image is either fitted to cover its box or cut to exactly its size, and encoded lossy or lossless. How: This names whether it's cut, the box's height and width in pixels, Infinity for no limit, whether it's lossless, and, for a kind that takes its own lossy quality, that quality.
 
 const BOX_REC_OBJ : Record< string, BoxRecTyp > = { // What: Box Record Object. Why: Each kind of image is shown at a different largest size, and its file should be no more than three times that. How: This maps each kind to its box.
 
 
-	'artwork' : { cutBoo : false, heiNum : Infinity, losBoo : true,  widNum : Infinity }, // What: Artwork Box. Why: Flat cartoon artwork is encoded lossless, per the Images rule, and the card artwork shows smaller than its originals. How: This leaves it at full size and lossless.
-	'card'    : { cutBoo : true,  heiNum : 941,      losBoo : false, widNum : 1671     }, // What: Card Box. Why: The Family photos fill a stage up to 1,920 by 1,080, larger than their originals, and share one size so their markup can name it. How: This keeps them at full size, cut to the narrowest original's 1,671 by 941, which trims one column from the 1,672-wide ones.
-	'preview' : { cutBoo : true,  heiNum : 675,      losBoo : false, widNum : 1200     }, // What: Preview Box. Why: A card preview shows at its own 16:9 shape, up to about 563px wide on Home and the Gallery at a 640px viewport, and the 4:3 Family originals would otherwise come out 1,200 by 900. How: This cuts every preview to 1,200 by 675, centered, the size the tiles declare.
-	'stage'   : { cutBoo : false, heiNum : 2160,     losBoo : false, widNum : 3840     }  // What: Stage Box. Why: A full-screen card background covers a stage up to 1,920 by 1,080. How: This covers twice that.
+	'artwork'        : { cutBoo : false, heiNum : Infinity, losBoo : true,  widNum : Infinity                 }, // What: Artwork Box. Why: Flat cartoon artwork is encoded lossless, per the Images rule, and the card artwork shows smaller than its originals. How: This leaves it at full size and lossless.
+	'card'           : { cutBoo : true,  heiNum : 941,      losBoo : false, widNum : 1671                     }, // What: Card Box. Why: The Family photos fill a stage up to 1,920 by 1,080, larger than their originals, and share one size so their markup can name it. How: This keeps them at full size, cut to the narrowest original's 1,671 by 941, which trims one column from the 1,672-wide ones.
+	'mosaic-medium'  : { cutBoo : true,  heiNum : 450,      losBoo : false, widNum : 800,      quaNum : 0.6  }, // What: Mosaic Medium Box. Why: The two Family previews are mosaics of photos, whose phone copy at the other previews' quality ran past what PageSpeed allows a WebP of its size, a sixth of a byte per pixel plus 4 KB. How: This cuts the 800px copy and encodes it at 0.6, which showed no difference at its size.
+	'mosaic-phone'   : { cutBoo : true,  heiNum : 360,      losBoo : false, widNum : 640,      quaNum : 0.5  }, // What: Mosaic Phone Box. Why: PageSpeed's test phone shows a tile's preview about 630 device pixels wide, and a mosaic at that size has to stay under what PageSpeed allows. How: This cuts the 640px copy and encodes it at 0.5, which showed no difference at a phone's size.
+	'mosaic-small'   : { cutBoo : true,  heiNum : 225,      losBoo : false, widNum : 400,      quaNum : 0.5  }, // What: Mosaic Small Box. Why: A Family preview in Home's envelope shows under 200px wide on a phone. How: This cuts the 400px copy, at the mosaics' 640px copy's quality.
+	'preview'        : { cutBoo : true,  heiNum : 675,      losBoo : false, widNum : 1200                     }, // What: Preview Box. Why: A card preview shows at its own 16:9 shape, up to about 563px wide on Home and the Gallery at a 640px viewport, and the 4:3 Family originals would otherwise come out 1,200 by 900. How: This cuts every preview to 1,200 by 675, centered, the size the tiles declare.
+	'preview-medium' : { cutBoo : true,  heiNum : 450,      losBoo : false, widNum : 800,      quaNum : 0.75 }, // What: Preview Medium Box. Why: A tile on a small computer screen, or a phone with two device pixels to a CSS pixel, shows its preview up to about 800 device pixels wide, so the full copy is more than it needs. How: This cuts an 800px copy, encoded at 0.75, which showed no difference at its size.
+	'preview-phone'  : { cutBoo : true,  heiNum : 360,      losBoo : false, widNum : 640,      quaNum : 0.75 }, // What: Preview Phone Box. Why: PageSpeed's test phone shows a tile's preview about 630 device pixels wide, which the 800px copy overshoots by more than a third of its bytes. How: This cuts a 640px copy, at the phone copies' quality.
+	'preview-small'  : { cutBoo : true,  heiNum : 225,      losBoo : false, widNum : 400,      quaNum : 0.75 }, // What: Preview Small Box. Why: Home's envelope shows its three previews under 200px wide on a phone. How: This cuts a 400px copy, at the phone copies' quality.
+	'stage'          : { cutBoo : false, heiNum : 2160,     losBoo : false, widNum : 3840                     }  // What: Stage Box. Why: A full-screen card background covers a stage up to 1,920 by 1,080. How: This covers twice that.
 
 
 };
 
 
+
+const MOS_NAM_ARR = [ 'fathers-day', 'mothers-day' ]; // What: Mosaic Name Array. Why: A mosaic of photos compresses far less than the other previews' flat scenes, so its phone copies take a lower quality. How: This names the previews whose smaller copies use the mosaic boxes.
 
 type ImaRecTyp = { boxStr : string, outStr : string, souStr : string }; // What: Image Record Type. Why: Every image has a box, an output, and an original. How: This names its box key and its output and original paths, each relative to its own root.
 
@@ -70,7 +80,7 @@ const IMA_REC_ARR : ImaRecTyp[] = [ // What: Image Record Array. Why: The site's
 
 	...[ [ 'fathers-day-card', 'fathers-day' ], [ 'fdc-special', 'fathers-day-prank' ], [ 'mothers-day-card', 'mothers-day' ] ].flatMap( ( [ dirNamStr, carDirStr ] ) => [ 'appreciate', 'appreciate-you', 'celebration', 'everything', 'everything-you-do', 'extra-1', 'extra-2', 'extra-image-1', 'extra-image-2', 'feces-flinging', 'important-role', 'little-things', 'love', 'love-you', 'monkeying-around', 'mothers-love', 'need-you', 'need-your', 'our-responsibility', 'our-world', 'provide-for-us', 'simian-role', 'special-day', 'thank-you', 'through-the-generations', 'through-the-simian-offspring' ].map( ( filNamStr ) => ( { boxStr : 'card', outStr : `src/cards/${ carDirStr }/${ filNamStr }.webp`, souStr : `${ dirNamStr }/${ filNamStr }.png` } ) ) ), // What: Family Photo Rows. Why: The three Family cards share most photo names, and each folder holds only some of them. How: This lists every name for every original folder, writing into that card's own folder, and the loop skips an original that doesn't exist.
 
-	...[ 'border-war-2026', 'christmas', 'fathers-day', 'fourth-of-july', 'happy-birthday', 'happy-halloween', 'happy-thanksgiving', 'mothers-day', 'turkeys-away' ].map( ( carNamStr ) => ( { boxStr : 'preview', outStr : `src/assets/${ carNamStr }-card-preview-image.webp`, souStr : `${ carNamStr }-card-preview-image.png` } ) ), // What: Card Preview Rows. Why: Every card in the catalog shows a preview, and each prank shares its listed card's. How: This builds one row per distinct preview.
+	...[ 'border-war-2026', 'christmas', 'fathers-day', 'fourth-of-july', 'happy-birthday', 'happy-halloween', 'happy-thanksgiving', 'mothers-day', 'turkeys-away' ].flatMap( ( carNamStr ) => [ '', '-medium', '-phone', '-small' ].map( ( copEndStr ) => ( { boxStr : `${ copEndStr && MOS_NAM_ARR.includes( carNamStr ) ? 'mosaic' : 'preview' }${ copEndStr }`, outStr : `src/assets/${ carNamStr }-card-preview-image${ copEndStr }.webp`, souStr : `${ carNamStr }-card-preview-image.png` } ) ) ), // What: Card Preview Rows. Why: Every card in the catalog shows a preview, each prank sharing its listed card's, and a phone should download a smaller copy than a large screen. How: This builds four rows per distinct preview, the full copy and its 800px, 640px, and 400px copies, the two Family mosaics' smaller copies taking the mosaic boxes.
 
 	{ boxStr : 'artwork', outStr : 'src/cards/christmas/snowman.webp',           souStr : 'christmas-card/snowman.png'           }, // What: Christmas Snowman Row. Why: The snowman is flat cartoon art shown at most about 115px wide, at a 1,920px viewport, smaller than its original. How: This keeps it at full size, encoded lossless.
 	{ boxStr : 'stage',   outStr : 'src/cards/christmas/pirate-background.webp', souStr : 'christmas-card/pirate-background.jpg' }, // What: Christmas Pirate Background Row. Why: The hacked scene fills the screen. How: This fits it to the stage box.
@@ -82,7 +92,7 @@ const IMA_REC_ARR : ImaRecTyp[] = [ // What: Image Record Array. Why: The site's
 
 
 const ORI_DIR_STR = fileURLToPath( new URL( './originals/', import.meta.url ) ); // What: Originals Directory String. Why: The originals live beside this script, outside git. How: This resolves that folder.
-const QUA_VAL_NUM = 0.85;                                                        // What: Quality Value Number. Why: This is the lowest quality that showed no difference from the originals at 3x zoom. How: Every lossy image is encoded at it.
+const QUA_VAL_NUM = 0.85;                                                        // What: Quality Value Number. Why: This is the lowest quality that showed no difference from the originals at 3x zoom. How: Every lossy image is encoded at it unless its box names a quality of its own.
 const ROO_DIR_STR = fileURLToPath( new URL( '../../', import.meta.url ) );       // What: Root Directory String. Why: Outputs are named from the project root. How: This resolves it.
 
 // #endregion Constants
@@ -120,7 +130,7 @@ for ( const imaRecObj of IMA_REC_ARR ) { // What: Image Record Loop. Why: Each o
 
 	const boxRecObj = BOX_REC_OBJ[ imaRecObj.boxStr ];                                                                                                   // What: Box Record Object. Why: The image fits its kind's box. How: This looks the box up by kind.
 	const mimTypStr = 'image/webp'; // What: MIME Type String. Why: Every image this script writes is a WebP. How: This names the format the canvas encodes.
-	const quaValNum = boxRecObj.losBoo ? 1 : QUA_VAL_NUM;                                                                                                // What: Quality Value Number. Why: Flat artwork is encoded lossless and everything else lossy. How: This passes 1, which Chromium's canvas encodes as lossless WebP (a VP8L chunk, measured with every opaque pixel unchanged), or the lossy quality.
+	const quaValNum = boxRecObj.losBoo ? 1 : boxRecObj.quaNum ?? QUA_VAL_NUM;                                                                            // What: Quality Value Number. Why: Flat artwork is encoded lossless and everything else lossy. How: This passes 1, which Chromium's canvas encodes as lossless WebP (a VP8L chunk, measured with every opaque pixel unchanged), or the box's own lossy quality, or the usual one.
 	const souUrlStr = `data:image/${ imaRecObj.souStr.endsWith( '.jpg' ) ? 'jpeg' : 'png' };base64,${ readFileSync( souPatStr ).toString( 'base64' ) }`; // What: Source URL String. Why: A canvas drawn from a file URL can't be read back, while one drawn from data can. How: This hands the original to the page as a data URL.
 
 

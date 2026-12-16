@@ -401,7 +401,9 @@ src/
   ui/family-card.tsx     the engine the three Family cards share
   utils/                 motion.ts, rhythm.ts, and random.ts, the
                          reduced-motion check, easing tokens, scale steps for
-                         GSAP, and the random value the cards' pieces share
+                         GSAP, and the random value the cards' pieces share,
+                         and promise.ts and reload.ts, which the split-out
+                         pages and cards load through
   assets/                card previews, illustrations, and fonts
   styles/                styles.css: the berry role and the layout values
 ```
@@ -655,6 +657,78 @@ the share dialog opened from the Birthday card's floating bar at 390px.
   tags of Home and every card's own `<address>.html`) read the build from the
   preview on 5205 (changed 2026-11-10, in the audit), since scrapers read what
   ships.
+
+## Page speed
+Started by the user 2026-12-16, from PageSpeed's phone report on Home, which
+already scored 100 in its four main categories and 2 of 4 in Agentic Browsing.
+Following tech-geek-support's and pomme-deterre-eats' fixes, each measured
+with Lighthouse 13 on the build before and after:
+- **The script is split by page**: every page but Home loads its code as a
+  file of its own (`PAG_LOD_OBJ` in `app.tsx`), and so does the page every
+  card plays in (`carPagFun`), while each card was already a file of its own
+  (`CAR_LOD_OBJ` and `carLodFun` in `ui/cards.ts`). The pages and cards are
+  read with React's `use()` on tracked promises (`utils/promise.ts`), and the
+  one Suspense sits in `main.tsx`, around the whole site, so a page or card
+  still loading keeps the page before it on screen. `main.tsx` waits for the
+  first page's code, and a card's own on a card's address, before rendering,
+  through a promise chain rather than a top-level await (see
+  tech-geek-support's note). Home's script went from 99 KB to 95 KB
+  compressed and its stylesheet from 12 KB to 9 KB.
+- **A card's address opens on the card**: since its code is loaded before the
+  site renders, "Opening your card…" now shows only when a card is opened
+  from inside the site, where the card page starts the card's download as it
+  starts its own (`LazCarCom`).
+- **A split-out page's styles load after the shared ones**, where they
+  used to come before them, so a rule that tied with a shared rule now wins.
+  The Gallery's search field and the Contact fields lost their focus ring
+  that way, their own zero-width outline outranking the shared ring, so each
+  field's focused rule now sets the ring itself. `page-load.spec.ts` checks
+  the fields' rings in the built site, and a new rule in a page's module
+  that ties with a shared one needs the same care.
+- **A missing file reloads the site once** (`utils/reload.ts`), checked by
+  `tests/interaction/page-load.spec.ts`.
+- **Every split-out page has its own raw HTML** (`rawPagFun` in
+  `vite.config.ts`, which took over from the card pages plugin): each card's
+  page, and a copy of the built page for About, Contact, and the Gallery
+  (`RAW_PAG_ARR`), names its scripts and stylesheets as preloads
+  (`modTagFun`), with a rewrite rule ahead of the catch-all. A card whose
+  folder in `src/cards` isn't named after its address is listed in
+  `CAR_DIR_OBJ`, and the build stops if a page's or card's file can't be
+  found. `tests/seo/preloads.spec.ts` opens every raw page and checks it
+  names each script and stylesheet the page requests, each fetched once.
+- **Fonts**: the site's four fonts are preloaded from the page
+  (`PRE_FON_ARR`), all of which Home's first paint shows, and never a card's
+  own, which load with the card. A card's page keeps only the two its
+  floating bar shows, DM Mono 500 and Syne (`CAR_FON_ARR`). The preloads spec
+  fails a preloaded font whose face the page never loads.
+- **Preview copies by width**: each tile preview ships as four copies, 400,
+  640, 800, and 1,200px wide (`-small`, `-phone`, `-medium`, and the full
+  file), chosen through `srcSet` and a `sizes` each page gives its tiles
+  (`preSizStr`), measured across the widths in Chromium. PageSpeed's test
+  phone shows a tile about 630 device pixels wide and takes the 640px copy,
+  and a card in Home's envelope the 400px one. The smaller copies are encoded
+  at 0.75, and the two Family mosaics' at 0.6 (800px) and 0.5 (640 and
+  400px), the lowest that kept them within what PageSpeed allows a WebP of
+  their size, with no difference seen at their sizes; the full copies stay at
+  0.85. In Lighthouse's phone run, Home's previews went from about 283 KB to
+  about 54 KB, and the Gallery's from about 529 KB to about 144 KB.
+  `tests/responsive/images.spec.ts` checks five kinds of screen each show
+  the copy cut for them. A new card's preview gets its copies from
+  `npm run images`, and `ui/cards.ts` finds them by name.
+- **Also**: `_headers` lets browsers keep `/assets/` for a year, the build
+  and the dev server write `llms.txt` from the pages and the listed cards
+  (`llmTexFun`), which the SEO suite checks against the indexed pages, every
+  `/.well-known/` address answers 404, and scripts ship with source maps,
+  since the repository is public.
+- **Left as is**: the stylesheet still blocks the first paint (about 150ms
+  in Lighthouse's estimate), since the security policy rules out inlining
+  it. React and the router make up most of Home's script, so PageSpeed still
+  lists about 38 KB of it as unused. The two Family mosaics' full previews
+  are larger than PageSpeed allows a WebP of their size, which only a screen
+  dense enough to need them downloads.
+- **Only Home has been through PageSpeed so far**: the Gallery, About,
+  Contact, and a card's page each get their own report from the user once
+  this is live.
 
 ## Dropdown arrow
 Done 2026-11-15, from TechGeek.support's audit, per the user-level rule "##

@@ -76,8 +76,8 @@ The originals in `design/images/originals/` are large and kept out of git, so a 
 ## Adding a card
 
 1. Give the card its own folder, `src/cards/<card-name>/`, holding its component, its CSS module, any script only it uses, its illustrations, and its fonts as Latin WOFF2 files. `src/cards/christmas/` is the pattern to follow; a Mother's or Father's Day style card is just a record handed to `src/ui/family-card.tsx`.
-2. Add the originals of its illustrations and its preview to `design/images/originals/`, list them in `design/images/render.mts`, and run `npm run images`. The preview lands in `src/assets/`, since the Gallery and Home show it too.
-3. Give it a row in `CAR_DAT_ARR` in `src/ui/card-data.ts` (its title, occasion, holiday, descriptions, and address) and its component and preview in the lookups in `src/ui/cards.ts`, then run `npm run og-images` for its link preview. The row makes its tile, its page, and its share dialog; nothing else needs a route.
+2. Add the originals of its illustrations and its preview to `design/images/originals/`, list them in `design/images/render.mts`, and run `npm run images`. The preview lands in `src/assets/`, since the Gallery and Home show it too, as four copies (400, 640, 800, and 1,200px wide), so each screen downloads one that fits it.
+3. Give it a row in `CAR_DAT_ARR` in `src/ui/card-data.ts` (its title, occasion, holiday, descriptions, and address) and its loader and preview in the lookups in `src/ui/cards.ts`, then run `npm run og-images` for its link preview. If its folder isn't named after its address, add it to `CAR_DIR_OBJ` in `vite.config.ts`, so its page can load its code early. The row makes its tile, its page, and its share dialog; nothing else needs a route.
 4. Add its address to `public/sitemap.xml`, its row to the SEO suite's page list, its desktop and phone states to `tests/support/states.ts`, and its case to the two responsive suites, then run the tests and approve its new screenshots. The responsive suite's image check fails if a new card puts a lazy-loaded tile in view as the Gallery opens; raise the Gallery's eager-loading cutoff in `src/pages/gallery/gallery.tsx` when it does.
 
 ## Project structure
@@ -95,7 +95,7 @@ src/
 │   └── not-found/     The 404 page every unknown path shows, with its .module.css
 ├── ui/                What more than one page or card uses, such as family-card.tsx, the engine the three Family cards share
 ├── styles/            styles.css: this site's berry color, ease-in-out curve, and layout values, loaded after the design package's stylesheets
-├── utils/             Helpers any card can use: the reduced-motion check, the easing tokens, and the design scale's steps for GSAP timelines, and a random value between two bounds
+├── utils/             Helpers any card can use: the reduced-motion check, the easing tokens, and the design scale's steps for GSAP timelines, and a random value between two bounds, plus the two the split-out pages and cards load through: one that lets a loaded file render without waiting, and one that reloads the site once when a file has gone
 ├── app.tsx            Root component and the route table
 └── main.tsx           Entry point
 public/                Files served at fixed addresses: the icons, robots.txt, sitemap.xml, Netlify's _headers and _redirects, and the link preview images: the site's own og-image-2.png and each card's in social/

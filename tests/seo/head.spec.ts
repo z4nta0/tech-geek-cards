@@ -713,6 +713,23 @@ test( 'the sitemap lists every indexed page', async ( { request : reqCotObj } ) 
 
 
 
+test( 'llms.txt summarizes the site and links every indexed page', async ( { request : reqCotObj } ) => { // What: AI Summary Test. Why: AI assistants read llms.txt to learn what a site holds, and a single-page app's catch-all would otherwise answer its address with the app's page. How: This fetches the built file and the dev server's and checks its format and that its links are exactly the indexed pages.
+
+
+	const llmTexStr = await ( await reqCotObj.get( `${ PRE_URL_STR }/llms.txt` ) ).text(); // What: Large-Language-Model Text String. Why: The file is checked as it ships. How: This fetches the built file from the preview server.
+	const devTexStr = await ( await reqCotObj.get( '/llms.txt' ) ).text();                 // What: Development Text String. Why: The dev server should show what ships. How: This fetches its copy.
+
+
+	expect( llmTexStr ).toMatch( /^# TechGeek\.cards\n\n> .+\n/ ); // What: Format Assertion. Why: The llms.txt format opens with the site's name as a heading, then a one-line summary in a quote. How: This checks the file's first lines.
+	expect( devTexStr ).toBe( llmTexStr );                          // What: Same Text Assertion. Why: A dev server answering with the app's page would hide a broken file. How: This checks the two copies match.
+
+	expect( [ ...llmTexStr.matchAll( /^- \[[^\]]+\]\(([^)]+)\): .+$/gm ) ].map( ( linMatArr ) => linMatArr[ 1 ] ).sort() ).toEqual( PAG_HEA_ARR.filter( ( heaRowObj ) => heaRowObj.canStr !== null ).map( ( heaRowObj ) => heaRowObj.canStr ).sort() ); // What: Indexed Pages Assertion. Why: The summary should lead to every indexed page and to no unlisted card. How: This checks the file's links, each with its description, equal the indexed pages' canonical addresses.
+
+
+} );
+
+
+
 test( 'every icon the head links to is served at its size', async ( { page : curPagObj, request : reqCotObj } ) => { // What: Icons Test. Why: Browsers and apps fetch the icons the head names, and a missing or wrong-sized one shows a blank or blurry mark. How: This reads every icon link and checks each file exists and, for PNGs, has the size its link promises.
 
 
