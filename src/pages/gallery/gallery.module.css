@@ -209,10 +209,12 @@
 
 
 }
-.seaTexInp:focus-visible { /* What: Focused Search Text Input. Why: The field being typed in should be obvious. How: This turns its border orange while the shared focus ring grows in around it. */
+.seaTexInp:focus-visible { /* What: Focused Search Text Input. Why: The field being typed in should be obvious, and this page's styles load after the shared focus ring's, so the field's own zero-width outline above would otherwise outrank it. How: This turns its border orange and grows the ring in around it at the shared ring's width and distance. */
 
 
-	border-color : var( --acc-mai-col ); /* Accent Main Color = #F26419 */
+	border-color   : var( --acc-mai-col ); /* Accent Main Color = #F26419 */
+	outline-offset : var( --bor-wid-xla ); /* Border Width Extra Large ~= 3.572px */
+	outline-width  : var( --bor-wid-lar ); /* Border Width Large ~= 2.035px */
 
 
 }

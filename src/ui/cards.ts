@@ -3,25 +3,14 @@
 
 // #region Imports
 
-import birPreUrl from '../assets/happy-birthday-card-preview-image.webp';     // What: Birthday Preview URL. Why: The Happy Birthday card's tile shows a still of it. How: Vite fingerprints the file and hands back its address.
-import bowPreUrl from '../assets/border-war-2026-card-preview-image.webp';    // What: Border-War Preview URL. Why: The Border War 2026 card's tile shows a still of it. How: Vite fingerprints the file and hands back its address.
-import chrPreUrl from '../assets/christmas-card-preview-image.webp';          // What: Christmas Preview URL. Why: The Christmas card's tile shows a still of it, a file its unlisted prank shares. How: Vite fingerprints the file and hands back its address.
-import fatPreUrl from '../assets/fathers-day-card-preview-image.webp';        // What: Father's Preview URL. Why: The Father's Day card's tile shows a still of it, a file its unlisted prank shares. How: Vite fingerprints the file and hands back its address.
-import fouPreUrl from '../assets/fourth-of-july-card-preview-image.webp';     // What: Fourth Preview URL. Why: The Fourth of July card's tile shows a still of it. How: Vite fingerprints the file and hands back its address.
-import halPreUrl from '../assets/happy-halloween-card-preview-image.webp';    // What: Halloween Preview URL. Why: The Halloween card's tile shows a still of it. How: Vite fingerprints the file and hands back its address.
-import motPreUrl from '../assets/mothers-day-card-preview-image.webp';        // What: Mother's Preview URL. Why: The Mother's Day card's tile shows a still of it. How: Vite fingerprints the file and hands back its address.
-import thaPreUrl from '../assets/happy-thanksgiving-card-preview-image.webp'; // What: Thanksgiving Preview URL. Why: The Thanksgiving card's tile shows a still of it. How: Vite fingerprints the file and hands back its address.
-import turPreUrl from '../assets/turkeys-away-card-preview-image.webp';       // What: Turkeys Preview URL. Why: The Turkeys Away card's tile shows a still of it. How: Vite fingerprints the file and hands back its address.
+import { CAR_DAT_ARR   } from './card-data.ts';      // What: Card Data Array. Why: The catalog is built on the cards' plain data. How: Each data row gains its preview here.
+import { createElement } from 'react';               // What: Create Element. Why: The Christmas prank renders the Christmas card with its prank flag set, and this file holds no JSX. How: This builds that element.
+import { relErrFun     } from '../utils/reload.ts';  // What: Reload Error Function. Why: A card's file may be gone once a new version of the site is live. How: The card loader passes a failed load to it, which reloads the site.
+import { traProFun     } from '../utils/promise.ts'; // What: Track Promise Function. Why: A card whose code has loaded should render without waiting. How: This marks each card's loading promise with its outcome.
 
 
-import { CAR_DAT_ARR   } from './card-data.ts'; // What: Card Data Array. Why: The catalog is built on the cards' plain data. How: Each data row gains its component and preview here.
-import { createElement } from 'react';          // What: Create Element. Why: The Christmas prank renders the Christmas card with its prank flag set, and this file holds no JSX. How: This builds that element.
-import { lazy          } from 'react';          // What: Lazy. Why: Each card is a large animation that only its own page needs. How: This loads a card's code the first time its page opens, keeping it out of every other page's download.
-
-
-import type { CarDatTyp           } from './card-data.ts'; // What: Card Data Type. Why: A card record is a card's data plus its component and preview. How: This types the data part.
-import type { ComponentType       } from 'react';          // What: Component Type. Why: A card record holds the card's component. How: This types the component a lazy import resolves to.
-import type { LazyExoticComponent } from 'react';          // What: Lazy Exotic Component. Why: Each card's component is loaded on demand. How: This types the lazy wrapper around it.
+import type { CarDatTyp     } from './card-data.ts'; // What: Card Data Type. Why: A card record is a card's data plus its preview. How: This types the data part.
+import type { ComponentType } from 'react';          // What: Component Type. Why: Each card's file gives its component. How: This types the component a card's loader resolves to.
 
 // #endregion Imports
 
@@ -32,13 +21,16 @@ import type { LazyExoticComponent } from 'react';          // What: Lazy Exotic 
  *
  * @summary
  * The card catalog: each card's plain data from card-data.ts, in the same
- * order, joined with its component and its tile preview by its address. The
- * pages and parts that show or send cards read it, such as the Gallery,
+ * order, joined with its tile preview by its address, and the loader that
+ * fetches a card's code, a file of its own, the first time it's asked for.
+ * The pages and parts that show or send cards read it, such as the Gallery,
  * which lists and filters it. A new card needs an entry in each lookup
  * here, beside its row in card-data.ts.
  *
  * Sections:
  *  - Constants
+ *  - Module State
+ *  - Helpers
  *  - Exports
  *
  * @author z4nta0 <https://github.com/z4nta0>
@@ -49,40 +41,40 @@ import type { LazyExoticComponent } from 'react';          // What: Lazy Exotic 
 
 // #region Constants
 
-// #region CAR_COM_OBJ
+// #region CAR_LOD_OBJ
 
 /**
- * CAR_COM_OBJ = Card Component Object
+ * CAR_LOD_OBJ = Card Load Object
  *
  * @summary
- * Every card's component, keyed by its address. Every row is a lazy import
- * of the card's own file, mapping its named export to the default React.lazy
- * needs, so a card's code downloads only when its page opens. Both Christmas
- * cards play one component, the prank with its prank flag set.
+ * Every card's loader, keyed by its address. Every row imports the card's
+ * own file on demand and gives back its component, so a card's code
+ * downloads only when its page opens. Both Christmas cards play one
+ * component, the prank with its prank flag set.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
 */
 
-const CAR_COM_OBJ : Record< string, LazyExoticComponent< ComponentType > > = { // What: Card Component Object. Why: Each card's page plays its own component. How: Each key is a card's address.
+const CAR_LOD_OBJ : Record< string, () => Promise< ComponentType > > = { // What: Card Load Object. Why: Each card's page plays its own component, a large animation only that page needs. How: Each key is a card's address.
 
 
-	'border-war-2026'       : lazy( () => import( '../cards/border-war-2026/border-war-2026-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.BowCarCom } ) ) ),
-	'fathers-day'           : lazy( () => import( '../cards/fathers-day/fathers-day-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.FatCarCom } ) ) ),
-	'fathers-day-prank'     : lazy( () => import( '../cards/fathers-day-prank/fathers-day-prank-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.FdpCarCom } ) ) ),
-	'fourth-of-july'        : lazy( () => import( '../cards/fourth-of-july/fourth-of-july-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.FojCarCom } ) ) ),
-	'happy-birthday'        : lazy( () => import( '../cards/happy-birthday/happy-birthday-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.BirCarCom } ) ) ),
-	'happy-halloween'       : lazy( () => import( '../cards/happy-halloween/happy-halloween-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.HalCarCom } ) ) ),
-	'happy-thanksgiving'    : lazy( () => import( '../cards/happy-thanksgiving/happy-thanksgiving-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.ThaCarCom } ) ) ),
-	'merry-christmas'       : lazy( () => import( '../cards/christmas/christmas-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.ChrCarCom } ) ) ),
-	'merry-christmas-prank' : lazy( () => import( '../cards/christmas/christmas-card.tsx' ).then( ( carModObj ) => ( { default : () => createElement( carModObj.ChrCarCom, { isaPraBoo : true } ) } ) ) ),
-	'mothers-day'           : lazy( () => import( '../cards/mothers-day/mothers-day-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.MotCarCom } ) ) ),
-	'turkeys-away'          : lazy( () => import( '../cards/turkeys-away/turkeys-away-card.tsx' ).then( ( carModObj ) => ( { default : carModObj.TurCarCom } ) ) )
+	'border-war-2026'       : () => import( '../cards/border-war-2026/border-war-2026-card.tsx' ).then( ( carModObj ) => carModObj.BowCarCom ),
+	'fathers-day'           : () => import( '../cards/fathers-day/fathers-day-card.tsx' ).then( ( carModObj ) => carModObj.FatCarCom ),
+	'fathers-day-prank'     : () => import( '../cards/fathers-day-prank/fathers-day-prank-card.tsx' ).then( ( carModObj ) => carModObj.FdpCarCom ),
+	'fourth-of-july'        : () => import( '../cards/fourth-of-july/fourth-of-july-card.tsx' ).then( ( carModObj ) => carModObj.FojCarCom ),
+	'happy-birthday'        : () => import( '../cards/happy-birthday/happy-birthday-card.tsx' ).then( ( carModObj ) => carModObj.BirCarCom ),
+	'happy-halloween'       : () => import( '../cards/happy-halloween/happy-halloween-card.tsx' ).then( ( carModObj ) => carModObj.HalCarCom ),
+	'happy-thanksgiving'    : () => import( '../cards/happy-thanksgiving/happy-thanksgiving-card.tsx' ).then( ( carModObj ) => carModObj.ThaCarCom ),
+	'merry-christmas'       : () => import( '../cards/christmas/christmas-card.tsx' ).then( ( carModObj ) => carModObj.ChrCarCom ),
+	'merry-christmas-prank' : () => import( '../cards/christmas/christmas-card.tsx' ).then( ( carModObj ) => () => createElement( carModObj.ChrCarCom, { isaPraBoo : true } ) ),
+	'mothers-day'           : () => import( '../cards/mothers-day/mothers-day-card.tsx' ).then( ( carModObj ) => carModObj.MotCarCom ),
+	'turkeys-away'          : () => import( '../cards/turkeys-away/turkeys-away-card.tsx' ).then( ( carModObj ) => carModObj.TurCarCom )
 
 
 };
 
-// #endregion CAR_COM_OBJ
+// #endregion CAR_LOD_OBJ
 
 
 
@@ -92,8 +84,9 @@ const CAR_COM_OBJ : Record< string, LazyExoticComponent< ComponentType > > = { /
  * CAR_IMA_OBJ = Card Image Object
  *
  * @summary
- * Every card's tile preview, keyed by its address. Every row is a preview's
- * fingerprinted address. Each prank shares its listed card's preview.
+ * Every card's tile preview, keyed by its address. Every row is the name its
+ * preview's files open with in src/assets/, ahead of -card-preview-image.
+ * Each prank shares its listed card's preview.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -102,17 +95,17 @@ const CAR_COM_OBJ : Record< string, LazyExoticComponent< ComponentType > > = { /
 const CAR_IMA_OBJ : Record< string, string > = { // What: Card Image Object. Why: Each card's tile shows a still of it. How: Each key is a card's address.
 
 
-	'border-war-2026'       : bowPreUrl,
-	'fathers-day'           : fatPreUrl,
-	'fathers-day-prank'     : fatPreUrl,
-	'fourth-of-july'        : fouPreUrl,
-	'happy-birthday'        : birPreUrl,
-	'happy-halloween'       : halPreUrl,
-	'happy-thanksgiving'    : thaPreUrl,
-	'merry-christmas'       : chrPreUrl,
-	'merry-christmas-prank' : chrPreUrl,
-	'mothers-day'           : motPreUrl,
-	'turkeys-away'          : turPreUrl
+	'border-war-2026'       : 'border-war-2026',
+	'fathers-day'           : 'fathers-day',
+	'fathers-day-prank'     : 'fathers-day',
+	'fourth-of-july'        : 'fourth-of-july',
+	'happy-birthday'        : 'happy-birthday',
+	'happy-halloween'       : 'happy-halloween',
+	'happy-thanksgiving'    : 'happy-thanksgiving',
+	'merry-christmas'       : 'christmas',
+	'merry-christmas-prank' : 'christmas',
+	'mothers-day'           : 'mothers-day',
+	'turkeys-away'          : 'turkeys-away'
 
 
 };
@@ -121,24 +114,105 @@ const CAR_IMA_OBJ : Record< string, string > = { // What: Card Image Object. Why
 
 
 
-type CarRecTyp = CarDatTyp & { // What: Card Record Type. Why: The pages need a card's data, component, and preview together. How: This adds the two to the card's data.
-
-
-	carCom : LazyExoticComponent< ComponentType >, // What: Card Component. Why: The card's own page renders the card itself. How: This is the card's component, loaded the first time its page opens.
-	imaStr : string                                // What: Image String. Why: A tile shows a still of its card. How: This is the preview's fingerprinted address.
-
-
-};
-
-const CAR_REC_ARR : CarRecTyp[] = CAR_DAT_ARR.map( ( carDatObj ) => ( { ...carDatObj, carCom : CAR_COM_OBJ[ carDatObj.sluStr ], imaStr : CAR_IMA_OBJ[ carDatObj.sluStr ] } ) ); // What: Card Record Array. Why: Every page that shows or opens a card reads one catalog. How: This joins each card's data with its component and preview by its address, in the data's order.
+const PRE_URL_OBJ = import.meta.glob< string >( '../assets/*-card-preview-image*.webp', { eager : true, import : 'default' } ); // What: Preview URL Object. Why: Each preview ships as four copies, 400, 640, 800, and 1,200px wide, so a phone downloads a small one. How: Vite fingerprints every copy at build time and this maps each file's path to its address.
 
 // #endregion Constants
 
 
 
+// #region Module State
+
+const CAR_PRO_MAP = new Map< string, Promise< ComponentType > >(); // What: Card Promise Map. Why: React's use() needs the same promise each time a card is shown. How: This keeps each card's loading promise once it's asked for.
+
+// #endregion Module State
+
+
+
+// #region Helpers
+
+const preUrlFun = ( preNamStr : string, copEndStr : string ) : string => PRE_URL_OBJ[ `../assets/${ preNamStr }-card-preview-image${ copEndStr }.webp` ]; // What: Preview URL Function. Why: A copy is found by its preview's name and its own ending. How: This reads the copy's address from the files Vite found.
+const preSetFun = ( preNamStr : string ) : string => `${ preUrlFun( preNamStr, '-small' ) } 400w, ${ preUrlFun( preNamStr, '-phone' ) } 640w, ${ preUrlFun( preNamStr, '-medium' ) } 800w, ${ preUrlFun( preNamStr, '' ) } 1200w`; // What: Preview Set Function. Why: The browser picks a copy by its width. How: This pairs each copy's address with its width in pixels, as an image's srcSet reads them.
+
+
+
+type CarRecTyp = CarDatTyp & { // What: Card Record Type. Why: The pages need a card's data and preview together. How: This adds the preview's addresses to the card's data.
+
+
+	imaStr : string, // What: Image String. Why: A browser that reads no list of copies still needs the preview. How: This is the full copy's fingerprinted address.
+	setStr : string  // What: Set String. Why: Each screen should download the smallest copy that stays sharp on it. How: This lists the preview's four copies with their widths, as an image's srcSet reads them.
+
+
+};
+
+const CAR_REC_ARR : CarRecTyp[] = CAR_DAT_ARR.map( ( carDatObj ) => ( { // What: Card Record Array. Why: Every page that shows or opens a card reads one catalog. How: This joins each card's data with its preview's addresses by its address, in the data's order.
+
+
+	...carDatObj, // What: Card Data Spread. Why: A record starts from the card's plain data. How: This copies every field of its row.
+
+	imaStr : preUrlFun( CAR_IMA_OBJ[ carDatObj.sluStr ], '' ), // What: Image String. Why: The full copy is the fallback. How: This is the address of the copy with no ending.
+	setStr : preSetFun( CAR_IMA_OBJ[ carDatObj.sluStr ] )      // What: Set String. Why: Each screen picks from the four copies. How: This lists them with their widths.
+
+
+} ) );
+
+
+
+// #region carLodFun
+
+/**
+ * carLodFun = Card Load Function
+ *
+ * @summary
+ * Gives the promise of a card's component, starting its file's download the
+ * first time the card is asked for and handing back that same promise every
+ * time after, tracked so React can read a loaded card without waiting. A
+ * file that fails to load, most often because a new version of the site
+ * replaced it, reloads the site once.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+ * @param carSluStr - Card Slug String: The card's address, without its slash.
+ *
+ * @returns A promise that resolves with the card's component.
+ *
+ * @example
+ * ```ts
+ * carLodFun('happy-birthday') // => BirCarCom
+ * ```
+ *
+*/
+
+function carLodFun ( carSluStr : string ) : Promise< ComponentType > {
+
+
+	const oldProObj = CAR_PRO_MAP.get( carSluStr ); // What: Old Promise Object. Why: A card asked for before shouldn't load again. How: This reads the card's promise, if there is one.
+
+
+	if ( oldProObj ) return oldProObj; // What: Loaded Guard. Why: React needs the same promise each time. How: This hands back the one already made.
+
+
+
+	const newProObj = traProFun( CAR_LOD_OBJ[ carSluStr ]().catch( relErrFun ) ); // What: New Promise Object. Why: The card loads the first time it's asked for. How: This starts loading its file, reloading the site if the file has gone, and tracks the promise.
+
+
+	CAR_PRO_MAP.set( carSluStr, newProObj ); // What: Promise Store Call. Why: The next request for the card should find it. How: This keeps the promise under the card's address.
+
+
+
+	return newProObj; // What: Promise Return. Why: The caller reads the card from it. How: This hands back the new promise.
+
+
+}
+
+// #endregion carLodFun
+
+// #endregion Helpers
+
+
+
 // #region Exports
 
-export { CAR_REC_ARR, type CarRecTyp }; // What: Named Exports. Why: The pages and parts that show or send cards read the catalog and its type, such as the Gallery. How: This exports the catalog and its record type.
+export { CAR_REC_ARR, carLodFun, type CarRecTyp }; // What: Named Exports. Why: The pages and parts that show or send cards read the catalog and its type, such as the Gallery. How: This exports the catalog, the card loader, and the record type.
 
 // #endregion Exports
 

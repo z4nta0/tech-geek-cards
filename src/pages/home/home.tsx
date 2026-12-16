@@ -357,12 +357,14 @@ function HomPagCom () : JSX.Element {
 
 									className={ cssModObj.envCarIma }
 
-									height='675' // What: Intrinsic Height. Why: The hero shouldn't shift while the cards load. How: This is the preview file's real height in pixels.
+									height='675' // What: Intrinsic Height. Why: The hero shouldn't shift while the cards load. How: This is the full preview file's real height in pixels.
+									sizes='(max-width: 768px) 167px, (max-width: 1280px) 24vw, 303px' // What: Sizes. Why: A card in the fan shows far smaller than a tile, so a phone needs only its smallest copy. How: This gives the widths measured for the stacked hero, the growing one, and the widest.
 									src={ carRecObj.imaStr }
-									width='1200' // What: Intrinsic Width. Why: The hero shouldn't shift while the cards load. How: This is the preview file's real width in pixels.
+									srcSet={ carRecObj.setStr }
+									width='1200' // What: Intrinsic Width. Why: The hero shouldn't shift while the cards load. How: This is the full preview file's real width in pixels.
 
 									alt=''
-								/> // What: Envelope Card Image Element. Why: A still of each card sits in the fan. How: This shows the card's preview in a white border, its alt left empty since the stage is decoration.
+								/> // What: Envelope Card Image Element. Why: A still of each card sits in the fan. How: This shows the card's preview in a white border, in the copy that fits its width, its alt left empty since the stage is decoration.
 
 
 							))}
@@ -522,6 +524,8 @@ function HomPagCom () : JSX.Element {
 
 									carRecObj={ carRecObj }
 									eagLoaBoo={ true } // What: Eager Loading Choice. Why: The featured row starts about 1,450px down, which is in view as the page opens on a tall screen, such as a portrait monitor. How: This loads every featured tile's preview at once.
+
+									preSizStr='(max-width: 640px) calc(100vw - 53px), (max-width: 1024px) 43vw, (max-width: 1440px) 21vw, 300px' // What: Preview Sizes String. Why: The browser picks a preview's copy before it lays the page out, so it has to be told how wide the tile shows. How: This gives the widths measured for the row's one, two, and four tiles across, the first as the screen less the page's side room, which is closer than a share of the screen and lets a phone take the 640px copy, and the last capped where the content stops growing.
 
 									onShaCarFun={ setShaCarObj }
 								/> // What: Card Tile Component. Why: Each featured card shows as a tile. How: This renders the card's tile, its "Share" opening the dialog for it.
