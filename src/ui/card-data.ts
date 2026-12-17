@@ -244,6 +244,25 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 
 	},
 
+	{ // What: Merry Elfmas Card Row. Why: A Christmas card in tribute to Elf can be made out to them and signed with the sender's name. How: Its link takes the names as ?name= and ?from=.
+
+
+		cusBoo : true,
+		froBoo : true,
+		holStr : 'Christmas',
+		lisBoo : true,
+		occStr : 'Holiday',
+		sluStr : 'merry-elfmas',
+		socStr : 'merry-elfmas.png',
+		titStr : 'Merry Elfmas',
+
+		altStr : 'The Merry Elfmas card, a crayon drawing of a big elf in a pointy green hat sniffing Santa on his throne.',
+		desStr : 'Santa on his throne and a big elf sniffing him, drawn in crayon, made out to them and signed by you.',
+		seaStr : 'Send an animated Merry Elfmas card in crayon: an elf tells Santa he sits on a throne of lies. Made out and signed by you.'
+
+
+	},
+
 	{ // What: Border War 2026 Card Row. Why: A one-time card plays the 2026 Kansas and Missouri basketball game as a cartoon boxing match. How: Its page plays the card full screen.
 
 

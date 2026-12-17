@@ -68,6 +68,7 @@ const CAR_LOD_OBJ : Record< string, () => Promise< ComponentType > > = { // What
 	'happy-thanksgiving'     : () => import( '../cards/happy-thanksgiving/happy-thanksgiving-card.tsx' ).then( ( carModObj ) => carModObj.ThaCarCom ),
 	'merry-christmas'        : () => import( '../cards/christmas/christmas-card.tsx' ).then( ( carModObj ) => carModObj.ChrCarCom ),
 	'merry-christmas-prank'  : () => import( '../cards/christmas/christmas-card.tsx' ).then( ( carModObj ) => () => createElement( carModObj.ChrCarCom, { isaPraBoo : true } ) ),
+	'merry-elfmas'           : () => import( '../cards/merry-elfmas/merry-elfmas-card.tsx' ).then( ( carModObj ) => carModObj.MeeCarCom ),
 	'merry-ernest-christmas' : () => import( '../cards/merry-ernest-christmas/merry-ernest-christmas-card.tsx' ).then( ( carModObj ) => carModObj.MecCarCom ),
 	'mothers-day'            : () => import( '../cards/mothers-day/mothers-day-card.tsx' ).then( ( carModObj ) => carModObj.MotCarCom ),
 	'turkeys-away'           : () => import( '../cards/turkeys-away/turkeys-away-card.tsx' ).then( ( carModObj ) => carModObj.TurCarCom )
@@ -105,6 +106,7 @@ const CAR_IMA_OBJ : Record< string, string > = { // What: Card Image Object. Why
 	'happy-thanksgiving'     : 'happy-thanksgiving',
 	'merry-christmas'        : 'christmas',
 	'merry-christmas-prank'  : 'christmas',
+	'merry-elfmas'           : 'merry-elfmas',
 	'merry-ernest-christmas' : 'merry-ernest-christmas',
 	'mothers-day'            : 'mothers-day',
 	'turkeys-away'           : 'turkeys-away'
