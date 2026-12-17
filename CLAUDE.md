@@ -379,6 +379,37 @@ no sender, and shows this one game's real result only.
   under reduced motion. The responsive layout check's text spill test now
   skips SVG text, which has no box of its own.
 
+## The Merry Ernest Christmas card
+Planned and decided with the user 2026-12-17, built on the
+`ernest-christmas-card` branch. A Christmas card at `/merry-ernest-christmas`
+in tribute to Ernest Saves Christmas, listed under Holiday and Christmas. It
+takes a recipient through `?name=` and a sender through `?from=`.
+- **The background is a still from the film** (decided by the user
+  2026-12-17, taken as is): Ernest's decorated house, the original
+  `ernests-house.jpg` an upscaled copy of the user's smaller
+  `ernests-house-small.jpg`. It ships as a full copy (2,737px), a 1,920px
+  copy, and an upright 1,104 by 1,472 cut of its middle, picked through
+  `ui/upright-screen.ts` (shared with the Family engine) on a screen no wider
+  than three quarters of its height, and the card's raw page preloads the
+  copy its screen takes.
+- **The lettering** (the user's picks from the suggestions): "Merry Ernest
+  Christmas", or "Merry Ernest Christmas, [recipient]!" when the link carries
+  `?name=` (decided by the user 2026-12-17, in place of a "To" line), then
+  "From [sender]" under it only when the link carries `?from=`, stacked in
+  the upper left (across the top on an upright screen). Each letter drops in, squashes as it lands, and
+  springs back a little crooked, lighting up in the porch's bulb colors with
+  a flicker. Set in Lilita One, with its extended Latin file for names.
+- **The speech bubble** says Ernest's catch phrase, "Know what I mean,
+  Vern?", in Bangers (moved to `src/assets/fonts/`, since Border War 2026
+  uses it too). It's a tilted oval with a jagged edge of spikes and a tail
+  whose tip sits on the house's doorway, or as near as keeps the bubble on
+  screen. It springs out of the tail's tip, its spikes ripple out around the
+  edge, its words pop in one at a time, and it keeps a slow wobble.
+- **The link preview hides the bubble**: the preview script moves the
+  greeting into the center square some apps crop to, where the bubble would
+  cover it, so the bubble carries `data-preview-hide-layer`. The Gallery
+  tile shows it.
+
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's
 grid is exempt from the user-level Card Grids rule: its cards change with the
@@ -425,8 +456,11 @@ rest follow the same pattern.
   `tab-` name), its CSS module, any script only it uses (`snowfall.ts`), its
   rendered illustrations, and its fonts. Its preview stays in `src/assets/`,
   since Home and the Gallery show it. The originals go in
-  `design/images/originals/<name>-card/`; a full-screen background renders
-  to the `stage` box, twice 1920 by 1080.
+  `design/images/originals/<name>-card/`, its preview's original included,
+  as `preview-image.png` (decided by the user 2026-12-17, so the folder stays
+  organized as the Gallery grows; an image that belongs to no card stays in
+  `originals/` itself); a full-screen background renders to the `stage` box,
+  twice 1920 by 1080.
 - **Fonts** are Fontsource's Latin WOFF2 files, declared with `@font-face` in
   the card's own module, so they load only with the card.
 - **Colors are card tokens** (decided by the user 2026-10-16): a card's

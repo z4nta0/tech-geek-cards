@@ -59,17 +59,18 @@ import type { ComponentType } from 'react';          // What: Component Type. Wh
 const CAR_LOD_OBJ : Record< string, () => Promise< ComponentType > > = { // What: Card Load Object. Why: Each card's page plays its own component, a large animation only that page needs. How: Each key is a card's address.
 
 
-	'border-war-2026'       : () => import( '../cards/border-war-2026/border-war-2026-card.tsx' ).then( ( carModObj ) => carModObj.BowCarCom ),
-	'fathers-day'           : () => import( '../cards/fathers-day/fathers-day-card.tsx' ).then( ( carModObj ) => carModObj.FatCarCom ),
-	'fathers-day-prank'     : () => import( '../cards/fathers-day-prank/fathers-day-prank-card.tsx' ).then( ( carModObj ) => carModObj.FdpCarCom ),
-	'fourth-of-july'        : () => import( '../cards/fourth-of-july/fourth-of-july-card.tsx' ).then( ( carModObj ) => carModObj.FojCarCom ),
-	'happy-birthday'        : () => import( '../cards/happy-birthday/happy-birthday-card.tsx' ).then( ( carModObj ) => carModObj.BirCarCom ),
-	'happy-halloween'       : () => import( '../cards/happy-halloween/happy-halloween-card.tsx' ).then( ( carModObj ) => carModObj.HalCarCom ),
-	'happy-thanksgiving'    : () => import( '../cards/happy-thanksgiving/happy-thanksgiving-card.tsx' ).then( ( carModObj ) => carModObj.ThaCarCom ),
-	'merry-christmas'       : () => import( '../cards/christmas/christmas-card.tsx' ).then( ( carModObj ) => carModObj.ChrCarCom ),
-	'merry-christmas-prank' : () => import( '../cards/christmas/christmas-card.tsx' ).then( ( carModObj ) => () => createElement( carModObj.ChrCarCom, { isaPraBoo : true } ) ),
-	'mothers-day'           : () => import( '../cards/mothers-day/mothers-day-card.tsx' ).then( ( carModObj ) => carModObj.MotCarCom ),
-	'turkeys-away'          : () => import( '../cards/turkeys-away/turkeys-away-card.tsx' ).then( ( carModObj ) => carModObj.TurCarCom )
+	'border-war-2026'        : () => import( '../cards/border-war-2026/border-war-2026-card.tsx' ).then( ( carModObj ) => carModObj.BowCarCom ),
+	'fathers-day'            : () => import( '../cards/fathers-day/fathers-day-card.tsx' ).then( ( carModObj ) => carModObj.FatCarCom ),
+	'fathers-day-prank'      : () => import( '../cards/fathers-day-prank/fathers-day-prank-card.tsx' ).then( ( carModObj ) => carModObj.FdpCarCom ),
+	'fourth-of-july'         : () => import( '../cards/fourth-of-july/fourth-of-july-card.tsx' ).then( ( carModObj ) => carModObj.FojCarCom ),
+	'happy-birthday'         : () => import( '../cards/happy-birthday/happy-birthday-card.tsx' ).then( ( carModObj ) => carModObj.BirCarCom ),
+	'happy-halloween'        : () => import( '../cards/happy-halloween/happy-halloween-card.tsx' ).then( ( carModObj ) => carModObj.HalCarCom ),
+	'happy-thanksgiving'     : () => import( '../cards/happy-thanksgiving/happy-thanksgiving-card.tsx' ).then( ( carModObj ) => carModObj.ThaCarCom ),
+	'merry-christmas'        : () => import( '../cards/christmas/christmas-card.tsx' ).then( ( carModObj ) => carModObj.ChrCarCom ),
+	'merry-christmas-prank'  : () => import( '../cards/christmas/christmas-card.tsx' ).then( ( carModObj ) => () => createElement( carModObj.ChrCarCom, { isaPraBoo : true } ) ),
+	'merry-ernest-christmas' : () => import( '../cards/merry-ernest-christmas/merry-ernest-christmas-card.tsx' ).then( ( carModObj ) => carModObj.MecCarCom ),
+	'mothers-day'            : () => import( '../cards/mothers-day/mothers-day-card.tsx' ).then( ( carModObj ) => carModObj.MotCarCom ),
+	'turkeys-away'           : () => import( '../cards/turkeys-away/turkeys-away-card.tsx' ).then( ( carModObj ) => carModObj.TurCarCom )
 
 
 };
@@ -95,17 +96,18 @@ const CAR_LOD_OBJ : Record< string, () => Promise< ComponentType > > = { // What
 const CAR_IMA_OBJ : Record< string, string > = { // What: Card Image Object. Why: Each card's tile shows a still of it. How: Each key is a card's address.
 
 
-	'border-war-2026'       : 'border-war-2026',
-	'fathers-day'           : 'fathers-day',
-	'fathers-day-prank'     : 'fathers-day',
-	'fourth-of-july'        : 'fourth-of-july',
-	'happy-birthday'        : 'happy-birthday',
-	'happy-halloween'       : 'happy-halloween',
-	'happy-thanksgiving'    : 'happy-thanksgiving',
-	'merry-christmas'       : 'christmas',
-	'merry-christmas-prank' : 'christmas',
-	'mothers-day'           : 'mothers-day',
-	'turkeys-away'          : 'turkeys-away'
+	'border-war-2026'        : 'border-war-2026',
+	'fathers-day'            : 'fathers-day',
+	'fathers-day-prank'      : 'fathers-day',
+	'fourth-of-july'         : 'fourth-of-july',
+	'happy-birthday'         : 'happy-birthday',
+	'happy-halloween'        : 'happy-halloween',
+	'happy-thanksgiving'     : 'happy-thanksgiving',
+	'merry-christmas'        : 'christmas',
+	'merry-christmas-prank'  : 'christmas',
+	'merry-ernest-christmas' : 'merry-ernest-christmas',
+	'mothers-day'            : 'mothers-day',
+	'turkeys-away'           : 'turkeys-away'
 
 
 };

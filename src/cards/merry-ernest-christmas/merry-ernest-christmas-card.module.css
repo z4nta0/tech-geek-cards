@@ -1,0 +1,306 @@
+
+
+
+/**
+ * merry-ernest-christmas-card.module.css = Merry Ernest Christmas Card Module
+ *
+ * @summary
+ * Styles for MecCarCom, a card that covers the screen with Ernest's house,
+ * stacks its greeting in the upper left, across the top on an upright
+ * screen, and sets a spiky speech bubble with its tail's tip on the house's
+ * doorway, tilted. The lettering starts as unlit bulbs, dark gray letters
+ * with a dark outline, which the timeline lights in the bulb colors. The
+ * card brings its own fonts, declared here so they load with the card.
+ * Nothing here animates through CSS: the GSAP timeline plays everything.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+*/
+
+
+
+@font-face { /* What: Lilita One Font Face. Why: The lettering is a chunky cartoon face, bold enough to read over a busy photo. How: This loads the font's Latin regular weight from the card's folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Lilita One';
+	font-weight   : 400;
+	src           : url( './lilita-one-latin-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Lilita One Extended Font Face. Why: A sender's or recipient's name can hold letters beyond basic Latin, such as Ł, which the Latin file lacks. How: This declares the font's extended Latin file for those characters only, so the browser downloads it only when a name on the card uses one. */
+
+
+	font-display  : swap;
+	font-family   : 'Lilita One';
+	font-weight   : 400;
+	src           : url( './lilita-one-latin-ext-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; /* What: Extended Latin Range. Why: Only a name with one of these characters needs this file. How: These are Fontsource's extended Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Bangers Font Face. Why: The speech bubble's phrase is set in a comic book face. How: This loads the font's Latin regular weight from the shared fonts folder, since the Border War 2026 card sets it too. */
+
+
+	font-display : swap;
+	font-family  : 'Bangers';
+	font-weight  : 400;
+	src          : url( '../../assets/fonts/bangers-latin-400-normal.woff2' ) format( 'woff2' );
+
+
+}
+
+
+
+/* #region mecCarDiv */
+
+.mecCarDiv { /* What: Merry-Ernest-Christmas Card Div. Why: The card fills the screen, its house, lettering, and bubble stacked in it. How: This fixes it over the whole viewport, clips anything past its edges, measures itself as a container, and sets the colors, fonts, and doorway point its parts share. */
+
+
+	--ern-blu-col : #2F7FE0;                                                    /* What: Ernest Blue Color. Why: Blue is one of the porch's bulb colors. How: This is #2F7FE0, a bulb blue light enough to read against the dark outline. */
+	--ern-bub-fon : 'Bangers', var( --fon-fam-mai );                            /* Font Family Main = 'Syne', sans-serif */ /* What: Ernest Bubble Font. Why: The bubble's phrase reads like a comic book. How: This names Bangers, falling back to the main font. */
+	--ern-doo-xco : calc( 50cqw + max( 100cqw, 100cqh * 1.859 ) * 0.016 );      /* What: Ernest Door X-Coordinate. Why: The bubble's tail points at the house's doorway, which sits just right of the photo's center. How: This is the screen's middle plus 1.6% of the photo's width as it covers the screen, the larger of the screen's width and 1.859 times its height, the photo's shape, literals that measure the photo rather than the layout. */
+	--ern-gre-col : #2FA84F;                                                    /* What: Ernest Green Color. Why: Green is one of the porch's bulb colors. How: This is #2FA84F. */
+	--ern-ink-col : #1B1B1B;                                                    /* What: Ernest Ink Color. Why: The lettering's outline and shadow and the bubble's edge and words are a near-black ink. How: This is #1B1B1B. */
+	--ern-let-fon : 'Lilita One', var( --fon-fam-mai );                         /* Font Family Main = 'Syne', sans-serif */ /* What: Ernest Lettering Font. Why: The greeting and names are a chunky cartoon face. How: This names Lilita One, falling back to the main font. */
+	--ern-red-col : #E8322F;                                                    /* What: Ernest Red Color. Why: Red is one of the porch's bulb colors. How: This is #E8322F. */
+	--ern-unl-col : #4A4A4A;                                                    /* What: Ernest Unlit Color. Why: A letter is an unlit bulb until it lands. How: This is #4A4A4A, a dark gray the timeline replaces with a bulb color. */
+	--ern-whi-col : #FFFFFF;                                                    /* What: Ernest White Color. Why: The bubble is white. How: This is #FFFFFF. */
+	--ern-yel-col : #F7C82E;                                                    /* What: Ernest Yellow Color. Why: Yellow is one of the porch's bulb colors. How: This is #F7C82E. */
+
+	container-name : mecCarDiv;
+	container-type : size;
+	inset          : 0;
+	overflow       : hidden;
+	position       : fixed;
+
+
+}
+@media ( max-aspect-ratio : 3/4 ) { /* What: Upright Card Div. Why: An upright screen shows the house's upright cut, whose doorway sits a different share of its width from the middle. How: This applies on a screen no wider than three quarters of its height, the cut's own shape and the query the card picks its copy by. */
+
+
+	.mecCarDiv { /* What: Upright Merry-Ernest-Christmas Card Div. Why: The upright cut is 1,104 pixels of the photo's middle, shaped 3:4. How: This moves the doorway point to 4% of the cut's width right of the middle, as the cut covers the screen. */
+
+
+		--ern-doo-xco : calc( 50cqw + max( 100cqw, 75cqh ) * 0.04 ); /* What: Ernest Door X-Coordinate. Why: The doorway sits 44 pixels right of the photo's center, 4% of the cut's width. How: This is the screen's middle plus 4% of the cut's width as it covers the screen, literals that measure the photo rather than the layout. */
+
+
+	}
+
+
+}
+
+
+.houBacIma { /* What: House Background Image. Why: Ernest's house fills the screen behind everything. How: This covers the card with the photo, centered, so the doorway stays near the screen's middle whatever its shape. */
+
+
+	height     : 100%;
+	inset      : 0;
+	object-fit : cover;
+	position   : absolute;
+	width      : 100%;
+
+
+}
+
+
+
+/* #region greStaDiv */
+
+.greStaDiv { /* What: Greeting Stack Div. Why: The greeting sits in the upper left, clear of the bubble, which rises from the middle. How: This sets it there, within about two fifths of the screen's width, and casts one hard dark shadow from its letters. */
+
+
+	display        : grid;
+	filter         : drop-shadow( 0 calc( var( --ver-rhy-m05 ) * 1rem ) 0 var( --ern-ink-col ) ); /* Vertical Rhythm Base Minus 5 ~= 3.572px, Ernest Ink Color = #1B1B1B */ /* What: Hard Shadow. Why: A shadow on every letter makes their drops too slow to paint. How: This casts one hard shadow down from the whole stack. */
+	justify-items  : start;
+	left           : 0;
+	margin         : var( --spa-ver-p02 ) var( --spa-hor-p02 );                                    /* Spacing Vertical Base Plus 2 ~= 25.572px, Spacing Horizontal Base Plus 2 ~= 25.572px */
+	max-width      : calc( var( --cdn-pow-013 ) * 1cqw );                                          /* Core-Design-Number to the Power of 13 ~= 38.691cqw */ /* What: Stack Width. Why: The greeting has to wrap before it reaches the bubble, which can start a little left of the screen's middle. How: This caps the stack at about 39% of the card's width. */
+	position       : absolute;
+	text-align     : start;
+	top            : 0;
+
+
+}
+@media ( max-aspect-ratio : 3/4 ) { /* What: Upright Greeting Stack Div. Why: An upright screen has room across the top above the bubble but none beside it. How: This applies on a screen no wider than three quarters of its height. */
+
+
+	.greStaDiv { /* What: Centered Greeting Stack Div. Why: The stack spans the top of an upright screen. How: This stretches it across, centering its lines. */
+
+
+		justify-items : center;
+		max-width     : none;
+		right         : 0;
+		text-align    : center;
+
+
+	}
+
+
+}
+
+.greTitHea { /* What: Greeting Title Heading. Why: The greeting leads the card in big, chunky letters. How: This sets it in the lettering font, an unlit gray outlined in ink, growing with the screen. */
+
+
+	color                   : var( --ern-unl-col );                                     /* Ernest Unlit Color = #4A4A4A */
+	font-family             : var( --ern-let-fon );                                     /* Ernest Lettering Font = 'Lilita One', main font */
+	font-size               : clamp( var( --fon-siz-p04 ), 5vw, var( --fon-siz-p07 ) ); /* Font Size Base Plus 4 ~= 33.876px, Font Size Base Plus 7 ~= 78.751px */ /* What: Fluid Heading Size. Why: A full-size greeting crowds a phone. How: This grows it with the screen between the two steps. */
+	font-weight             : 400;                                                      /* What: Regular Weight. Why: Lilita One has no bold, and a heading's bold would draw a fake one. How: This keeps the font's own weight. */
+	letter-spacing          : normal;
+	margin                  : 0;
+	paint-order             : stroke fill;                                              /* What: Stroke Behind Fill. Why: An outline drawn over the letters thins them. How: This paints the outline first, so only its outer half shows. */
+	-webkit-text-stroke     : calc( var( --ver-rhy-m05 ) * 1rem ) var( --ern-ink-col ); /* Vertical Rhythm Base Minus 5 ~= 3.572px, Ernest Ink Color = #1B1B1B */ /* What: Letter Outline. Why: The letters have to stand out from a busy photo. How: This outlines each in ink, about half of it showing outside the letter. */
+
+
+}
+
+/* #endregion greStaDiv */
+
+
+
+/* #region senLinPar */
+
+.senLinPar { /* What: Sender Line Paragraph. Why: The card is signed in the lower right corner, like a real one. How: This pins the "From" line there, clear of the floating bar, in the lettering font, an unlit gray outlined in ink and casting the lettering's hard shadow, growing with the screen. */
+
+
+	bottom              : 0;
+	color               : var( --ern-unl-col );                                                         /* Ernest Unlit Color = #4A4A4A */
+	filter              : drop-shadow( 0 calc( var( --ver-rhy-m05 ) * 1rem ) 0 var( --ern-ink-col ) ); /* Vertical Rhythm Base Minus 5 ~= 3.572px, Ernest Ink Color = #1B1B1B */ /* What: Hard Shadow. Why: A shadow on every letter makes their drops too slow to paint. How: This casts one hard shadow down from the whole line. */
+	font-family         : var( --ern-let-fon );                                                         /* Ernest Lettering Font = 'Lilita One', main font */
+	font-size           : clamp( var( --fon-siz-p03 ), 3vw, var( --fon-siz-p05 ) );                     /* Font Size Base Plus 3 ~= 25.572px, Font Size Base Plus 5 ~= 44.876px */ /* What: Fluid Line Size. Why: A full-size line crowds a phone. How: This grows it with the screen between the two steps. */
+	line-height         : var( --ver-rhy-m01 );                                                         /* Vertical Rhythm Base Minus 1 = 1 */
+	margin              : var( --spa-ver-p02 ) var( --spa-hor-p02 );                                    /* Spacing Vertical Base Plus 2 ~= 25.572px, Spacing Horizontal Base Plus 2 ~= 25.572px */
+	margin-bottom       : var( --car-bar-mar, var( --spa-ver-p02 ) );                                   /* Card Bar Margin, set by its parent, ~= 74.019px, Spacing Vertical Base Plus 2 ~= 25.572px */ /* What: Bar Clearing Margin. Why: The card page's floating bar covers the bottom of the screen. How: This lifts the line clear of it, falling back to the Spacing Vertical Base Plus 2 step outside the card page. */
+	max-width           : calc( var( --cdn-pow-013 ) * 1cqw );                                          /* Core-Design-Number to the Power of 13 ~= 38.691cqw */ /* What: Line Width. Why: A long name shouldn't run across the house. How: This caps the line at about 39% of the card's width, where it wraps. */
+	paint-order         : stroke fill;                                                                  /* What: Stroke Behind Fill. Why: An outline drawn over the letters thins them. How: This paints the outline first, so only its outer half shows. */
+	position            : absolute;
+	right               : 0;
+	text-align          : end;
+	-webkit-text-stroke : calc( var( --ver-rhy-m06 ) * 1rem ) var( --ern-ink-col );                     /* Vertical Rhythm Base Minus 6 ~= 2.696px, Ernest Ink Color = #1B1B1B */ /* What: Letter Outline. Why: The letters have to stand out from a busy photo. How: This outlines each in ink, a step thinner than the greeting's for the smaller letters. */
+
+
+}
+
+.scrReaSpa { /* What: Screen Reader Span. Why: A line split into letters would be read out one letter at a time, so screen readers get a whole copy instead. How: This uses the visually hidden technique, a one-pixel clipped box with literal values since none of them is spacing. */
+
+
+	border      : 0;
+	clip-path   : inset( 50% );
+	height      : 1px;
+	margin      : -1px;
+	overflow    : hidden;
+	padding     : 0;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+/* #endregion senLinPar */
+
+
+
+/* #region speBubDiv */
+
+.speBubDiv { /* What: Speech Bubble Div. Why: The bubble's tail points at the doorway, and the bubble stays on screen. How: This sets its tail's tip on the doorway point, unless that would push the bubble past the right edge, tilted about 9.5 degrees left around the tip, at a width that grows with the screen. */
+
+
+	--ern-bub-wid : min( clamp( calc( var( --ver-rhy-p10 ) * 1rem ), calc( var( --cdn-pow-012 ) * 1cqw ), calc( var( --ver-rhy-p13 ) * 1rem ) ), calc( var( --cdn-pow-015 ) * 1cqw ) ); /* Vertical Rhythm Base Plus 10 ~= 242.522px, Core-Design-Number to the Power of 12 ~= 29.207cqw, Vertical Rhythm Base Plus 13 ~= 563.794px, Core-Design-Number to the Power of 15 ~= 67.897cqw */ /* What: Ernest Bubble Width. Why: The bubble grows with the screen, but has to stay readable on a phone and fit beside the house on a small one. How: This is about 29% of the card's width, kept between the two steps and never past about 68% of it. */
+
+	aspect-ratio     : 410 / 270;                                                                                /* What: Drawing Shape. Why: The bubble's box has to match its drawing. How: This is the SVG's own box. */
+	left             : min( var( --ern-doo-xco ), 100cqw - var( --ern-bub-wid ) * 0.917 - var( --spa-hor-p02 ) ); /* Ernest Door X-Coordinate, set by its rule, Ernest Bubble Width, set by its rule, Spacing Horizontal Base Plus 2 ~= 25.572px */ /* What: Tip Placement Across. Why: The tip sits on the doorway, unless the bubble would then run past the screen's right edge. How: This takes the doorway point, or the place that leaves the bubble's 91.7% right of its tip a gutter from the edge, whichever is farther left. */
+	position         : absolute;
+	rotate           : calc( var( --cdn-pow-008 ) * -1deg );                                                     /* Core-Design-Number to the Power of 8 ~= -9.484deg */
+	top              : 50cqh;                                                                                    /* What: Tip Placement Down. Why: The doorway's upper half sits at the photo's middle height on every screen. How: This sets the tip halfway down the card. */
+	transform-origin : 8.29% 97.04%;                                                                             /* What: Tip Origin. Why: The bubble tilts around its tail's tip, so the tip stays on the doorway. How: This is the tip's place in the drawing, 34 by 262 in its 410 by 270 box. */
+	translate        : -8.29% -97.04%;                                                                           /* What: Tip Offset. Why: The placement sets the tail's tip, not the box's corner. How: This shifts the box so the tip lands on the placement point. */
+	width            : var( --ern-bub-wid );                                                                     /* Ernest Bubble Width, set by its rule */
+
+
+}
+
+.bubPopDiv { /* What: Bubble Pop Div. Why: The bubble springs out and wobbles around its tail's tip, apart from its tilt. How: This fills the bubble's box, turning and scaling around the tip, and measures its width for the phrase's size. */
+
+
+	container-name   : bubPopDiv;
+	container-type   : inline-size;
+	height           : 100%;
+	position         : relative;
+	transform-origin : 8.29% 97.04%; /* What: Tip Origin. Why: The bubble springs from its tail's tip. How: This is the tip's place in the drawing, as its parent's origin is. */
+
+
+}
+
+
+/* #region speBubSvg */
+
+.speBubSvg { /* What: Speech Bubble SVG. Why: The bubble's drawing fills its box and casts a hard shadow, like the lettering. How: This sizes it to the box and casts the shadow down from its edge. */
+
+
+	display  : block;
+	filter   : drop-shadow( 0 calc( var( --ver-rhy-m05 ) * 1rem ) 0 var( --ern-ink-col ) ); /* Vertical Rhythm Base Minus 5 ~= 3.572px, Ernest Ink Color = #1B1B1B */
+	height   : 100%;
+	overflow : visible;
+	width    : 100%;
+
+
+}
+
+.bubEdgPol { /* What: Bubble Edge Polygon. Why: The spikes and tail make the bubble's jagged edge. How: This fills each white and outlines it in ink, its outline painted under its fill, so neighbors meet in one clean edge. */
+
+
+	fill            : var( --ern-whi-col ); /* Ernest White Color = #FFFFFF */
+	paint-order     : stroke;
+	stroke          : var( --ern-ink-col ); /* Ernest Ink Color = #1B1B1B */
+	stroke-linejoin : round;
+	stroke-width    : 8;                    /* What: Edge Outline Width. Why: About half the outline shows, outside each shape. How: This is the outline's width in the drawing's own units, which scale with it. */
+
+
+}
+
+.bubBodEll { /* What: Bubble Body Ellipse. Why: The phrase sits on a plain white oval that hides the spikes' bases. How: This fills it white, with no outline. */
+
+
+	fill : var( --ern-whi-col ); /* Ernest White Color = #FFFFFF */
+
+
+}
+
+/* #endregion speBubSvg */
+
+
+
+/* #region bubTexPar */
+
+.bubTexPar { /* What: Bubble Text Paragraph. Why: The phrase sits centered on the bubble's body, sized with the bubble. How: This centers it on the body's middle, 52.4% across and 43.7% down the drawing, within 66% of its width, in the bubble font at a share of the bubble's width. */
+
+
+	color       : var( --ern-ink-col );                      /* Ernest Ink Color = #1B1B1B */
+	font-family : var( --ern-bub-fon );                      /* Ernest Bubble Font = 'Bangers', main font */
+	font-size   : calc( var( --cdn-pow-008 ) * 1cqw );       /* Core-Design-Number to the Power of 8 ~= 9.484cqw */
+	left        : 52.44%;
+	line-height : var( --ver-rhy-m01 );                      /* Vertical Rhythm Base Minus 1 = 1 */
+	margin      : 0;
+	position    : absolute;
+	text-align  : center;
+	top         : 43.7%;
+	translate   : -50% -50%;
+	width       : 66%;
+
+
+}
+
+/* What: Screen Reader Span Pointer. Why: The phrase's hidden copy shares the sign-off's visually hidden class, written once where the class is first used. How: Its rule is in the `senLinPar` region above. */
+
+/* #endregion bubTexPar */
+
+/* #endregion speBubDiv */
+
+/* #endregion mecCarDiv */
+
+

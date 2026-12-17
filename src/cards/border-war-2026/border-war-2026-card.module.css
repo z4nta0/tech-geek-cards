@@ -21,13 +21,13 @@
 
 
 
-@font-face { /* What: Bangers Font Face. Why: The lettering is set in a comic book face that suits a cartoon fight. How: This loads the font's Latin regular weight from the card's folder. */
+@font-face { /* What: Bangers Font Face. Why: The lettering is set in a comic book face that suits a cartoon fight. How: This loads the font's Latin regular weight from the shared fonts folder, since the Merry Ernest Christmas card's bubble sets it too. */
 
 
 	font-display : swap;
 	font-family  : 'Bangers';
 	font-weight  : 400;
-	src          : url( './bangers-latin-400-normal.woff2' ) format( 'woff2' );
+	src          : url( '../../assets/fonts/bangers-latin-400-normal.woff2' ) format( 'woff2' );
 
 
 }
