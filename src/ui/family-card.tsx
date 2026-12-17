@@ -6,20 +6,20 @@
 import cssModObj from './family-card.module.css'; // What: CSS Module Object. Why: The Family cards' stage, lettering, heart, and photo grid are styled in one module. How: This maps each class name in family-card.module.css to its scoped name.
 
 
-import { cdnPowFun            } from '../utils/rhythm.ts'; // What: Core-Design-Number Power Function. Why: The greeting grows by a power of the core design number. How: This returns that power.
-import { durSecFun            } from '../utils/rhythm.ts'; // What: Duration Second Function. Why: Every duration in the timeline is a step on the duration scale or a letter count times one, and GSAP takes seconds. How: This returns a step's length in seconds.
-import { gsaEasFun            } from './gsap-ease.ts';     // What: GSAP Easing Function. Why: GSAP can't read the stylesheet's cubic-bezier curves on its own. How: This registers an easing token as a named GSAP ease.
-import { gsap                 } from 'gsap';               // What: GSAP. Why: The card plays as one long timeline of typed lines, heart reveals, and the photo grid. How: This is the animation library that builds and plays it.
-import { redMotFun            } from '../utils/motion.ts'; // What: Reduced Motion Function. Why: A visitor who asked for less motion should get the finished photo grid at once, with stills to step back through. How: This reports whether reduced motion is on.
-import { rhyPixFun            } from '../utils/rhythm.ts'; // What: Rhythm Pixel Function. Why: The grown greeting keeps a margin from the screen's edges. How: This returns a step's size in pixels.
-import { TextPlugin           } from 'gsap/TextPlugin';    // What: Text Plugin. Why: Each line types itself out a letter at a time. How: This GSAP plugin animates an element's text that way.
-import { useEffect            } from 'react';              // What: Use Effect. Why: The card runs side effects once it renders, such as keeping the screen awake while it plays. How: This runs each effect after the render and its cleanup when the card closes.
-import { useEffectEvent       } from 'react';              // What: Use Effect Event. Why: The arrow and space keys drive the scene controls with the card's latest state, without re-adding the listener every render. How: This wraps the key handler so the effect always calls its newest version.
-import { useGSAP              } from '@gsap/react';        // What: Use GSAP. Why: The timeline has to be built after the card renders and undone when it leaves. How: This GSAP hook runs it in a context it reverts on unmount.
-import { useLayoutEffect      } from 'react';              // What: Use Layout Effect. Why: On an upright screen each mosaic cell's photo copy depends on the cell's shape, which has to be known before the photos are drawn. How: This measures the cells after the render and before the browser paints.
-import { useRef               } from 'react';              // What: Use Reference. Why: The timeline animates specific elements. How: Each animated element gets a ref.
-import { useState             } from 'react';              // What: Use State. Why: The card keeps values that change what it shows. How: This holds the card's state, such as the open photo.
-import { useSyncExternalStore } from 'react';              // What: Use Sync External Store. Why: The card picks its photos' copies by whether the screen stands upright, which changes when a phone turns. How: This reads the media query's answer and re-renders when it changes.
+import { cdnPowFun       } from '../utils/rhythm.ts';  // What: Core-Design-Number Power Function. Why: The greeting grows by a power of the core design number. How: This returns that power.
+import { durSecFun       } from '../utils/rhythm.ts';  // What: Duration Second Function. Why: Every duration in the timeline is a step on the duration scale or a letter count times one, and GSAP takes seconds. How: This returns a step's length in seconds.
+import { gsaEasFun       } from './gsap-ease.ts';      // What: GSAP Easing Function. Why: GSAP can't read the stylesheet's cubic-bezier curves on its own. How: This registers an easing token as a named GSAP ease.
+import { gsap            } from 'gsap';                // What: GSAP. Why: The card plays as one long timeline of typed lines, heart reveals, and the photo grid. How: This is the animation library that builds and plays it.
+import { redMotFun       } from '../utils/motion.ts';  // What: Reduced Motion Function. Why: A visitor who asked for less motion should get the finished photo grid at once, with stills to step back through. How: This reports whether reduced motion is on.
+import { rhyPixFun       } from '../utils/rhythm.ts';  // What: Rhythm Pixel Function. Why: The grown greeting keeps a margin from the screen's edges. How: This returns a step's size in pixels.
+import { TextPlugin      } from 'gsap/TextPlugin';     // What: Text Plugin. Why: Each line types itself out a letter at a time. How: This GSAP plugin animates an element's text that way.
+import { useEffect       } from 'react';               // What: Use Effect. Why: The card runs side effects once it renders, such as keeping the screen awake while it plays. How: This runs each effect after the render and its cleanup when the card closes.
+import { useEffectEvent  } from 'react';               // What: Use Effect Event. Why: The arrow and space keys drive the scene controls with the card's latest state, without re-adding the listener every render. How: This wraps the key handler so the effect always calls its newest version.
+import { useGSAP         } from '@gsap/react';         // What: Use GSAP. Why: The timeline has to be built after the card renders and undone when it leaves. How: This GSAP hook runs it in a context it reverts on unmount.
+import { useLayoutEffect } from 'react';               // What: Use Layout Effect. Why: On an upright screen each mosaic cell's photo copy depends on the cell's shape, which has to be known before the photos are drawn. How: This measures the cells after the render and before the browser paints.
+import { useRef          } from 'react';               // What: Use Reference. Why: The timeline animates specific elements. How: Each animated element gets a ref.
+import { useState        } from 'react';               // What: Use State. Why: The card keeps values that change what it shows. How: This holds the card's state, such as the open photo.
+import { useUprScrFun    } from './upright-screen.ts'; // What: Use Upright Screen Function. Why: The card picks its photos' copies by whether the screen stands upright, which changes when a phone turns. How: This follows the upright media query.
 
 
 import type { JSX } from 'react'; // What: JSX. Why: The component declares the element it returns. How: This types its return as a JSX element.
@@ -109,7 +109,6 @@ type FamCarTyp = { // What: Family Card Type. Why: The three Family cards share 
 const BRE_WID_ARR = [ 1024, 768, 640 ];           // What: Breakpoint Width Array. Why: The greeting grows less on a smaller screen. How: These are the design package's desktop, tablet, and phone breakpoints, matched to the card's final power steps after the first.
 const PHO_ASP_NUM = 1671 / 941;                    // What: Photo Aspect Number. Why: A photo covering a mosaic cell has to be at least as wide as the cell and as tall. How: This is the full photos' width over their height, which every Family photo shares.
 const UPR_ASP_NUM = 3 / 4;                         // What: Upright Aspect Number. Why: A cell or screen this upright or more shows nothing outside a photo's upright cut. How: This is the cut's width over its height.
-const UPR_MED_STR = '(max-aspect-ratio: 3/4)';     // What: Upright Media String. Why: An upright screen covered by a photo shows only its middle, so it takes the upright cut. How: This media query matches a screen no wider than three quarters of its height, the cut's own shape.
 
 
 
@@ -147,50 +146,6 @@ const ICO_PAT_OBJ = { // What: Icon Path Object. Why: The controls draw their ow
 
 const finPowFun = ( finPowArr : number[] ) : number => finPowArr[ BRE_WID_ARR.filter( ( breWidNum ) => innerWidth <= breWidNum ).length ];                                                  // What: Final Power Function. Why: The greeting grows by the step that fits the screen. How: This counts how many breakpoints the window is at or below and picks that step.
 const phoUrlFun = ( famCarObj : FamCarTyp, phoIndNum : number, copEndStr : string ) : string => famCarObj.phoUrlObj[ `./${ famCarObj.phoRecArr[ phoIndNum ].namStr }${ copEndStr }.webp` ]; // What: Photo URL Function. Why: Each photo ships as a full copy, an 800px copy, and an upright cut. How: This returns the address of the copy whose name ends in the given ending, an empty one for the full copy, for the photo at the given place.
-const uprGetFun = () : boolean => window.matchMedia( UPR_MED_STR ).matches; // What: Upright Get Function. Why: The card picks its photos' copies by whether the screen stands upright. How: This reads the upright media query's answer.
-
-
-
-// #region uprSubFun
-
-/**
- * uprSubFun = Upright Subscribe Function
- *
- * @summary
- * Subscribes to the upright media query for useSyncExternalStore, so the
- * card re-renders with the other copies when a phone turns or a window is
- * reshaped across the query's edge.
- *
- * @author z4nta0 <https://github.com/z4nta0>
- *
- * @param chaCalFun - Change Callback Function: Called whenever the query's
- *                    answer changes.
- *
- * @returns A function that removes the listener.
- *
- * @example
- * ```ts
- * uprSubFun(chaCalFun) // => () => void
- * ```
- *
-*/
-
-const uprSubFun = ( chaCalFun : () => void ) : ( () => void ) => { // What: Upright Subscribe Function. Why: The card has to hear when the screen turns upright or back. How: This listens for the media query's change and returns the listener's removal.
-
-
-	const uprMedObj = window.matchMedia( UPR_MED_STR ); // What: Upright Media Object. Why: The listener is added to and removed from the same query. How: This holds the upright media query.
-
-
-	uprMedObj.addEventListener( 'change', chaCalFun ); // What: Change Listener Call. Why: A turned phone changes which copies fit. How: This calls back on every change of the query's answer.
-
-
-
-	return () => uprMedObj.removeEventListener( 'change', chaCalFun ); // What: Listener Removal Return. Why: A card that closes shouldn't keep listening. How: This hands back the function that removes the listener.
-
-
-};
-
-// #endregion uprSubFun
 
 // #endregion Helpers
 
@@ -260,7 +215,7 @@ function FamCarCom ( { famCarObj, theClaStr } : FccProTyp ) : JSX.Element {
 	const [ celWidArr, setCelWidArr ] = useState< number[] >( [] );    // What: Cell Width Array And Setter. Why: On an upright screen each mosaic cell takes the smallest copy that covers it. How: This holds, cell by cell, the width in CSS pixels a full-shaped photo needs to cover the cell, or 0 for a cell upright enough for the upright cut, and stays empty until the cells are measured.
 	const [ relIndArr, setRelIndArr ] = useState< number[] >( [ 0 ] ); // What: Released Index Array And Setter. Why: Ten photos fetched as the card opened kept the first from arriving in time and counted against the card's first paint. How: This lists the scenes whose photos may load, starting with the first, and gains each scene as the card reaches it or finishes writing the line before it.
 
-	const uprScrBoo = useSyncExternalStore( uprSubFun, uprGetFun ); // What: Upright Screen Boolean. Why: An upright screen shows only the middle of each scene's photo and small mosaic cells, so it takes smaller copies. How: This follows the upright media query, re-rendering when its answer changes.
+	const uprScrBoo = useUprScrFun(); // What: Upright Screen Boolean. Why: An upright screen shows only the middle of each scene's photo and small mosaic cells, so it takes smaller copies. How: This follows the upright media query, re-rendering when its answer changes.
 
 
 
