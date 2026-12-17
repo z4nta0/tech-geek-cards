@@ -106,6 +106,14 @@
 
 	</url>
 
+	<url><!-- What: Merry Elfmas URL Element. Why: Each listed card has its own indexed page. How: This lists it by its canonical address. -->
+
+
+		<loc>https://techgeek.cards/merry-elfmas</loc><!-- What: Merry Elfmas Location Element. Why: The entry has to name the page's address. How: This gives the canonical address, matching the page's canonical link. -->
+
+
+	</url>
+
 	<url><!-- What: Merry Ernest Christmas URL Element. Why: Each listed card has its own indexed page. How: This lists it by its canonical address. -->
 
 

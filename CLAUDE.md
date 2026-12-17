@@ -410,6 +410,52 @@ takes a recipient through `?name=` and a sender through `?from=`.
   cover it, so the bubble carries `data-preview-hide-layer`. The Gallery
   tile shows it.
 
+## The Merry Elfmas card
+Planned and decided with the user 2026-12-17, built on the `elfmas-card`
+branch. A Christmas card at `/merry-elfmas` in tribute to Elf, listed under
+Holiday and Christmas. It takes a recipient through `?name=` and a sender
+through `?from=`, the same way as the Merry Ernest Christmas card: the name
+joins the greeting ("Merry Elfmas, [name]!"), and the "From" line shows only
+with a sender.
+- **A child's crayon drawing** (the user's picks from the suggestions), a
+  little neater than a real child's: wobbly ink outlines and waxy scribbled
+  fills on ruled notebook paper, all SVG built in `crayon-drawing.ts`. Each
+  shape is a few rough points that a seeded random wobble and a Catmull-Rom
+  curve turn into a crayon line, with a zigzag scribble clipped inside it, so
+  the drawing never changes between visits or screenshots. The characters
+  are types, not the actors: a big grown-up elf in a pointy green hat and a
+  department-store Santa on a gold throne.
+- **The order**: the scene draws itself, Santa and his throne first (each
+  outline traced, then every part scribbled in), then the elf leaning in to
+  sniff him. The elf's bubble traces itself and his line writes in, "You
+  smell like beef and cheese, not Santa. You sit on a throne of lies!"; then
+  the greeting writes in a crayon color per letter, each with a small
+  wobble, then the sign-off. Last, the elf's face peeks up from the bottom
+  left edge, stops a little past halfway, pops up, grins wider, and says "I
+  like to smile. Smiling’s my favorite!", his hat's pom-pom bobbing from then
+  on.
+- **Fonts**: Mali bold for the lettering, with its extended Latin file for
+  names, and Patrick Hand for both bubbles, whose fixed lines need only the
+  Latin file.
+- **Layouts**: the greeting across the top, the drawing under it, the
+  sign-off at the bottom right, and the face at the bottom left with its
+  bubble above it. On a phone held sideways (wider than tall, 640px tall and
+  1,024px wide and below) the greeting and sign-off stack in a left column
+  beside the drawing. On any screen taller than wide, and on a phone held
+  sideways, the face's bubble sits in the space to the face's right instead,
+  where it covers neither Santa nor the sign-off (decided by the user
+  2026-12-17), and the face is a step smaller on an upright screen. The face
+  rises from just above the floating bar wherever the bar reaches its corner:
+  1,024px wide and below, or no more than 1.2 times as wide as tall.
+- **Fills** (decided by the user 2026-12-17): each shape's scribble covers
+  the box around its outline's curve control points, since the smooth
+  outline bulges past the points it's drawn through, and the paper shows
+  between its strokes; a pale wash of the part's color under it was tried and
+  dropped, since it lost the scribbled look.
+- **Previews**: the tile preview is the finished card captured at 1,920 by
+  1,080 with no names, and the link preview `public/social/merry-elfmas.png`
+  ships as a PNG (about 125 KB), with nothing hidden.
+
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's
 grid is exempt from the user-level Card Grids rule: its cards change with the

@@ -1,0 +1,473 @@
+
+
+
+/**
+ * merry-elfmas-card.module.css = Merry Elfmas Card Module
+ *
+ * @summary
+ * Styles for MeeCarCom, a card that covers the screen with a sheet of lined
+ * paper and lays out on it the greeting across the top, the crayon scene in
+ * the middle with the elf's words in his bubble, the "From" sign-off at the
+ * bottom right, and the elf's face for the finale at the bottom left. The
+ * crayon parts are paper fills, colored scribbles, and ink outlines drawn
+ * with round ends, like a waxy crayon. The card brings its own fonts,
+ * declared here so they load with the card. Nothing here animates through
+ * CSS: the GSAP timeline plays everything.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+*/
+
+
+
+@font-face { /* What: Mali Font Face. Why: The lettering is a rounded, childlike hand, bold enough to read like crayon. How: This loads the font's Latin bold weight from the card's folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Mali';
+	font-weight   : 700;
+	src           : url( './mali-latin-700-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Mali Extended Font Face. Why: A sender's or recipient's name can hold letters beyond basic Latin, such as Ł, which the Latin file lacks. How: This declares the font's extended Latin file for those characters only, so the browser downloads it only when a name on the card uses one. */
+
+
+	font-display  : swap;
+	font-family   : 'Mali';
+	font-weight   : 700;
+	src           : url( './mali-latin-ext-700-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; /* What: Extended Latin Range. Why: Only a name with one of these characters needs this file. How: These are Fontsource's extended Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Patrick Hand Font Face. Why: The speech bubbles' lines are set in a neat, handwritten print. How: This loads the font's Latin regular weight from the card's folder, enough for the bubbles' fixed lines. */
+
+
+	font-display  : swap;
+	font-family   : 'Patrick Hand';
+	font-weight   : 400;
+	src           : url( './patrick-hand-latin-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+
+
+/* #region meeCarDiv */
+
+.meeCarDiv { /* What: Merry-Elfmas Card Div. Why: The card fills the screen with a sheet of lined paper, its lettering above and below the drawing. How: This fixes it over the whole viewport as a three-row grid, clips anything past its edges, measures itself as a container, rules its background like notebook paper, and sets the colors, fonts, and sizes its parts share. */
+
+
+	--elf-blu-col : #2F62C9;                                                                                                                                                                                       /* What: Elf Blue Color. Why: Blue is one of the lettering's crayons. How: This is #2F62C9, dark enough to read on the paper. */
+	--elf-bro-col : #8B5A2B;                                                                                                                                                                                       /* What: Elf Brown Color. Why: The throne's legs, the elf's hair, and his shoes are brown. How: This is #8B5A2B. */
+	--elf-bub-fon : 'Patrick Hand', var( --fon-fam-mai );                                                                                                                                                          /* Font Family Main = 'Syne', sans-serif */ /* What: Elf Bubble Font. Why: The bubbles' lines read like neat handwriting. How: This names Patrick Hand, falling back to the main font. */
+	--elf-crm-col : #9B2335;                                                                                                                                                                                       /* What: Elf Crimson Color. Why: The throne's cushion and the elf's open mouth are a deep red. How: This is #9B2335. */
+	--elf-fac-wid : clamp( calc( var( --ver-rhy-p07 ) * 1rem ), calc( var( --cdn-pow-012 ) * 1cqmin ), calc( var( --ver-rhy-p11 ) * 1rem ) );                                                                    /* Vertical Rhythm Base Plus 7 ~= 104.324px, Core-Design-Number to the Power of 12 ~= 29.207cqmin, Vertical Rhythm Base Plus 11 ~= 321.274px */ /* What: Elf Face Width. Why: The finale's face grows with the screen but stays readable on a phone, clear of the sign-off on a phone held sideways, and modest on a monitor. How: This is about 29% of the card's shorter side, kept between the two steps. */
+	--elf-gol-col : #F2C14E;                                                                                                                                                                                       /* What: Elf Gold Color. Why: The throne and the buckles are gold. How: This is #F2C14E. */
+	--elf-gre-col : #2B8A45;                                                                                                                                                                                       /* What: Elf Green Color. Why: The elf's coat and hat are green, and green is one of the lettering's crayons. How: This is #2B8A45, dark enough to read on the paper. */
+	--elf-ink-col : #2B2B2B;                                                                                                                                                                                       /* What: Elf Ink Color. Why: The outlines, boots, belts, and bubbles' words are a near-black crayon. How: This is #2B2B2B. */
+	--elf-let-fon : 'Mali', var( --fon-fam-mai );                                                                                                                                                                  /* Font Family Main = 'Syne', sans-serif */ /* What: Elf Lettering Font. Why: The greeting and names are a rounded, childlike hand. How: This names Mali, falling back to the main font. */
+	--elf-ora-col : #B85A12;                                                                                                                                                                                       /* What: Elf Orange Color. Why: Orange is one of the lettering's crayons. How: This is #B85A12, dark enough to read on the paper. */
+	--elf-pap-col : #FBF6EA;                                                                                                                                                                                       /* What: Elf Paper Color. Why: The card is drawn on off-white paper. How: This is #FBF6EA, the sheet and every shape's fill under its scribble. */
+	--elf-pin-col : #E77B7B;                                                                                                                                                                                       /* What: Elf Pink Color. Why: Noses and cheeks are rosy. How: This is #E77B7B. */
+	--elf-pur-col : #7A45C2;                                                                                                                                                                                       /* What: Elf Purple Color. Why: Purple is one of the lettering's crayons. How: This is #7A45C2. */
+	--elf-red-col : #C8302F;                                                                                                                                                                                       /* What: Elf Red Color. Why: Santa's suit and hat are red, and red is one of the lettering's crayons. How: This is #C8302F, dark enough to read on the paper. */
+	--elf-rul-col : #CFDDEB;                                                                                                                                                                                       /* What: Elf Rule Color. Why: The paper is ruled like a notebook's. How: This is #CFDDEB, a faint blue. */
+	--elf-ski-col : #F4C9A0;                                                                                                                                                                                       /* What: Elf Skin Color. Why: Faces and hands are a peach crayon. How: This is #F4C9A0. */
+	--elf-whi-col : #FFFFFF;                                                                                                                                                                                       /* What: Elf White Color. Why: Santa's beard and trim, the elf's hem, and the bubbles are white. How: This is #FFFFFF. */
+	--elf-yel-col : #F7DC4A;                                                                                                                                                                                       /* What: Elf Yellow Color. Why: The elf's tights are yellow. How: This is #F7DC4A. */
+
+	background-color      : var( --elf-pap-col );                                                                                                                               /* Elf Paper Color = #FBF6EA */
+	background-image      : repeating-linear-gradient( var( --elf-pap-col ) 0 calc( var( --ver-rhy-p02 ) * 1rem - var( --bor-wid-bas ) ), var( --elf-rul-col ) 0 calc( var( --ver-rhy-p02 ) * 1rem ) ); /* Elf Paper Color = #FBF6EA, Vertical Rhythm Base Plus 2 ~= 33.876px, Border Width Base ~= 1.160px, Elf Rule Color = #CFDDEB */ /* What: Ruled Lines. Why: The paper looks like a sheet from a notebook. How: This draws a thin faint line every Base Plus 2 step down, its thickness the base border width. */
+	container-name        : meeCarDiv;
+	container-type        : size;
+	display               : grid;
+	grid-template-areas   : 'greTitHea' 'sceCelDiv' 'senLinPar';
+	grid-template-rows    : auto minmax( 0, 1fr ) auto;
+	inset                 : 0;
+	overflow              : hidden;
+	padding               : var( --spa-ver-p02 ) var( --spa-hor-p02 );                                                                                                  /* Spacing Vertical Base Plus 2 ~= 25.572px, Spacing Horizontal Base Plus 2 ~= 25.572px */
+	padding-bottom        : var( --car-bar-mar, var( --spa-ver-p02 ) );                                                                                                 /* Card Bar Margin, set by its parent, ~= 74.019px, Spacing Vertical Base Plus 2 ~= 25.572px */ /* What: Bar Clearing Padding. Why: The card page's floating bar covers the bottom of the screen. How: This keeps the sign-off and drawing clear of it, falling back to the Spacing Vertical Base Plus 2 step outside the card page. */
+	position              : fixed;
+	row-gap               : var( --spa-ver-p01 );                                                                                                                       /* Spacing Vertical Base Plus 1 ~= 19.304px */
+
+
+}
+@media ( orientation : landscape ) and ( max-height : 640px ) and ( max-width : 1024px ) { /* What: Short Card Div. Why: On a phone held sideways, a row of lettering above and below would leave the drawing tiny. How: This applies when the screen is wider than tall, 640px tall or less, and 1,024px wide or less. */
+
+
+	.meeCarDiv { /* What: Two-Column Merry-Elfmas Card Div. Why: The lettering fits beside the drawing instead, giving it the card's full height. How: This puts the greeting over the sign-off in the left column and the drawing in the right. */
+
+
+		column-gap            : var( --spa-hor-p02 );                                /* Spacing Horizontal Base Plus 2 ~= 25.572px */
+		grid-template-areas   : 'greTitHea sceCelDiv' 'senLinPar sceCelDiv';
+		grid-template-columns : minmax( 0, 1fr ) minmax( 0, 1fr );
+		grid-template-rows    : auto minmax( 0, 1fr );
+
+
+	}
+
+
+}
+@media ( orientation : portrait ) { /* What: Upright Card Div. Why: On a screen taller than wide, the face rises above the floating bar into the space under the drawing, which a face sized for the shorter side would crowd. How: This applies when the screen is taller than wide. */
+
+
+	.meeCarDiv { /* What: Small Face Merry-Elfmas Card Div. Why: The face stays clear of the drawing above it. How: This sizes the face to about 22% of the card's shorter side instead, kept between the same two steps. */
+
+
+		--elf-fac-wid : clamp( calc( var( --ver-rhy-p07 ) * 1rem ), calc( var( --cdn-pow-011 ) * 1cqmin ), calc( var( --ver-rhy-p11 ) * 1rem ) ); /* Vertical Rhythm Base Plus 7 ~= 104.324px, Core-Design-Number to the Power of 11 ~= 22.047cqmin, Vertical Rhythm Base Plus 11 ~= 321.274px */
+
+
+	}
+
+
+}
+
+
+.greTitHea { /* What: Greeting Title Heading. Why: The greeting leads the card in big crayon letters. How: This centers it across the top in the lettering font, growing with the screen, each letter colored by the timeline. */
+
+
+	color          : var( --elf-ink-col );                                     /* Elf Ink Color = #2B2B2B */
+	font-family    : var( --elf-let-fon );                                     /* Elf Lettering Font = 'Mali', main font */
+	font-size      : clamp( var( --fon-siz-p04 ), 6vw, var( --fon-siz-p07 ) ); /* Font Size Base Plus 4 ~= 33.876px, Font Size Base Plus 7 ~= 78.751px */ /* What: Fluid Heading Size. Why: A full-size greeting crowds a phone. How: This grows it with the screen between the two steps. */
+	font-weight    : 700;
+	grid-area      : greTitHea;
+	letter-spacing : normal;
+	line-height    : var( --ver-rhy-m01 );                                     /* Vertical Rhythm Base Minus 1 = 1 */
+	margin         : 0;
+	text-align     : center;
+
+
+}
+@media ( orientation : landscape ) and ( max-height : 640px ) and ( max-width : 1024px ) { /* What: Short Greeting Title Heading. Why: Beside the drawing, the greeting has half the width and little height. How: This applies when the screen is wider than tall, 640px tall or less, and 1,024px wide or less. */
+
+
+	.greTitHea { /* What: Start-Aligned Greeting Title Heading. Why: The greeting heads its column, at a size the column holds. How: This aligns it to the column's start and grows it with the screen between smaller steps. */
+
+
+		font-size  : clamp( var( --fon-siz-p03 ), 5vw, var( --fon-siz-p05 ) ); /* Font Size Base Plus 3 ~= 25.572px, Font Size Base Plus 5 ~= 44.876px */
+		text-align : start;
+
+
+	}
+
+
+}
+
+
+
+/* #region sceCelDiv */
+
+.sceCelDiv { /* What: Scene Cell Div. Why: The drawing takes whatever room the lettering leaves. How: This fills the middle row, measures itself as a container, and centers the drawing in it. */
+
+
+	container-name : sceCelDiv;
+	container-type : size;
+	display        : grid;
+	grid-area      : sceCelDiv;
+	min-height     : 0;
+	place-items    : start center;                         /* What: Top Placement. Why: The drawing sits right under the greeting, leaving the space below it for the finale's face. How: This aligns it to the cell's top, centered across. */
+
+
+}
+
+
+/* #region sceWraDiv */
+
+.sceWraDiv { /* What: Scene Wrap Div. Why: The drawing and its bubble's words scale together, at the drawing's shape. How: This is the largest box of the drawing's 800 by 760 shape that fits the cell, measuring its width for the words' size. */
+
+
+	aspect-ratio   : 800 / 760;                               /* What: Drawing Shape. Why: The box has to match the drawing. How: This is the SVG's own box. */
+	container-name : sceWraDiv;
+	container-type : inline-size;
+	position       : relative;
+	width          : min( 100cqw, 100cqh * 800 / 760 );       /* What: Fitted Width. Why: The drawing fills the cell's width or height, whichever runs out first. How: This is the cell's width, or the width its height allows at the drawing's shape, whichever is smaller. */
+
+
+}
+
+.sceDraSvg { /* What: Scene Drawing SVG. Why: The drawing fills its box. How: This sizes it to the box. */
+
+
+	display : block;
+	height  : 100%;
+	width   : 100%;
+
+
+}
+
+.parBasPat { /* What: Part Base Path. Why: A shape covers whatever it's drawn over, the way a crayon does on paper. How: This fills it with the paper color, under its scribble. */
+
+
+	fill : var( --elf-pap-col ); /* Elf Paper Color = #FBF6EA */
+
+
+}
+
+.parScrPat { /* What: Part Scribble Path. Why: A shape is colored in with a waxy zigzag, the paper peeking through it a little. How: This strokes the scribble thick and round-ended, slightly see-through, its color set by its part. */
+
+
+	fill            : none;
+	opacity         : 0.88;  /* What: Waxy Opacity. Why: Crayon never covers the paper completely. How: This lets a little paper show through, a literal since no step sits within 10% of it. */
+	stroke-linecap  : round;
+	stroke-linejoin : round;
+	stroke-width    : 11;    /* What: Scribble Width. Why: The zigzag's strokes sit 7 units apart, so a wider stroke overlaps them, leaving only small gaps. How: This is the stroke's width in the drawing's own units, which scale with it. */
+
+
+}
+
+.parOutPat { /* What: Part Outline Path. Why: Every part is drawn in ink crayon. How: This strokes its outline round-ended, with no fill. */
+
+
+	fill            : none;
+	stroke          : var( --elf-ink-col ); /* Elf Ink Color = #2B2B2B */
+	stroke-linecap  : round;
+	stroke-linejoin : round;
+	stroke-width    : 5;                    /* What: Outline Width. Why: A crayon line is bold. How: This is the stroke's width in the drawing's own units, which scale with it. */
+
+
+}
+
+.parDotPat { /* What: Part Dot Path. Why: Eyes and pupils are solid dots. How: This fills them with ink. */
+
+
+	fill : var( --elf-ink-col ); /* Elf Ink Color = #2B2B2B */
+
+
+}
+
+.bubFilPat { /* What: Bubble Fill Path. Why: The bubbles are white, covering what's behind them. How: This fills the body and tail white. */
+
+
+	fill : var( --elf-whi-col ); /* Elf White Color = #FFFFFF */
+
+
+}
+
+.bubOutPat { /* What: Bubble Outline Path. Why: The bubbles are outlined in ink crayon. How: This strokes the body and tail like every other outline. */
+
+
+	fill            : none;
+	stroke          : var( --elf-ink-col ); /* Elf Ink Color = #2B2B2B */
+	stroke-linecap  : round;
+	stroke-linejoin : round;
+	stroke-width    : 5;                    /* What: Outline Width. Why: The bubbles match the drawing's lines. How: This is the stroke's width in the drawing's own units, which scale with it. */
+
+
+}
+
+.bubTexPar { /* What: Bubble Text Paragraph. Why: The elf's line sits centered on his bubble's body, sized with the drawing. How: This centers it on the body's middle, 32.25% across and 14.2% down the drawing, within 54% of its width, in the bubble font at a share of the drawing's width. */
+
+
+	color       : var( --elf-ink-col );                /* Elf Ink Color = #2B2B2B */
+	font-family : var( --elf-bub-fon );                /* Elf Bubble Font = 'Patrick Hand', main font */
+	font-size   : calc( var( --cdn-pow-005 ) * 1cqw ); /* Core-Design-Number to the Power of 5 ~= 4.08cqw */
+	left        : 32.25%;
+	line-height : var( --ver-rhy-m01 );                /* Vertical Rhythm Base Minus 1 = 1 */
+	margin      : 0;
+	position    : absolute;
+	text-align  : center;
+	top         : 14.2%;
+	translate   : -50% -50%;
+	width       : 54%;
+
+
+}
+
+.scrReaSpa { /* What: Screen Reader Span. Why: A line split into letters would be read out one letter at a time, so screen readers get a whole copy instead. How: This uses the visually hidden technique, a one-pixel clipped box with literal values since none of them is spacing. */
+
+
+	border      : 0;
+	clip-path   : inset( 50% );
+	height      : 1px;
+	margin      : -1px;
+	overflow    : hidden;
+	padding     : 0;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+/* #endregion sceWraDiv */
+
+/* #endregion sceCelDiv */
+
+
+
+/* #region senLinPar */
+
+.senLinPar { /* What: Sender Line Paragraph. Why: The card is signed below the drawing, at the right, like a real card. How: This sets the "From" line at the bottom row's end in the lettering font, growing with the screen, each letter colored by the timeline. */
+
+
+	font-family  : var( --elf-let-fon );                                     /* Elf Lettering Font = 'Mali', main font */
+	font-size    : clamp( var( --fon-siz-p03 ), 3vw, var( --fon-siz-p05 ) ); /* Font Size Base Plus 3 ~= 25.572px, Font Size Base Plus 5 ~= 44.876px */ /* What: Fluid Line Size. Why: A full-size line crowds a phone. How: This grows it with the screen between the two steps. */
+	font-weight  : 700;
+	grid-area    : senLinPar;
+	justify-self : end;
+	line-height  : var( --ver-rhy-m01 );                                     /* Vertical Rhythm Base Minus 1 = 1 */
+	margin       : 0;
+	max-width    : calc( var( --cdn-pow-015 ) * 1cqw );                      /* Core-Design-Number to the Power of 15 ~= 67.897cqw */ /* What: Line Width. Why: A long name shouldn't run under the finale's face. How: This caps the line at about 68% of the card's width, where it wraps. */
+	text-align   : end;
+
+
+}
+@media ( orientation : landscape ) and ( max-height : 640px ) and ( max-width : 1024px ) { /* What: Short Sender Line Paragraph. Why: Beside the drawing, the sign-off sits under the greeting. How: This applies when the screen is wider than tall, 640px tall or less, and 1,024px wide or less. */
+
+
+	.senLinPar { /* What: Start-Aligned Sender Line Paragraph. Why: The sign-off follows the greeting down its column. How: This aligns it to the column's start and top. */
+
+
+		align-self   : start;
+		justify-self : start;
+		text-align   : start;
+
+
+	}
+
+
+}
+
+/* What: Screen Reader Span Pointer. Why: The sign-off's hidden copy shares the elf's line's visually hidden class, written once where the class is first used. How: Its rule is in the `sceWraDiv` region above. */
+
+/* #endregion senLinPar */
+
+
+
+/* #region finWraDiv */
+
+.finWraDiv { /* What: Finale Wrap Div. Why: The face rises from the bottom edge at the left for the finale, its bubble up and to its right. How: This pins a box the face's width to the bottom left corner, a gutter from the side. */
+
+
+	aspect-ratio : 300 / 330;                  /* What: Face Shape. Why: The box matches the face's drawing. How: This is the face SVG's own box. */
+	bottom       : 0;
+	left         : var( --spa-hor-p02 );       /* Spacing Horizontal Base Plus 2 ~= 25.572px */
+	position     : absolute;
+	width        : var( --elf-fac-wid );       /* Elf Face Width, set by its rule */
+
+
+}
+@container meeCarDiv ( max-width : 1024px ) or ( max-aspect-ratio : 6 / 5 ) { /* What: Narrow Finale Wrap Div. Why: On a narrow or nearly square screen the floating bar reaches the bottom left corner, where it would cover the face. How: This applies when the card is 1,024px wide or less, or no more than 1.2 times as wide as it's tall. */
+
+
+	.finWraDiv { /* What: Lifted Finale Wrap Div. Why: The face rises from just above the floating bar instead. How: This sets its bottom edge at the bar's margin. */
+
+
+		bottom : var( --car-bar-mar, 0 ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+
+
+	}
+
+
+}
+
+
+/* #region facCliDiv */
+
+.facCliDiv { /* What: Face Clip Div. Why: The face peeks up from an edge, hidden below it until it rises, while its bobbing hat can swing past its other sides. How: This fills the wrap and clips only what falls below its bottom edge. */
+
+
+	clip-path : inset( -50% -50% 0 -50% ); /* What: Bottom Clip. Why: Only the bottom edge hides the face, so the hat's pom-pom can swing past the top and sides. How: This reaches half the box past those three sides and stops at the bottom, literals since they're shares of the box rather than spacing. */
+	height    : 100%;
+
+
+}
+
+.facMovDiv { /* What: Face Move Div. Why: The face slides up as one piece. How: This fills the clip box, moved by the timeline. */
+
+
+	height : 100%;
+
+
+}
+
+.facDraSvg { /* What: Face Drawing SVG. Why: The face fills its box, while its bobbing pom-pom swings past the box's top and right edges. How: This sizes it to the box and lets its drawing show outside it. */
+
+
+	display  : block;
+	height   : 100%;
+	overflow : visible;
+	width    : 100%;
+
+
+}
+
+/* #endregion facCliDiv */
+
+
+
+/* #region facBubDiv */
+
+.facBubDiv { /* What: Face Bubble Div. Why: The face speaks from above it, in the space the drawing leaves on that side, its tail pointing down at it. How: This sets the bubble's lower left corner on the face's top, 40% across, at about 1.32 times the face's width, never past the card's right edge. */
+
+
+	aspect-ratio   : 400 / 200;                                                                                                              /* What: Drawing Shape. Why: The bubble's box has to match its drawing. How: This is the SVG's own box. */
+	bottom         : 100%;
+	container-name : facBubDiv;
+	container-type : inline-size;
+	left           : 40%;
+	position       : absolute;
+	width          : min( calc( var( --elf-fac-wid ) * var( --cdn-pow-001 ) ), 100cqw - var( --elf-fac-wid ) - var( --spa-hor-p03 ) ); /* Elf Face Width, set by its rule, Core-Design-Number to the Power of 1 ~= 1.325, Spacing Horizontal Base Plus 3 ~= 33.876px */ /* What: Bubble Width. Why: The bubble is wider than the face but has to stay on screen. How: This is about 1.32 times the face's width, or whatever room is left to the card's right edge less a gutter, whichever is smaller. */
+
+
+}
+@media ( orientation : portrait ), ( orientation : landscape ) and ( max-height : 640px ) and ( max-width : 1024px ) { /* What: Upright Or Short Face Bubble Div. Why: Above the face, the bubble covers the drawing on a screen taller than wide, and the sign-off on a phone held sideways. How: This applies when the screen is taller than wide, or wider than tall, 640px tall or less, and 1,024px wide or less. */
+
+
+	.facBubDiv { /* What: Beside Face Bubble Div. Why: The bubble speaks into the empty space to the face's right instead, wider since that space has room. How: This sets its lower left corner just inside the face's right edge, 92% across and 35% up, at about 1.76 times the face's width, never past the card's right edge. */
+
+
+		bottom : 35%;
+		left   : 92%;
+		width  : min( calc( var( --elf-fac-wid ) * var( --cdn-pow-002 ) ), 100cqw - var( --elf-fac-wid ) - var( --spa-hor-p03 ) ); /* Elf Face Width, set by its rule, Core-Design-Number to the Power of 2 ~= 1.755, Spacing Horizontal Base Plus 3 ~= 33.876px */
+
+
+	}
+
+
+}
+
+.facBubSvg { /* What: Face Bubble SVG. Why: The bubble's drawing fills its box. How: This sizes it to the box. */
+
+
+	display  : block;
+	height   : 100%;
+	overflow : visible;
+	width    : 100%;
+
+
+}
+
+.facTexPar { /* What: Face Text Paragraph. Why: The face's line sits centered on its bubble's body, sized with the bubble. How: This centers it on the body's middle, 55% across and 44% down the drawing, within 72% of its width, in the bubble font at a share of the bubble's width. */
+
+
+	color       : var( --elf-ink-col );                /* Elf Ink Color = #2B2B2B */
+	font-family : var( --elf-bub-fon );                /* Elf Bubble Font = 'Patrick Hand', main font */
+	font-size   : calc( var( --cdn-pow-008 ) * 1cqw ); /* Core-Design-Number to the Power of 8 ~= 9.484cqw */
+	left        : 55%;
+	line-height : var( --ver-rhy-m01 );                /* Vertical Rhythm Base Minus 1 = 1 */
+	margin      : 0;
+	position    : absolute;
+	text-align  : center;
+	top         : 44%;
+	translate   : -50% -50%;
+	width       : 72%;
+
+
+}
+
+/* What: Screen Reader Span Pointer. Why: The face's line's hidden copy shares the elf's line's visually hidden class, written once where the class is first used. How: Its rule is in the `sceWraDiv` region above. */
+
+/* #endregion facBubDiv */
+
+/* #endregion finWraDiv */
+
+/* #endregion meeCarDiv */
+
+
