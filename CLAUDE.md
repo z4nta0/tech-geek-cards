@@ -425,8 +425,11 @@ rest follow the same pattern.
   `tab-` name), its CSS module, any script only it uses (`snowfall.ts`), its
   rendered illustrations, and its fonts. Its preview stays in `src/assets/`,
   since Home and the Gallery show it. The originals go in
-  `design/images/originals/<name>-card/`; a full-screen background renders
-  to the `stage` box, twice 1920 by 1080.
+  `design/images/originals/<name>-card/`, its preview's original included,
+  as `preview-image.png` (decided by the user 2026-12-17, so the folder stays
+  organized as the Gallery grows; an image that belongs to no card stays in
+  `originals/` itself); a full-screen background renders to the `stage` box,
+  twice 1920 by 1080.
 - **Fonts** are Fontsource's Latin WOFF2 files, declared with `@font-face` in
   the card's own module, so they load only with the card.
 - **Colors are card tokens** (decided by the user 2026-10-16): a card's
