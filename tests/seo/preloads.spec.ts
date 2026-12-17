@@ -82,7 +82,7 @@ const RAW_PAG_ARR : [ string, string ][] = [ // What: Raw Page Array. Why: Each 
 
 ];
 
-const IMA_PAG_ARR : string[] = [ '/fathers-day', '/gallery', '/merry-christmas', '/mothers-day' ]; // What: Image Page Array. Why: These raw pages preload the image their page first shows. How: Each is a page's address, whose raw page is the address with .html.
+const IMA_PAG_ARR : string[] = [ '/fathers-day', '/gallery', '/merry-christmas', '/merry-ernest-christmas', '/mothers-day' ]; // What: Image Page Array. Why: These raw pages preload the image their page first shows. How: Each is a page's address, whose raw page is the address with .html.
 
 type VieRowTyp = { heiNum : number, labStr : string, widNum : number }; // What: Viewport Row Type. Why: A preload can depend on the screen's shape and width. How: This names a screen's height, its name in the test's title, and its width.
 

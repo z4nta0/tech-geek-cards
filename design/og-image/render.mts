@@ -72,14 +72,15 @@ const HID_CSS_STR = "nav[aria-label='Card'], [data-family-stills-mode] > :has( >
 const JPE_QUA_OBJ : Record< string, number > = { // What: JPEG Quality Object. Why: A JPEG preview should be as small as it can be without a visible loss. How: Each row is a card's measured quality.
 
 
-	'border-war-2026'       : 80,
-	'fathers-day'           : 70,
-	'fathers-day-prank'     : 70,
-	'happy-birthday'        : 80,
-	'happy-thanksgiving'    : 70,
-	'merry-christmas'       : 70,
-	'merry-christmas-prank' : 70,
-	'mothers-day'           : 70
+	'border-war-2026'        : 80,
+	'fathers-day'            : 70,
+	'fathers-day-prank'      : 70,
+	'happy-birthday'         : 80,
+	'happy-thanksgiving'     : 70,
+	'merry-christmas'        : 70,
+	'merry-ernest-christmas' : 70,
+	'merry-christmas-prank'  : 70,
+	'mothers-day'            : 70
 
 
 };

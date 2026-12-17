@@ -225,6 +225,25 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 
 	},
 
+	{ // What: Merry Ernest Christmas Card Row. Why: A Christmas card in tribute to Ernest Saves Christmas can be made out to them and signed with the sender's name. How: Its link takes the names as ?name= and ?from=.
+
+
+		cusBoo : true,
+		froBoo : true,
+		holStr : 'Christmas',
+		lisBoo : true,
+		occStr : 'Holiday',
+		sluStr : 'merry-ernest-christmas',
+		socStr : 'merry-ernest-christmas.jpg',
+		titStr : 'Merry Ernest Christmas',
+
+		altStr : "The Merry Ernest Christmas card, its greeting in string light colors over Ernest's decorated house.",
+		desStr : 'The house from Ernest Saves Christmas, all lit up, made out to them by name and signed with yours.',
+		seaStr : 'Send an animated Merry Ernest Christmas card, his house all lit up and "Know what I mean, Vern?" Made out and signed by you.'
+
+
+	},
+
 	{ // What: Border War 2026 Card Row. Why: A one-time card plays the 2026 Kansas and Missouri basketball game as a cartoon boxing match. How: Its page plays the card full screen.
 
 
