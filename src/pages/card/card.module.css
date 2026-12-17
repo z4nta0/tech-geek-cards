@@ -92,19 +92,19 @@
 	--foc-rin-col : var( --acc-mai-col ); /* Accent Main Color = #F26419 */ /* What: Focus Ring Color. Why: The design package's dark orange ring would vanish on the ink. How: The bright orange keeps the bar's focus rings visible, since the base styles draw every ring in this color. */
 
 	align-items   : center;
-	animation     : global( contentEnterFadeUp ) var( --dur-ani-p03 ) var( --mot-dec-eas ) var( --dur-ani-p05 ) both; /* Duration Animation Base Plus 3 ~= 366.9ms, Motion Decelerate Easing = cubic-bezier( .2, .7, .3, 1 ), Duration Animation Base Plus 5 ~= 643.9ms */
-	background    : var( --bac-inv-col );                                                                             /* Background Inverse Color = #1A1A2E */
+	animation     : cardBarEnterFadeUp var( --dur-ani-p03 ) var( --mot-dec-eas ) var( --dur-ani-p05 ) both; /* Duration Animation Base Plus 3 ~= 366.9ms, Motion Decelerate Easing = cubic-bezier( .2, .7, .3, 1 ), Duration Animation Base Plus 5 ~= 643.9ms */
+	background    : var( --bac-inv-col );                                                                   /* Background Inverse Color = #1A1A2E */
 	border-radius : 999px;
-	bottom        : var( --spa-ver-bas );                                                                             /* Spacing Vertical Base ~= 14.572px */
-	box-shadow    : var( --ele-lar-sha );                                                                             /* Elevation Large Shadow ~= 0 11px 44.876px plus 0 3.572px 11px -2.696px */
+	bottom        : var( --spa-ver-bas );                                                                   /* Spacing Vertical Base ~= 14.572px */
+	box-shadow    : var( --ele-lar-sha );                                                                   /* Elevation Large Shadow ~= 0 11px 44.876px plus 0 3.572px 11px -2.696px */
 	display       : flex;
-	gap           : var( --spa-hor-bas );                                                                             /* Spacing Horizontal Base ~= 14.572px */
+	gap           : var( --spa-hor-bas );                                                                   /* Spacing Horizontal Base ~= 14.572px */
 	left          : 50%;
-	padding       : var( --spa-ver-m03 ) var( --spa-hor-m03 ) var( --spa-ver-m03 ) var( --spa-hor-p01 );              /* Spacing Vertical Base Minus 3 ~= 6.268px, Spacing Horizontal Base Minus 3 ~= 6.268px, Spacing Horizontal Base Plus 1 ~= 19.304px */
+	padding       : var( --spa-ver-m03 ) var( --spa-hor-m03 ) var( --spa-ver-m03 ) var( --spa-hor-p01 );    /* Spacing Vertical Base Minus 3 ~= 6.268px, Spacing Horizontal Base Minus 3 ~= 6.268px, Spacing Horizontal Base Plus 1 ~= 19.304px */
 	position      : fixed;
 	translate     : -50% 0;
 	white-space   : nowrap;
-	z-index       : 1;                                                                                                /* What: Card Clearing Layer. Why: The bar has to stay above the card it floats over. How: Every card's root is fixed, so its own layers stay inside it, and one layer above the stage is enough. */
+	z-index       : 1;                                                                                      /* What: Card Clearing Layer. Why: The bar has to stay above the card it floats over. How: Every card's root is fixed, so its own layers stay inside it, and one layer above the stage is enough. */
 
 
 }
@@ -115,6 +115,31 @@
 
 
 		animation : none;
+
+
+	}
+
+
+}
+@keyframes cardBarEnterFadeUp { /* What: Card Bar Enter Fade Up. Why: The bar fades up into view after the card, and Chromium never counts lettering first drawn fully transparent as a painted element, which left a card whose own lettering arrives late with no largest paint at all (PageSpeed's Thanksgiving report, measured 2026-12-16). How: This moves from transparent and about 26px low to fully shown in place, as the shared entrance does, and holds the bar hidden until the entrance starts, so its lettering is first drawn as it begins to show. */
+
+
+	from {
+
+
+		opacity    : 0;
+		transform  : translateY( var( --spa-ver-p02 ) ); /* Spacing Vertical Base Plus 2 ~= 25.572px */
+		visibility : hidden;
+
+
+	}
+
+	to {
+
+
+		opacity    : 1;
+		transform  : translateY( 0 );
+		visibility : visible;
 
 
 	}

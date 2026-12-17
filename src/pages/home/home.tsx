@@ -524,6 +524,7 @@ function HomPagCom () : JSX.Element {
 
 									carRecObj={ carRecObj }
 									eagLoaBoo={ true } // What: Eager Loading Choice. Why: The featured row starts about 1,450px down, which is in view as the page opens on a tall screen, such as a portrait monitor. How: This loads every featured tile's preview at once.
+									higPriBoo={ false } // What: High Priority Choice. Why: The featured row sits far below the hero, whose lettering is what the page first shows. How: This leaves every preview at the browser's own priority.
 
 									preSizStr='(max-width: 640px) calc(100vw - 53px), (max-width: 1024px) 43vw, (max-width: 1440px) 21vw, 300px' // What: Preview Sizes String. Why: The browser picks a preview's copy before it lays the page out, so it has to be told how wide the tile shows. How: This gives the widths measured for the row's one, two, and four tiles across, the first as the screen less the page's side room, which is closer than a share of the screen and lets a phone take the 640px copy, and the last capped where the content stops growing.
 

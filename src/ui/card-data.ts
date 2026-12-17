@@ -289,6 +289,8 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 
 
 
+const GAL_SIZ_STR = '(max-width: 640px) calc(100vw - 53px), (max-width: 1024px) 43vw, (max-width: 1440px) 29vw, 418px'; // What: Gallery Sizes String. Why: The browser picks a preview's copy before it lays the page out, and the Gallery's raw page preloads its first preview with the same choice, so both read one string. How: This gives a Gallery tile's preview width at each screen width, as an image's sizes attribute reads it: the screen less the gutters and frame on a phone, 43% of the screen in two columns, 29% in three, and 418px above 1,440px, measured across the widths.
+
 const HOL_NAM_ARR : HolNamTyp[] = [ 'Fourth of July', 'Halloween', 'Thanksgiving', 'Christmas' ]; // What: Holiday Name Array. Why: The Gallery's filter offers every holiday too, in the order they fall in the year. How: The filter renders a button for each, after the occasions.
 const OCC_NAM_ARR : OccNamTyp[] = [ 'Birthday', 'Family', 'Holiday', 'Sports' ];                  // What: Occasion Name Array. Why: The Gallery's filter offers every occasion in a fixed order. How: The filter renders a button for each, after "All".
 
@@ -298,7 +300,7 @@ const OCC_NAM_ARR : OccNamTyp[] = [ 'Birthday', 'Family', 'Holiday', 'Sports' ];
 
 // #region Exports
 
-export { CAR_DAT_ARR, HOL_NAM_ARR, OCC_NAM_ARR, type CarDatTyp, type HolNamTyp, type OccNamTyp }; // What: Named Exports. Why: The site's code and its build read the card data and its types, such as the card catalog. How: This exports the data, the holiday and occasion lists, and their types.
+export { CAR_DAT_ARR, GAL_SIZ_STR, HOL_NAM_ARR, OCC_NAM_ARR, type CarDatTyp, type HolNamTyp, type OccNamTyp }; // What: Named Exports. Why: The site's code and its build read the card data and its types, such as the card catalog. How: This exports the data, the holiday and occasion lists, and their types.
 
 // #endregion Exports
 

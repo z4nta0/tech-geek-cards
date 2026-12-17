@@ -437,7 +437,7 @@ async function opeStaFun ( curPagObj : Page, staRecObj : StaRecTyp ) : Promise< 
 
 	await revPagFun( curPagObj ); // What: Page Reveal Call. Why: Lazy images stay blank until scrolled near. How: This scrolls through the page and back to the top.
 
-	await curPagObj.evaluate( () => Promise.all( Array.from( document.images, ( imaCurEle ) => imaCurEle.decode() ) ) ); // What: Images Decoded Wait. Why: A check shouldn't measure or capture the page before its images are drawn. How: This waits until every image on the page has finished decoding.
+	await curPagObj.evaluate( () => Promise.all( Array.from( document.images ).filter( ( imaCurEle ) => imaCurEle.hasAttribute( 'src' ) ).map( ( imaCurEle ) => imaCurEle.decode() ) ) ); // What: Images Decoded Wait. Why: A check shouldn't measure or capture the page before its images are drawn, and a Family card's photo has no address until the card releases it, which decode() refuses. How: This waits until every image on the page that has an address has finished decoding.
 
 
 

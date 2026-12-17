@@ -8,6 +8,7 @@ import reaPluFun from '@vitejs/plugin-react'; // What: React Plugin Function. Wh
 
 import { CAR_DAT_ARR  } from './src/ui/card-data.ts'; // What: Card Data Array. Why: Every card gets its own page carrying its title, description, and link preview. How: The card pages plugin writes one per row.
 import { defineConfig } from 'vite';                  // What: Define Config. Why: Vite's config helper passes the config through with its types. How: This wraps VIT_CON_OBJ.
+import { GAL_SIZ_STR  } from './src/ui/card-data.ts'; // What: Gallery Sizes String. Why: The Gallery's raw page preloads its first preview, which has to pick the same copy the page's own image does. How: This is the sizes the Gallery gives each tile's preview.
 import { readFile     } from 'node:fs/promises';      // What: Read File. Why: The card pages are copies of the built page. How: This reads the built index.html, _redirects, and _headers.
 import { resolve      } from 'node:path';             // What: Resolve. Why: The card pages are written beside the built index.html. How: This joins the build folder with each file name.
 import { writeFile    } from 'node:fs/promises';      // What: Write File. Why: Each card's page, the rewrite rules, and the noindex header rules are files in the build. How: This writes them, and the site's summary for AI assistants.
@@ -63,6 +64,42 @@ const CAR_DIR_OBJ : Record< string, string > = { 'merry-christmas' : 'christmas'
 const CAR_FON_ARR : string[]                 = [ 'dm-mono-latin-500-normal', 'syne-latin-normal' ];                                                  // What: Card Font Array. Why: A card's page shows the site's design only in its floating bar, which uses two of the site's fonts. How: The raw pages plugin keeps only these names' preloads on a card's page.
 const PRE_FON_ARR : string[]                 = [ 'dm-mono-latin-400-normal', 'dm-mono-latin-500-normal', 'lora-latin-italic', 'syne-latin-normal' ]; // What: Preload Font Array. Why: Only the site's own four fonts show on a page's first paint, while each card's fonts load with its card. How: The font preload plugin preloads the built files these names open.
 const RAW_PAG_ARR : string[]                 = [ 'about', 'contact', 'gallery' ];                                                                    // What: Raw Page Array. Why: Each site page that loads its code as a file of its own gets a copy of the built page that asks for that file early. How: Each name is the page's address, its folder in src/pages, and its file there.
+
+
+
+type PreImaTyp = { medStr? : string, sizStr? : string, souArr : string[] }; // What: Preload Image Type. Why: A page preloads its largest first image as one file or as a choice of copies, sometimes only on screens of one shape. How: This names the media query the preload applies under, if any, the sizes its copies are picked by, if it has several, and its source files, each a path from the project root, followed by its width descriptor when it's one of several copies.
+
+// #region PRE_IMA_OBJ
+
+/**
+ * PRE_IMA_OBJ = Preload Image Object
+ *
+ * @summary
+ * The image each raw page preloads, keyed by the page's address: the image
+ * PageSpeed's phone test found to be the page's largest paint, which a
+ * browser otherwise learns of only once the page's script has run. Each row
+ * offers the same copies and sizes as the image in the page, so the browser
+ * fetches one file for both: the Gallery's first tile preview, the listed
+ * Christmas card's snowman, and each listed Family card's first scene photo,
+ * its upright cut on an upright screen and its full copy on any other. A page
+ * with no row preloads no image.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+*/
+
+const PRE_IMA_OBJ : Record< string, PreImaTyp[] > = { // What: Preload Image Object. Why: A page's largest first image should start loading from its raw HTML. How: This maps each such page's address to its preload rows.
+
+
+	'fathers-day'     : [ { medStr : '(max-aspect-ratio: 3/4)', souArr : [ 'src/cards/fathers-day/thank-you-portrait.webp' ] }, { medStr : 'not all and (max-aspect-ratio: 3/4)', souArr : [ 'src/cards/fathers-day/thank-you.webp' ] } ], // What: Father's Day Rows. Why: The first scene's photo is the card's largest first image. How: This preloads its upright cut on an upright screen and its full copy on any other, as the Family engine picks them.
+	'gallery'         : [ { sizStr : GAL_SIZ_STR, souArr : [ 'src/assets/happy-birthday-card-preview-image-small.webp 400w', 'src/assets/happy-birthday-card-preview-image-phone.webp 640w', 'src/assets/happy-birthday-card-preview-image-medium.webp 800w', 'src/assets/happy-birthday-card-preview-image.webp 1200w' ] } ], // What: Gallery Row. Why: On a phone the first tile's preview is the Gallery's largest first image. How: This preloads the catalog's first listed card's preview, offering its four copies under the Gallery's sizes.
+	'merry-christmas' : [ { sizStr : 'max(59px, 6vw)', souArr : [ 'src/cards/christmas/snowman-small.webp 104w', 'src/cards/christmas/snowman.webp 180w' ] } ], // What: Merry Christmas Row. Why: The snowman is the snowy scene's largest first image. How: This preloads him, offering his two copies under his image's own sizes.
+	'mothers-day'     : [ { medStr : '(max-aspect-ratio: 3/4)', souArr : [ 'src/cards/mothers-day/thank-you-portrait.webp' ] }, { medStr : 'not all and (max-aspect-ratio: 3/4)', souArr : [ 'src/cards/mothers-day/thank-you.webp' ] } ]  // What: Mother's Day Rows. Why: The first scene's photo is the card's largest first image. How: This preloads its upright cut on an upright screen and its full copy on any other, as the Family engine picks them.
+
+
+};
+
+// #endregion PRE_IMA_OBJ
 
 // #endregion Constants
 
@@ -191,6 +228,70 @@ const fonPreFun = () : Plugin => ({ // What: Font Preload Function. Why: The tex
 });
 
 // #endregion fonPreFun
+
+
+
+// #region imaTagFun
+
+/**
+ * imaTagFun = Image Tag Function
+ *
+ * @summary
+ * Builds the tags that have a raw page fetch its largest first image while
+ * the app's script is still loading, from the page's rows in PRE_IMA_OBJ.
+ * Each source file is looked up in the bundle by its path in the project, so
+ * the tag names the built file's fingerprinted address. A row with one file
+ * preloads it by address, and a row with several offers them by width under
+ * the row's sizes, as the image in the page does. The build stops if a file
+ * a row names isn't in the bundle, so a renamed image can't quietly drop its
+ * preload.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+ * @param bunOutObj - Bundle Output Object: The bundle the build wrote.
+ * @param pagKeyStr - Page Key String: The page's address, without its slash.
+ *
+ * @returns The preload tags, one per line, each followed by a line break, or
+ *          an empty string for a page with no rows.
+ *
+ * @example
+ * ```ts
+ * imaTagFun(bunOutObj, 'gallery') // => '<link rel=\'preload\' ...>\n'
+ * ```
+ *
+*/
+
+const imaTagFun = ( bunOutObj : Rollup.OutputBundle, pagKeyStr : string ) : string => ( PRE_IMA_OBJ[ pagKeyStr ] ?? [] ).map( ( preImaObj ) => { // What: Image Tag Function. Why: A slow phone shouldn't wait for the app's script before fetching the page's largest first image. How: This builds one preload tag per row of the page's preload rows.
+
+
+	const souUrlArr = preImaObj.souArr.map( ( souRowStr ) => { // What: Source URL Array. Why: The tag names built files, whose names carry hashes. How: This turns each source row into its built address, keeping its width descriptor.
+
+
+		const [ souPatStr, widDesStr ] = souRowStr.split( ' ' ); // What: Source Path String. Why: The file is found in the bundle by its path. How: This is the row's part before its space. // What: Width Descriptor String. Why: A copy offered by width keeps its width. How: This is the row's part after its space, undefined for a lone file.
+
+		const bunAssObj = Object.values( bunOutObj ).find( ( bunIteObj ) => bunIteObj.type === 'asset' && bunIteObj.originalFileNames.includes( souPatStr ) ); // What: Bundle Asset Object. Why: The built file's name carries a hash. How: This finds the asset built from the source file.
+
+
+		if ( !bunAssObj ) throw new Error( `The build should hold the image ${ souPatStr }, which the page ${ pagKeyStr } preloads.` ); // What: Missing Image Guard. Why: A renamed or removed image would quietly drop its preload. How: This stops the build, naming the file and the page.
+
+
+
+		return `/${ bunAssObj.fileName }${ widDesStr ? ` ${ widDesStr }` : '' }`; // What: Source URL Return. Why: The tag lists each copy as the page's image does. How: This returns the built address, with its width when it has one.
+
+
+	} );
+
+	const medAttStr = preImaObj.medStr ? ` media='${ preImaObj.medStr }'` : '';                                                                                                                              // What: Media Attribute String. Why: A row for one screen shape shouldn't be fetched on another. How: This writes the row's media query as an attribute, or nothing.
+	const souAttStr = souUrlArr.length > 1 ? `href='${ souUrlArr[ souUrlArr.length - 1 ].split( ' ' )[ 0 ] }' imagesizes='${ preImaObj.sizStr ?? '' }' imagesrcset='${ souUrlArr.join( ', ' ) }'` : `href='${ souUrlArr[ 0 ] }'`; // What: Source Attribute String. Why: Several copies are offered by width, and a lone file by its address. How: This writes the copies as a source set with the row's sizes, falling back to the largest copy, or the one file's address.
+
+
+
+	return `<link rel='preload' as='image' fetchpriority='high' ${ souAttStr }${ medAttStr }>\n`; // What: Tag Return. Why: The tag goes into the page's head. How: This builds the image preload, fetched at high priority as the image in the page is.
+
+
+} ).join( '' );
+
+// #endregion imaTagFun
 
 
 
@@ -482,8 +583,8 @@ const rawPagFun = () : Plugin => { // What: Raw Pages Function. Why: Link scrape
 			const unlRulStr = CAR_DAT_ARR.filter( ( carDatObj ) => !carDatObj.lisBoo ).flatMap( ( carDatObj ) => [ `/${ carDatObj.sluStr }`, `/${ carDatObj.sluStr }.html` ] ).map( ( pagPatStr ) => `${ pagPatStr }\n\tX-Robots-Tag: noindex` ).sort().join( '\n' ); // What: Unlisted Rules String. Why: An unlisted card stays out of search even for crawlers that never run its script, which never see the card page's noindex tag. How: This writes a noindex header rule for each unlisted card's address and file name, sorted by address.
 
 
-			await Promise.all( CAR_DAT_ARR.map( ( carDatObj ) => writeFile( resolve( bunCurObj.outStr, `${ carDatObj.sluStr }.html` ), carTagFun( carHtmStr, carDatObj ).replace( '</head>', `${ modTagFun( bunCurObj.bunOutObj, [ '/src/pages/card/card.tsx', `/src/cards/${ CAR_DIR_OBJ[ carDatObj.sluStr ] ?? carDatObj.sluStr }/${ CAR_DIR_OBJ[ carDatObj.sluStr ] ?? carDatObj.sluStr }-card.tsx` ] ) }\n</head>` ) ) ) ); // What: Card Pages Write. Why: Each card needs its own page, which fetches the card page's code and the card's own early. How: This writes one tagged copy of the built page per card, preloading only the bar's fonts and with the tags for its files at the end of its head.
-			await Promise.all( RAW_PAG_ARR.map( ( rawPagStr ) => writeFile( resolve( bunCurObj.outStr, `${ rawPagStr }.html` ), indHtmStr.replace( '</head>', `${ modTagFun( bunCurObj.bunOutObj, [ `/src/pages/${ rawPagStr }/${ rawPagStr }.tsx` ] ) }\n</head>` ) ) ) );                                                                                                                                         // What: Site Pages Write. Why: A split-out site page's code would otherwise wait for the app's script. How: This writes each one a copy of the built page that fetches its files early.
+			await Promise.all( CAR_DAT_ARR.map( ( carDatObj ) => writeFile( resolve( bunCurObj.outStr, `${ carDatObj.sluStr }.html` ), carTagFun( carHtmStr, carDatObj ).replace( '</head>', `${ imaTagFun( bunCurObj.bunOutObj, carDatObj.sluStr ) }${ modTagFun( bunCurObj.bunOutObj, [ '/src/pages/card/card.tsx', `/src/cards/${ CAR_DIR_OBJ[ carDatObj.sluStr ] ?? carDatObj.sluStr }/${ CAR_DIR_OBJ[ carDatObj.sluStr ] ?? carDatObj.sluStr }-card.tsx` ] ) }\n</head>` ) ) ) ); // What: Card Pages Write. Why: Each card needs its own page, which fetches the card page's code and the card's own early. How: This writes one tagged copy of the built page per card, preloading only the bar's fonts and with the tags for its files at the end of its head.
+			await Promise.all( RAW_PAG_ARR.map( ( rawPagStr ) => writeFile( resolve( bunCurObj.outStr, `${ rawPagStr }.html` ), indHtmStr.replace( '</head>', `${ imaTagFun( bunCurObj.bunOutObj, rawPagStr ) }${ modTagFun( bunCurObj.bunOutObj, [ `/src/pages/${ rawPagStr }/${ rawPagStr }.tsx` ] ) }\n</head>` ) ) ) );                                                                                                                                         // What: Site Pages Write. Why: A split-out site page's code would otherwise wait for the app's script. How: This writes each one a copy of the built page that fetches its files early.
 
 			await writeFile( resolve( bunCurObj.outStr, 'llms.txt' ), llmTexFun() ); // What: AI Summary Write. Why: AI assistants look for llms.txt at the site's root. How: This writes the site's summary into the build.
 			await writeFile( heaPatStr, `${ heaTexStr }\n\n\n# What: Unlisted Card Rules. Why: An unlisted card is made for one person and should stay out of search. How: These send a noindex header with each unlisted card's page.\n${ unlRulStr }\n` ); // What: Headers Write. Why: The unlisted cards' noindex rules join the site's headers. How: This appends them.

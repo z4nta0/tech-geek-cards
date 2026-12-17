@@ -39,7 +39,7 @@ import type { JSX       } from 'react';      // What: JSX. Why: The component de
 
 // #region Components
 
-type CtcProTyp = { carRecObj : CarRecTyp, eagLoaBoo : boolean, onShaCarFun : ( carRecObj : CarRecTyp ) => void, preSizStr : string }; // What: Card-Tile-Component Props Type. Why: A tile shows one card, loads its preview when and at the size its page says, and hands "Share" presses back to its page. How: This types CarTilCom's props.
+type CtcProTyp = { carRecObj : CarRecTyp, eagLoaBoo : boolean, higPriBoo : boolean, onShaCarFun : ( carRecObj : CarRecTyp ) => void, preSizStr : string }; // What: Card-Tile-Component Props Type. Why: A tile shows one card, loads its preview when and at the size its page says, and hands "Share" presses back to its page. How: This types CarTilCom's props.
 
 // #region CarTilCom
 
@@ -62,6 +62,10 @@ type CtcProTyp = { carRecObj : CarRecTyp, eagLoaBoo : boolean, onShaCarFun : ( c
  * @param props.eagLoaBoo   - Eager Loading Boolean: True when the tile can be
  *                            in view as its page opens, so its preview loads
  *                            at once rather than waiting to near the screen.
+ * @param props.higPriBoo   - High Priority Boolean: True when the tile's
+ *                            preview may be the largest thing its page first
+ *                            shows, so the browser fetches it ahead of its
+ *                            other downloads.
  * @param props.onShaCarFun - On Share Card Function: Called with the card
  *                            when its "Share" button is pressed, so the page
  *                            can open its share dialog.
@@ -79,7 +83,7 @@ type CtcProTyp = { carRecObj : CarRecTyp, eagLoaBoo : boolean, onShaCarFun : ( c
  *
 */
 
-function CarTilCom ( { carRecObj, eagLoaBoo, onShaCarFun, preSizStr } : CtcProTyp ) : JSX.Element {
+function CarTilCom ( { carRecObj, eagLoaBoo, higPriBoo, onShaCarFun, preSizStr } : CtcProTyp ) : JSX.Element {
 
 
 	return (
@@ -101,6 +105,7 @@ function CarTilCom ( { carRecObj, eagLoaBoo, onShaCarFun, preSizStr } : CtcProTy
 					<img
 						className={ cssModObj.staPreIma }
 
+						fetchPriority={ higPriBoo ? 'high' : undefined } // What: Fetch Priority Choice. Why: A preview that may be the page's largest first paint shouldn't queue behind the others. How: This marks it high when its page says so and leaves any other at the browser's own priority.
 						height='675' // What: Intrinsic Height. Why: The page shouldn't shift while the preview loads. How: This is the full preview file's real height in pixels.
 						loading={ eagLoaBoo ? 'eager' : 'lazy' } // What: Loading Choice. Why: A preview in view as the page opens shouldn't wait, while one further down can. How: This loads the preview at once when the page marks the tile as possibly in view, and lazily otherwise.
 						sizes={ preSizStr }

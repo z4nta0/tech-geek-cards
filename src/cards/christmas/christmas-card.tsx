@@ -5,6 +5,7 @@
 
 import cssModObj from './christmas-card.module.css'; // What: CSS Module Object. Why: The card's scenes, lettering, and snowflakes are styled in its own module. How: This maps each class name in christmas-card.module.css to its scoped name.
 import snoManUrl from './snowman.webp';              // What: Snowman URL. Why: A snowman waves from the snowy scene's corner. How: This is the optimized image's address, fingerprinted by Vite.
+import snoSmaUrl from './snowman-small.webp';        // What: Snowman Small URL. Why: A phone shows the snowman far smaller than his full copy. How: This is the 104px copy's address, fingerprinted by Vite.
 
 
 import { cdnPowFun          } from '../../utils/rhythm.ts';   // What: Core-Design-Number Power Function. Why: The glitch's skew sits on the scale as a power of the core design number. How: This returns that power.
@@ -479,9 +480,12 @@ function ChrCarCom ( { isaPraBoo = false } : CacProTyp ) : JSX.Element {
 				<img
 					className={ cssModObj.snoManIma }
 
-					height='217' // What: Intrinsic Height. Why: The page shouldn't shift while the image loads. How: This is the snowman's height in pixels.
+					fetchPriority='high' // What: Fetch Priority. Why: The snowman is the largest image the snowy scene first shows. How: This asks the browser to fetch it ahead of its other downloads, as the listed card's raw page preloads it.
+					height='217' // What: Intrinsic Height. Why: The page shouldn't shift while the image loads. How: This is the full snowman's height in pixels.
+					sizes='max(59px, 6vw)' // What: Snowman Sizes. Why: The browser picks a copy before it lays the page out, so it has to be told how wide the snowman shows. How: This gives his width as his rule sets it, about 59px or 6% of the screen, whichever is larger.
 					src={ snoManUrl }
-					width='180' // What: Intrinsic Width. Why: The page shouldn't shift while the image loads. How: This is the snowman's width in pixels.
+					srcSet={ `${ snoSmaUrl } 104w, ${ snoManUrl } 180w` } // What: Snowman Source Set. Why: A phone shows the snowman about 59px wide, far under the full copy. How: This offers the 104px and 180px copies by width.
+					width='180' // What: Intrinsic Width. Why: The page shouldn't shift while the image loads. How: This is the full snowman's width in pixels.
 
 					alt='A cartoon snowman with his stick arms raised'
 				/>{ /* What: Snowman Image Element. Why: A snowman waves from the corner. How: This shows the snowman, tilted, in the lower left. */ }
