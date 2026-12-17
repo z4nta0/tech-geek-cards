@@ -9,6 +9,7 @@ import cssModObj from './gallery.module.css'; // What: CSS Module Object. Why: T
 import { CAR_REC_ARR  } from '../../ui/cards.ts';                      // What: Card Record Array. Why: The Gallery lists every listed card. How: The page filters it.
 import { CarTilCom    } from '../../ui/card-tile.tsx';                 // What: Card Tile Component. Why: Each card shows as a tile. How: The page renders one per matching card.
 import { ConCirCom    } from '../../ui/confetti-circuit.tsx';          // What: Confetti Circuit Component. Why: The hero carries the site's motif. How: The page sets it behind the hero.
+import { GAL_SIZ_STR  } from '../../ui/card-data.ts';                  // What: Gallery Sizes String. Why: The browser picks a preview's copy before it lays the page out, so it has to be told how wide a tile shows. How: Each tile hands this to its preview as its sizes, the same string the Gallery's raw page preloads the first preview with.
 import { HOL_NAM_ARR  } from '../../ui/card-data.ts';                  // What: Holiday Name Array. Why: The filter offers every holiday after the occasions. How: The page renders a button for each.
 import { Link         } from 'react-router';                           // What: Link. Why: The custom card note moves to the Contact page without a full page load. How: This renders that link.
 import { OCC_NAM_ARR  } from '../../ui/card-data.ts';                  // What: Occasion Name Array. Why: The filter offers every occasion. How: The page renders a button for each.
@@ -306,8 +307,9 @@ function GalPagCom () : JSX.Element {
 
 										carRecObj={ carRecObj }
 										eagLoaBoo={ carIndNum < 9 } // What: Eager Loading Choice. Why: The grid's first three rows of three can be in view as the page opens, as on a monitor turned upright, while later tiles start further down. How: This loads the first nine tiles' previews at once and the rest lazily.
+										higPriBoo={ carIndNum === 0 } // What: High Priority Choice. Why: On a phone the first tile's preview is the largest thing the page first shows. How: This asks the browser to fetch the first tile's preview ahead of the others, as the Gallery's raw page preloads it.
 
-										preSizStr='(max-width: 640px) calc(100vw - 53px), (max-width: 1024px) 43vw, (max-width: 1440px) 29vw, 418px' // What: Preview Sizes String. Why: The browser picks a preview's copy before it lays the page out, so it has to be told how wide the tile shows. How: This gives the widths measured for the grid's one, two, and three tiles across, the first as the screen less the page's side room, which is closer than a share of the screen and lets a phone take the 640px copy, and the last capped where the content stops growing.
+										preSizStr={ GAL_SIZ_STR }
 
 										onShaCarFun={ setShaCarObj }
 									/> // What: Card Tile Component. Why: Each card shows as a tile. How: This renders the card's tile, its "Share" opening the dialog for it.

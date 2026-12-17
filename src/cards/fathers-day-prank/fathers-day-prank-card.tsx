@@ -3,19 +3,7 @@
 
 // #region Imports
 
-import appPhoUrl from './appreciate.webp';                   // What: Appreciate Photo URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
 import cssModObj from './fathers-day-prank-card.module.css'; // What: CSS Module Object. Why: The card's colors and font are set in its own module. How: This maps each class name in fathers-day-prank-card.module.css to its scoped name.
-import extOneUrl from './extra-1.webp';                      // What: Extra One URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
-import extTwoUrl from './extra-2.webp';                      // What: Extra Two URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
-import fecFliUrl from './feces-flinging.webp';               // What: Feces Flinging URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
-import lovPhoUrl from './love.webp';                         // What: Love Photo URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
-import monAroUrl from './monkeying-around.webp';             // What: Monkeying Around URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
-import neeYouUrl from './need-your.webp';                    // What: Need Your URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
-import proForUrl from './provide-for-us.webp';               // What: Provide For URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
-import simOffUrl from './through-the-simian-offspring.webp'; // What: Simian Offspring URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
-import simRolUrl from './simian-role.webp';                  // What: Simian Role URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
-import speDayUrl from './special-day.webp';                  // What: Special Day URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
-import thaYouUrl from './thank-you.webp';                    // What: Thank You URL. Why: The card shows this photo. How: This is the optimized image's address, fingerprinted by Vite.
 
 
 import { FamCarCom } from '../../ui/family-card.tsx'; // What: Family Card Component. Why: Every Family card plays the same way. How: This is the shared engine the card hands its record and theme.
@@ -52,18 +40,23 @@ import type { JSX       } from 'react';                    // What: JSX. Why: Th
 
 // #region Constants
 
+const PHO_URL_OBJ = import.meta.glob< string >( './*.webp', { eager : true, import : 'default' } ); // What: Photo URL Object. Why: Each photo ships as a full copy, an 800px copy, and an upright cut, and the engine picks between them by screen. How: The bundler resolves every WebP in the card's folder at build time, mapping each file's path to its fingerprinted address.
+
+
+
 // #region FDP_CAR_OBJ
 
 /**
  * FDP_CAR_OBJ = Father's-Day-Prank Card Object
  *
  * @summary
- * Everything the card plays. Every photo row is { altStr, imaStr }: altStr,
- * the description a screen reader gives for the photo, and imaStr, its
- * fingerprinted address. The ten scenes' photos come first, in scene order,
- * then the two the photo grid adds. Every scene row is { aftStr, befStr,
- * higStr }: aftStr, the part of its line typed after its key words, befStr,
- * the part typed before them, and higStr, the key words that get underlined.
+ * Everything the card plays. Every photo row is { altStr, namStr }: altStr,
+ * the description a screen reader gives for the photo, and namStr, its file's
+ * name without the extension. The ten scenes' photos come first, in scene
+ * order, then the two the photo grid adds. Every scene row is { aftStr,
+ * befStr, higStr }: aftStr, the part of its line typed after its key words,
+ * befStr, the part typed before them, and higStr, the key words that get
+ * underlined.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -76,6 +69,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 	finPowArr : [ 2, 2, 1, 0 ],                           // What: Final Power Array. Why: The greeting grows less on a smaller screen. How: These are the powers of the core design number it grows by above 1,024px, at 1,024px and below, at 768px and below, and at 640px and below.
 	greStr    : "Happy Simian Father's Day!",             // What: Greeting String. Why: The card ends on its greeting. How: The engine types it last and makes it the card's heading.
 	griIndArr : [ 6, 2, 9, 7, 3, 11, 10, 4, 5, 1, 0, 8 ], // What: Grid Index Array. Why: The photo grid mixes the photos up. How: These are the photos' places, cell by cell.
+	phoUrlObj : PHO_URL_OBJ,                              // What: Photo URL Object. Why: The engine picks each photo's copy by screen. How: This hands it every copy's address, keyed by its file's path.
 
 	phoRecArr : [ // What: Photo Record Array. Why: The scenes and the grid share one set of photos. How: These are the ten scenes' photos, then the grid's two extras.
 
@@ -83,7 +77,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Scene One Photo Record. Why: The first scene shows this photo. How: The photo grid shows it too.
 
 
-			imaStr : thaYouUrl,
+			namStr : 'thank-you',
 
 			altStr : 'An orangutan carrying a baby on its shoulders in front of an old shed.'
 
@@ -93,7 +87,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Scene Two Photo Record. Why: The second scene shows this photo. How: The photo grid shows it too.
 
 
-			imaStr : monAroUrl,
+			namStr : 'monkeying-around',
 
 			altStr : 'An orangutan napping on a striped couch with a toddler asleep against it.'
 
@@ -103,7 +97,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Scene Three Photo Record. Why: The third scene shows this photo. How: The photo grid shows it too.
 
 
-			imaStr : fecFliUrl,
+			namStr : 'feces-flinging',
 
 			altStr : 'An orangutan in bed with two little girls under a blue blanket.'
 
@@ -113,7 +107,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Scene Four Photo Record. Why: The fourth scene shows this photo. How: The photo grid shows it too.
 
 
-			imaStr : simRolUrl,
+			namStr : 'simian-role',
 
 			altStr : 'An orangutan helping a little boy into a white tuxedo beside a man in a matching one.'
 
@@ -123,7 +117,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Scene Five Photo Record. Why: The fifth scene shows this photo. How: The photo grid shows it too.
 
 
-			imaStr : proForUrl,
+			namStr : 'provide-for-us',
 
 			altStr : 'An orangutan in jeans building a wooden frame beside a smiling toddler.'
 
@@ -133,7 +127,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Scene Six Photo Record. Why: The sixth scene shows this photo. How: The photo grid shows it too.
 
 
-			imaStr : simOffUrl,
+			namStr : 'through-the-simian-offspring',
 
 			altStr : 'An orangutan in green shutter shades leaning back in an office.'
 
@@ -143,7 +137,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Scene Seven Photo Record. Why: The seventh scene shows this photo. How: The photo grid shows it too.
 
 
-			imaStr : speDayUrl,
+			namStr : 'special-day',
 
 			altStr : 'An orangutan in a straw hat riding a lawn mower across a yard.'
 
@@ -153,7 +147,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Scene Eight Photo Record. Why: The eighth scene shows this photo. How: The photo grid shows it too.
 
 
-			imaStr : lovPhoUrl,
+			namStr : 'love',
 
 			altStr : 'An orangutan in a cowboy hat and fringed vest holding a rifle in a living room.'
 
@@ -163,7 +157,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Scene Nine Photo Record. Why: The ninth scene shows this photo. How: The photo grid shows it too.
 
 
-			imaStr : appPhoUrl,
+			namStr : 'appreciate',
 
 			altStr : 'An orangutan in a shirt, tie, and sunglasses standing on a porch.'
 
@@ -173,7 +167,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Scene Ten Photo Record. Why: The tenth scene shows this photo. How: The photo grid shows it too.
 
 
-			imaStr : neeYouUrl,
+			namStr : 'need-your',
 
 			altStr : 'An orangutan in a straw hat and overalls standing in a dining hall.'
 
@@ -183,7 +177,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Grid Extra One Photo Record. Why: The photo grid holds two photos no scene shows. How: This is the first of them.
 
 
-			imaStr : extOneUrl,
+			namStr : 'extra-1',
 
 			altStr : 'An orangutan holding a baby up to its cheek.'
 
@@ -193,7 +187,7 @@ const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: 
 		{ // What: Grid Extra Two Photo Record. Why: The photo grid holds two photos no scene shows. How: This is the second of them.
 
 
-			imaStr : extTwoUrl,
+			namStr : 'extra-2',
 
 			altStr : 'An orangutan lying on a shag carpet beside a sleeping toddler.'
 

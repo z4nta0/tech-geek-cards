@@ -6,18 +6,20 @@
 import cssModObj from './family-card.module.css'; // What: CSS Module Object. Why: The Family cards' stage, lettering, heart, and photo grid are styled in one module. How: This maps each class name in family-card.module.css to its scoped name.
 
 
-import { cdnPowFun      } from '../utils/rhythm.ts'; // What: Core-Design-Number Power Function. Why: The greeting grows by a power of the core design number. How: This returns that power.
-import { durSecFun      } from '../utils/rhythm.ts'; // What: Duration Second Function. Why: Every duration in the timeline is a step on the duration scale or a letter count times one, and GSAP takes seconds. How: This returns a step's length in seconds.
-import { gsaEasFun      } from './gsap-ease.ts';     // What: GSAP Easing Function. Why: GSAP can't read the stylesheet's cubic-bezier curves on its own. How: This registers an easing token as a named GSAP ease.
-import { gsap           } from 'gsap';               // What: GSAP. Why: The card plays as one long timeline of typed lines, heart reveals, and the photo grid. How: This is the animation library that builds and plays it.
-import { redMotFun      } from '../utils/motion.ts'; // What: Reduced Motion Function. Why: A visitor who asked for less motion should get the finished photo grid at once, with stills to step back through. How: This reports whether reduced motion is on.
-import { rhyPixFun      } from '../utils/rhythm.ts'; // What: Rhythm Pixel Function. Why: The grown greeting keeps a margin from the screen's edges. How: This returns a step's size in pixels.
-import { TextPlugin     } from 'gsap/TextPlugin';    // What: Text Plugin. Why: Each line types itself out a letter at a time. How: This GSAP plugin animates an element's text that way.
-import { useEffect      } from 'react';              // What: Use Effect. Why: The card runs side effects once it renders, such as keeping the screen awake while it plays. How: This runs each effect after the render and its cleanup when the card closes.
-import { useEffectEvent } from 'react';              // What: Use Effect Event. Why: The arrow and space keys drive the scene controls with the card's latest state, without re-adding the listener every render. How: This wraps the key handler so the effect always calls its newest version.
-import { useGSAP        } from '@gsap/react';        // What: Use GSAP. Why: The timeline has to be built after the card renders and undone when it leaves. How: This GSAP hook runs it in a context it reverts on unmount.
-import { useRef         } from 'react';              // What: Use Reference. Why: The timeline animates specific elements. How: Each animated element gets a ref.
-import { useState       } from 'react';              // What: Use State. Why: The card keeps values that change what it shows. How: This holds the card's state, such as the open photo.
+import { cdnPowFun            } from '../utils/rhythm.ts'; // What: Core-Design-Number Power Function. Why: The greeting grows by a power of the core design number. How: This returns that power.
+import { durSecFun            } from '../utils/rhythm.ts'; // What: Duration Second Function. Why: Every duration in the timeline is a step on the duration scale or a letter count times one, and GSAP takes seconds. How: This returns a step's length in seconds.
+import { gsaEasFun            } from './gsap-ease.ts';     // What: GSAP Easing Function. Why: GSAP can't read the stylesheet's cubic-bezier curves on its own. How: This registers an easing token as a named GSAP ease.
+import { gsap                 } from 'gsap';               // What: GSAP. Why: The card plays as one long timeline of typed lines, heart reveals, and the photo grid. How: This is the animation library that builds and plays it.
+import { redMotFun            } from '../utils/motion.ts'; // What: Reduced Motion Function. Why: A visitor who asked for less motion should get the finished photo grid at once, with stills to step back through. How: This reports whether reduced motion is on.
+import { rhyPixFun            } from '../utils/rhythm.ts'; // What: Rhythm Pixel Function. Why: The grown greeting keeps a margin from the screen's edges. How: This returns a step's size in pixels.
+import { TextPlugin           } from 'gsap/TextPlugin';    // What: Text Plugin. Why: Each line types itself out a letter at a time. How: This GSAP plugin animates an element's text that way.
+import { useEffect            } from 'react';              // What: Use Effect. Why: The card runs side effects once it renders, such as keeping the screen awake while it plays. How: This runs each effect after the render and its cleanup when the card closes.
+import { useEffectEvent       } from 'react';              // What: Use Effect Event. Why: The arrow and space keys drive the scene controls with the card's latest state, without re-adding the listener every render. How: This wraps the key handler so the effect always calls its newest version.
+import { useGSAP              } from '@gsap/react';        // What: Use GSAP. Why: The timeline has to be built after the card renders and undone when it leaves. How: This GSAP hook runs it in a context it reverts on unmount.
+import { useLayoutEffect      } from 'react';              // What: Use Layout Effect. Why: On an upright screen each mosaic cell's photo copy depends on the cell's shape, which has to be known before the photos are drawn. How: This measures the cells after the render and before the browser paints.
+import { useRef               } from 'react';              // What: Use Reference. Why: The timeline animates specific elements. How: Each animated element gets a ref.
+import { useState             } from 'react';              // What: Use State. Why: The card keeps values that change what it shows. How: This holds the card's state, such as the open photo.
+import { useSyncExternalStore } from 'react';              // What: Use Sync External Store. Why: The card picks its photos' copies by whether the screen stands upright, which changes when a phone turns. How: This reads the media query's answer and re-renders when it changes.
 
 
 import type { JSX } from 'react'; // What: JSX. Why: The component declares the element it returns. How: This types its return as a JSX element.
@@ -39,11 +41,13 @@ import type { JSX } from 'react'; // What: JSX. Why: The component declares the 
  * closes again. Then the closing line types and erases itself, the greeting
  * types and grows, and the photo grid wipes in, each photo opening full size
  * when tapped. The heart is a CSS mask scaled over the photo, so it works the
- * same on a phone held upright or sideways. Every duration is a step on the
- * duration scale or a letter count times one, and the curves are the
- * stylesheet's easing tokens. Under reduced motion the card opens straight on
- * the finished greeting and photo grid. Built from TechGeek.support's three
- * hand-written copies of one card.
+ * same on a phone held upright or sideways. The scenes' photos load as the
+ * card reaches them, each a scene ahead, and an upright screen takes each
+ * photo's upright cut or 800px copy in place of the full one. Every duration
+ * is a step on the duration scale or a letter count times one, and the
+ * curves are the stylesheet's easing tokens. Under reduced motion the card
+ * opens straight on the finished greeting and photo grid. Built from
+ * TechGeek.support's three hand-written copies of one card.
  *
  * Sections:
  *  - Types
@@ -61,11 +65,11 @@ import type { JSX } from 'react'; // What: JSX. Why: The component declares the 
 
 // #region Types
 
-type PhoRecTyp = { // What: Photo Record Type. Why: Every photo is shown with a description for screen readers. How: This holds the photo's address and alt text.
+type PhoRecTyp = { // What: Photo Record Type. Why: Every photo is shown with a description for screen readers. How: This holds the photo's alt text and its file's name.
 
 
 	altStr : string, // What: Alternative String. Why: A screen reader describes the photo. How: The photo's alt text reads it.
-	imaStr : string  // What: Image String. Why: The photo has to be loaded. How: This is its fingerprinted address.
+	namStr : string  // What: Name String. Why: The photo ships as several copies, each to be looked up. How: This is its file's name without the extension, which every copy's name starts with.
 
 
 };
@@ -85,12 +89,13 @@ type SceRecTyp = { // What: Scene Record Type. Why: Each scene types one line an
 type FamCarTyp = { // What: Family Card Type. Why: The three Family cards share every step and differ in their content. How: This holds everything one card supplies.
 
 
-	behStr    : string,      // What: Behalf String. Why: The card closes with a line on everyone's behalf. How: This is typed and erased before the greeting.
-	finPowArr : number[],    // What: Final Power Array. Why: The greeting grows at the end, by less on a smaller screen. How: This holds the power of the core design number it grows by above 1,024px, at 1,024px and below, at 768px and below, and at 640px and below.
-	greStr    : string,      // What: Greeting String. Why: The card ends on its greeting. How: This is typed last and is the card's heading.
-	griIndArr : number[],    // What: Grid Index Array. Why: The photo grid shows the photos in its own order. How: This lists each cell's photo index, left to right and top to bottom.
-	phoRecArr : PhoRecTyp[], // What: Photo Record Array. Why: The scenes and the grid share one set of photos. How: This holds all twelve, the ten scenes' photos first, in scene order.
-	sceRecArr : SceRecTyp[]  // What: Scene Record Array. Why: The card plays its scenes in order. How: This holds all ten.
+	behStr    : string,                   // What: Behalf String. Why: The card closes with a line on everyone's behalf. How: This is typed and erased before the greeting.
+	finPowArr : number[],                 // What: Final Power Array. Why: The greeting grows at the end, by less on a smaller screen. How: This holds the power of the core design number it grows by above 1,024px, at 1,024px and below, at 768px and below, and at 640px and below.
+	greStr    : string,                   // What: Greeting String. Why: The card ends on its greeting. How: This is typed last and is the card's heading.
+	griIndArr : number[],                 // What: Grid Index Array. Why: The photo grid shows the photos in its own order. How: This lists each cell's photo index, left to right and top to bottom.
+	phoRecArr : PhoRecTyp[],              // What: Photo Record Array. Why: The scenes and the grid share one set of photos. How: This holds all twelve, the ten scenes' photos first, in scene order.
+	phoUrlObj : Record< string, string >, // What: Photo URL Object. Why: Each photo ships as a full copy, an 800px copy, and an upright cut. How: This maps each copy's path within the card's folder, such as ./thank-you-portrait.webp, to its fingerprinted address.
+	sceRecArr : SceRecTyp[]               // What: Scene Record Array. Why: The card plays its scenes in order. How: This holds all ten.
 
 
 };
@@ -101,7 +106,10 @@ type FamCarTyp = { // What: Family Card Type. Why: The three Family cards share 
 
 // #region Constants
 
-const BRE_WID_ARR = [ 1024, 768, 640 ]; // What: Breakpoint Width Array. Why: The greeting grows less on a smaller screen. How: These are the design package's desktop, tablet, and phone breakpoints, matched to the card's final power steps after the first.
+const BRE_WID_ARR = [ 1024, 768, 640 ];           // What: Breakpoint Width Array. Why: The greeting grows less on a smaller screen. How: These are the design package's desktop, tablet, and phone breakpoints, matched to the card's final power steps after the first.
+const PHO_ASP_NUM = 1671 / 941;                    // What: Photo Aspect Number. Why: A photo covering a mosaic cell has to be at least as wide as the cell and as tall. How: This is the full photos' width over their height, which every Family photo shares.
+const UPR_ASP_NUM = 3 / 4;                         // What: Upright Aspect Number. Why: A cell or screen this upright or more shows nothing outside a photo's upright cut. How: This is the cut's width over its height.
+const UPR_MED_STR = '(max-aspect-ratio: 3/4)';     // What: Upright Media String. Why: An upright screen covered by a photo shows only its middle, so it takes the upright cut. How: This media query matches a screen no wider than three quarters of its height, the cut's own shape.
 
 
 
@@ -137,7 +145,52 @@ const ICO_PAT_OBJ = { // What: Icon Path Object. Why: The controls draw their ow
 
 // #region Helpers
 
-const finPowFun = ( finPowArr : number[] ) : number => finPowArr[ BRE_WID_ARR.filter( ( breWidNum ) => innerWidth <= breWidNum ).length ]; // What: Final Power Function. Why: The greeting grows by the step that fits the screen. How: This counts how many breakpoints the window is at or below and picks that step.
+const finPowFun = ( finPowArr : number[] ) : number => finPowArr[ BRE_WID_ARR.filter( ( breWidNum ) => innerWidth <= breWidNum ).length ];                                                  // What: Final Power Function. Why: The greeting grows by the step that fits the screen. How: This counts how many breakpoints the window is at or below and picks that step.
+const phoUrlFun = ( famCarObj : FamCarTyp, phoIndNum : number, copEndStr : string ) : string => famCarObj.phoUrlObj[ `./${ famCarObj.phoRecArr[ phoIndNum ].namStr }${ copEndStr }.webp` ]; // What: Photo URL Function. Why: Each photo ships as a full copy, an 800px copy, and an upright cut. How: This returns the address of the copy whose name ends in the given ending, an empty one for the full copy, for the photo at the given place.
+const uprGetFun = () : boolean => window.matchMedia( UPR_MED_STR ).matches; // What: Upright Get Function. Why: The card picks its photos' copies by whether the screen stands upright. How: This reads the upright media query's answer.
+
+
+
+// #region uprSubFun
+
+/**
+ * uprSubFun = Upright Subscribe Function
+ *
+ * @summary
+ * Subscribes to the upright media query for useSyncExternalStore, so the
+ * card re-renders with the other copies when a phone turns or a window is
+ * reshaped across the query's edge.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+ * @param chaCalFun - Change Callback Function: Called whenever the query's
+ *                    answer changes.
+ *
+ * @returns A function that removes the listener.
+ *
+ * @example
+ * ```ts
+ * uprSubFun(chaCalFun) // => () => void
+ * ```
+ *
+*/
+
+const uprSubFun = ( chaCalFun : () => void ) : ( () => void ) => { // What: Upright Subscribe Function. Why: The card has to hear when the screen turns upright or back. How: This listens for the media query's change and returns the listener's removal.
+
+
+	const uprMedObj = window.matchMedia( UPR_MED_STR ); // What: Upright Media Object. Why: The listener is added to and removed from the same query. How: This holds the upright media query.
+
+
+	uprMedObj.addEventListener( 'change', chaCalFun ); // What: Change Listener Call. Why: A turned phone changes which copies fit. How: This calls back on every change of the query's answer.
+
+
+
+	return () => uprMedObj.removeEventListener( 'change', chaCalFun ); // What: Listener Removal Return. Why: A card that closes shouldn't keep listening. How: This hands back the function that removes the listener.
+
+
+};
+
+// #endregion uprSubFun
 
 // #endregion Helpers
 
@@ -204,6 +257,11 @@ function FamCarCom ( { famCarObj, theClaStr } : FccProTyp ) : JSX.Element {
 	const [ phoCloBoo, setPhoCloBoo ] = useState( false );                 // What: Photo Closing Boolean And Setter. Why: The open photo plays a fade out before its dialog closes. How: This turns the dialog's closing class on until the fade ends.
 	const [ redMotBoo ]               = useState( redMotFun );             // What: Reduced Motion Boolean. Why: Under reduced motion the card opens finished, the controls step through stills, and there's nothing to pause. How: This reads the preference once, as the card opens.
 
+	const [ celWidArr, setCelWidArr ] = useState< number[] >( [] );    // What: Cell Width Array And Setter. Why: On an upright screen each mosaic cell takes the smallest copy that covers it. How: This holds, cell by cell, the width in CSS pixels a full-shaped photo needs to cover the cell, or 0 for a cell upright enough for the upright cut, and stays empty until the cells are measured.
+	const [ relIndArr, setRelIndArr ] = useState< number[] >( [ 0 ] ); // What: Released Index Array And Setter. Why: Ten photos fetched as the card opened kept the first from arriving in time and counted against the card's first paint. How: This lists the scenes whose photos may load, starting with the first, and gains each scene as the card reaches it or finishes writing the line before it.
+
+	const uprScrBoo = useSyncExternalStore( uprSubFun, uprGetFun ); // What: Upright Screen Boolean. Why: An upright screen shows only the middle of each scene's photo and small mosaic cells, so it takes smaller copies. How: This follows the upright media query, re-rendering when its answer changes.
+
 
 
 	const wakReqFun = () => navigator.wakeLock?.request( 'screen' ).then( ( wakLocObj ) => { wakLocRef.current = wakLocObj; } ).catch( () => {} ); // What: Wake Request Function. Why: The screen should stay on while the card plays, again after a jump back from the end, and not every browser grants a lock. How: This asks for the lock, keeps it when granted, and ignores a refusal.
@@ -222,7 +280,12 @@ function FamCarCom ( { famCarObj, theClaStr } : FccProTyp ) : JSX.Element {
 	 * reads as the closing. It reads a millisecond ahead, so a jump that
 	 * lands exactly on a scene's start counts as reaching it. The timeline
 	 * calls it on every frame it renders, and each jump calls it once more,
-	 * since a jump may not render a frame the callback hears.
+	 * since a jump may not render a frame the callback hears. It also
+	 * releases the scenes' photos as the card reaches them: the current
+	 * scene's, and the next one's once the current line is fully written, so
+	 * each photo has the rest of its scene and the next line's typing to
+	 * arrive in, and none loads during the closing, which needs no scene
+	 * photo.
 	 *
 	 * @author z4nta0 <https://github.com/z4nta0>
 	 *
@@ -237,13 +300,25 @@ function FamCarCom ( { famCarObj, theClaStr } : FccProTyp ) : JSX.Element {
 	 *
 	*/
 
-	const posUpdFun = () => { // What: Position Update Function. Why: The dots follow the timeline wherever it plays or jumps. How: This counts the scenes started by the timeline's time, or every scene once the closing line has begun.
+	const posUpdFun = () => { // What: Position Update Function. Why: The dots follow the timeline wherever it plays or jumps. How: This counts the scenes started by the timeline's time, or every scene once the closing line has begun, and releases the photos the card is about to show.
 
 
-		const curTimNum = ( timLinRef.current?.time() ?? 0 ) + 0.001; // What: Current Time Number. Why: A jump lands exactly on a scene's start, which should count as reached. How: This reads the timeline's time a millisecond ahead.
+		const curTimNum = ( timLinRef.current?.time() ?? 0 ) + 0.001;                                                                                                                  // What: Current Time Number. Why: A jump lands exactly on a scene's start, which should count as reached. How: This reads the timeline's time a millisecond ahead.
+		const posCurNum = curTimNum >= behTimRef.current ? famCarObj.sceRecArr.length : Math.max( staTimRef.current.filter( ( staTimNum ) => staTimNum <= curTimNum ).length - 1, 0 ); // What: Position Current Number. Why: The dots and the photos' release both follow the card's place. How: This is the closing position, or the last scene started.
 
 
-		setPosIndNum( curTimNum >= behTimRef.current ? famCarObj.sceRecArr.length : Math.max( staTimRef.current.filter( ( staTimNum ) => staTimNum <= curTimNum ).length - 1, 0 ) ); // What: Position Index Update. Why: The dots show how far the card has come. How: This stores the closing position, or the last scene started.
+		setPosIndNum( posCurNum ); // What: Position Index Update. Why: The dots show how far the card has come. How: This stores the place.
+
+
+
+		if ( posCurNum >= famCarObj.sceRecArr.length ) return; // What: Closing Guard. Why: The closing shows no scene's photo, so a jump to the end shouldn't fetch any. How: This releases nothing once the closing line has begun.
+
+
+
+		const wanIndArr = stiTimRef.current[ posCurNum * 2 ] <= curTimNum && posCurNum + 1 < famCarObj.sceRecArr.length ? [ posCurNum, posCurNum + 1 ] : [ posCurNum ]; // What: Wanted Index Array. Why: The current scene's photo is needed soon, and the next one's should start once the current line is written. How: This lists the current scene, and the next one once the timeline has passed the time the current line stands fully written.
+
+
+		setRelIndArr( ( preIndArr ) => wanIndArr.every( ( wanIndNum ) => preIndArr.includes( wanIndNum ) ) ? preIndArr : [ ...preIndArr, ...wanIndArr.filter( ( wanIndNum ) => !preIndArr.includes( wanIndNum ) ) ] ); // What: Released Index Update. Why: This runs on every frame, and a new list each time would re-render the card each time. How: This keeps the same list when it already holds the wanted scenes, and otherwise adds the missing ones.
 
 
 	};
@@ -282,6 +357,54 @@ function FamCarCom ( { famCarObj, theClaStr } : FccProTyp ) : JSX.Element {
 
 
 	}, [ expIndNum ] ); // What: Effect Dependency Array. Why: The dialog opens each time a photo is chosen. How: expIndNum changes on every choice.
+
+
+
+	// #region Cell Measuring
+
+	/**
+	 * family-card.tsx = Cell Measuring
+	 *
+	 * @summary
+	 * On an upright screen, works out which copy each mosaic cell's photo
+	 * takes. A cell at least as upright as the upright cut shows nothing
+	 * outside it, so it takes the cut, which its scene has already loaded.
+	 * Any other cell takes the 800px copy or the full one, whichever the
+	 * browser picks for the width a full-shaped photo needs to cover the
+	 * cell. The cells are measured by their layout size, which the grid's
+	 * entrance doesn't change, and again whenever the grid is resized. A
+	 * wide screen keeps the full copies, which its scenes have loaded.
+	 *
+	 * @author z4nta0 <https://github.com/z4nta0>
+	 *
+	*/
+
+	useLayoutEffect( () => { // What: Cell Measuring Effect. Why: The cells' shapes are known only once the grid is laid out, and their photos shouldn't be drawn before their copies are chosen. How: This measures the cells before the browser paints and again on every resize of the grid.
+
+
+		if ( !uprScrBoo ) return; // What: Wide Screen Guard. Why: A wide screen's mosaic keeps the full copies its scenes loaded. How: This leaves the measuring to upright screens.
+
+
+
+		const griCurEle = griDivRef.current!; // What: Grid Current Element. Why: The cells are the grid's children. How: This reads the grid. // What: Non-Null Note. Why: TypeScript can't see that the ref is set. How: A layout effect runs after the render that attaches it.
+
+
+		const meaCelFun = () => setCelWidArr( Array.from( griCurEle.children as HTMLCollectionOf< HTMLElement >, ( celButEle ) => celButEle.offsetWidth / celButEle.offsetHeight <= UPR_ASP_NUM ? 0 : Math.ceil( Math.max( celButEle.offsetWidth, celButEle.offsetHeight * PHO_ASP_NUM ) ) ) ); // What: Measure Cells Function. Why: Each cell's copy follows from its shape. How: This stores 0 for a cell at least as upright as the upright cut, and otherwise the width a full-shaped photo needs to cover the cell's width and height. // What: Type Assertion Note. Why: A collection of children is typed as plain elements, which have no layout size. How: The grid renders only buttons.
+
+
+		const resObsObj = new ResizeObserver( meaCelFun ); // What: Resize Observer Object. Why: A reshaped window or a turned phone changes the cells' shapes. How: This measures the cells again whenever the grid's size changes, and once as it starts observing.
+
+
+		resObsObj.observe( griCurEle ); // What: Grid Observe Call. Why: The observer has to be told what to watch. How: This watches the grid.
+
+
+
+		return () => resObsObj.disconnect(); // What: Observer Cleanup. Why: A card that closes or turns wide shouldn't keep measuring. How: This stops the observer.
+
+
+	}, [ uprScrBoo ] ); // What: Effect Dependency Array. Why: The measuring starts when the screen turns upright and stops when it turns wide. How: uprScrBoo changes with the upright media query.
+
+	// #endregion Cell Measuring
 
 
 
@@ -714,10 +837,11 @@ function FamCarCom ( { famCarObj, theClaStr } : FccProTyp ) : JSX.Element {
 						<img
 							className={ cssModObj.famCelIma }
 
-							height='941' // What: Intrinsic Height. Why: The photo shouldn't shift while it loads. How: This is the Family photos' shared height in pixels, which the browser reserves.
-							loading='lazy'
-							src={ famCarObj.phoRecArr[ phoIndNum ].imaStr }
-							width='1671' // What: Intrinsic Width. Why: The photo shouldn't shift while it loads. How: This is the Family photos' shared width in pixels, which the browser reserves.
+							height='941' // What: Intrinsic Height. Why: The photo shouldn't shift while it loads. How: This is the full Family photos' shared height in pixels, which the browser reserves, and the image covers its cell whichever copy it shows.
+							sizes={ uprScrBoo && celWidArr[ celIndNum ] ? `${ celWidArr[ celIndNum ] }px` : undefined } // What: Cell Sizes. Why: The browser picks a copy by how wide the photo is drawn, and a photo covering a cell is drawn wider than the cell wherever the cell's height asks for it. How: On an upright screen, a cell that takes no upright cut names the measured width; anywhere else the photo has one copy and needs no sizes.
+							src={ posIndNum < famCarObj.sceRecArr.length || ( uprScrBoo && celWidArr[ celIndNum ] === undefined ) ? undefined : phoUrlFun( famCarObj, phoIndNum, !uprScrBoo ? '' : celWidArr[ celIndNum ] === 0 ? '-portrait' : '-medium' ) } // What: Cell Source. Why: Firefox and WebKit fetch a hidden photo as soon as it has an address, lazy or not (measured 2026-12-16), which would crowd the scenes' photos as the card opens, and a wide screen's scenes load the full copies while an upright screen's load the upright cuts. How: A cell gets its address once the card reaches its closing line, which leaves the closing and the greeting's time for the photos to arrive before the mosaic shows, and on an upright screen once the cell is also measured, which stands in for lazy loading, since WebKit fetches a file again for a lazy image even when another image has loaded it (measured 2026-12-16); it then shows the full copy on a wide screen, and on an upright one the upright cut in a cell upright enough for it and the 800px copy in any other.
+							srcSet={ uprScrBoo && celWidArr[ celIndNum ] && posIndNum >= famCarObj.sceRecArr.length ? `${ phoUrlFun( famCarObj, phoIndNum, '-medium' ) } 800w, ${ phoUrlFun( famCarObj, phoIndNum, '' ) } 1671w` : undefined } // What: Cell Source Set. Why: A short cell on a dense upright screen can need more than the 800px copy holds. How: On an upright screen, a cell that takes no upright cut offers the 800px and full copies by width.
+							width='1671' // What: Intrinsic Width. Why: The photo shouldn't shift while it loads. How: This is the full Family photos' shared width in pixels, which the browser reserves, and the image covers its cell whichever copy it shows.
 
 							alt=''
 						/>{ /* What: Family Cell Image Element. Why: The photo fills its cell. How: This shows it with an empty alt, since its button names it. */ }
@@ -741,7 +865,7 @@ function FamCarCom ( { famCarObj, theClaStr } : FccProTyp ) : JSX.Element {
 			>{ /* What: Family Photo Div Element. Why: Each scene's photo is revealed through a growing heart. How: This stacks every scene's photo under the heart-shaped mask, each hidden until its scene. */ }
 
 
-				{ famCarObj.phoRecArr.slice( 0, famCarObj.sceRecArr.length ).map( ( phoRecObj, sceIndNum ) => ( // What: Scene Photo Map Call. Why: Each scene has its own photo ready under the heart. How: This renders the list's first photos, one per scene, keyed by place.
+				{ Array.from( famCarObj.sceRecArr.keys(), ( sceIndNum ) => ( // What: Scene Photo Map Call. Why: Each scene has its own photo under the heart. How: This renders one image per scene, keyed by its place, which is also its photo's place in the photo list.
 
 
 					<img
@@ -749,9 +873,10 @@ function FamCarCom ( { famCarObj, theClaStr } : FccProTyp ) : JSX.Element {
 
 						className={ cssModObj.famSceIma }
 
-						height='941' // What: Intrinsic Height. Why: The photo shouldn't shift while it loads. How: This is the Family photos' shared height in pixels, which the browser reserves.
-						src={ phoRecObj.imaStr }
-						width='1671' // What: Intrinsic Width. Why: The photo shouldn't shift while it loads. How: This is the Family photos' shared width in pixels, which the browser reserves.
+						fetchPriority={ sceIndNum === 0 ? 'high' : undefined } // What: First Scene Priority. Why: The first scene's photo is the first large thing the card shows. How: This asks the browser to fetch it ahead of its other downloads.
+						height='941' // What: Intrinsic Height. Why: The photo shouldn't shift while it loads. How: This is the Family photos' shared height in pixels, which the browser reserves, and the image covers the screen whichever copy it shows.
+						src={ relIndArr.includes( sceIndNum ) ? phoUrlFun( famCarObj, sceIndNum, uprScrBoo ? '-portrait' : '' ) : undefined } // What: Scene Source. Why: Ten photos fetched at once kept the first from arriving in time, and an upright screen shows only a photo's middle. How: A photo gets its address once its scene is released, and takes the upright cut on an upright screen and the full copy on a wide one.
+						width='1671' // What: Intrinsic Width. Why: The photo shouldn't shift while it loads. How: This is the Family photos' shared width in pixels, which the browser reserves, and the image covers the screen whichever copy it shows.
 
 						alt=''
 					/> // What: Family Scene Image Element. Why: The heart opens over the scene's photo. How: This fills the screen with it, hidden from screen readers since the copy below speaks for the card.
@@ -1066,7 +1191,9 @@ function FamCarCom ( { famCarObj, theClaStr } : FccProTyp ) : JSX.Element {
 							className={ cssModObj.famExpIma }
 
 							height='941' // What: Intrinsic Height. Why: The photo shouldn't shift while it loads. How: This is the Family photos' shared height in pixels, which the browser reserves.
-							src={ famCarObj.phoRecArr[ expIndNum ].imaStr }
+							sizes={ uprScrBoo ? '100vw' : undefined } // What: Expanded Sizes. Why: The browser picks a copy by how wide the photo is drawn. How: On an upright screen the opened photo fills the screen's width; a wide screen has one copy and needs no sizes.
+							src={ phoUrlFun( famCarObj, expIndNum, '' ) }
+							srcSet={ uprScrBoo ? `${ phoUrlFun( famCarObj, expIndNum, '-medium' ) } 800w, ${ phoUrlFun( famCarObj, expIndNum, '' ) } 1671w` : undefined } // What: Expanded Source Set. Why: An upright screen hasn't loaded the full copies, and most phones show the opened photo under 800 device pixels wide. How: On an upright screen this offers the 800px and full copies by width, and a wide screen shows the full copy its scenes loaded.
 							width='1671' // What: Intrinsic Width. Why: The photo shouldn't shift while it loads. How: This is the Family photos' shared width in pixels, which the browser reserves.
 
 							alt={ famCarObj.phoRecArr[ expIndNum ].altStr }

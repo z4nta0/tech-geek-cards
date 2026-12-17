@@ -726,9 +726,55 @@ with Lighthouse 13 on the build before and after:
   lists about 38 KB of it as unused. The two Family mosaics' full previews
   are larger than PageSpeed allows a WebP of their size, which only a screen
   dense enough to need them downloads.
-- **Only Home has been through PageSpeed so far**: the Gallery, About,
-  Contact, and a card's page each get their own report from the user once
-  this is live.
+- **The other pages' reports** (from the user 2026-12-16, once the above was
+  live; Home, About, and Contact had nothing new). Fixed on the
+  `card-page-speed` branch:
+  - **A card with no largest paint** (Thanksgiving's report errored with
+    NO_LCP): Chromium never counts lettering first drawn fully transparent,
+    which the floating bar's fade was, so a card whose own lettering arrives
+    late had nothing to count before PageSpeed stopped recording. The bar
+    now enters through its own keyframe, `cardBarEnterFadeUp`, which holds
+    it hidden until the entrance starts, so its lettering is first drawn as
+    it begins to show. `tests/interaction/first-paint.spec.ts` checks, in
+    Chromium only, that every card's first largest paint comes by the time
+    the bar has arrived.
+  - **The Family cards** (Performance 75, a 16.1s largest paint, and 3 MB
+    of photos): all ten scene photos used to load as the card opened. Now
+    the first loads at once and each later one is released as the card
+    reaches its scene, or once the line before it is fully written
+    (`relIndArr`, from `posUpdFun`), and the mosaic's photos wait for the
+    closing line. On a screen no wider than three quarters of its height
+    (`UPR_MED_STR`), each scene takes its photo's upright cut (706 by 941
+    at 0.75), since a photo covering an upright screen shows only its
+    middle, and a mosaic cell takes the cut when it's at least as upright,
+    and otherwise an 800px copy or the full one by the width it needs,
+    measured from the cell. A wide screen keeps the full copies. The cards
+    name photos by file (`namStr`) and hand the engine every copy's address
+    through one glob (`phoUrlObj`). In Lighthouse's phone run the Mother's
+    Day card went from 2,994 KB to 316 KB as it opens, and scores 95.
+    `tests/interaction/family-photos.spec.ts` checks the pacing and each
+    screen's copies.
+  - **The mosaic's cells aren't lazy**: Firefox and WebKit fetch a hidden
+    lazy image in view at once, and WebKit fetches a file again for a lazy
+    image even when another image has loaded it, so a cell gets its address
+    when it's released instead.
+  - **Largest image preloads** (`PRE_IMA_OBJ` and `imaTagFun` in
+    `vite.config.ts`): the Gallery's raw page preloads its first tile's
+    preview, the listed Christmas card's its snowman, and each listed
+    Family card's its first scene photo, by screen shape, each at high
+    priority like the image in the page. The Gallery's sizes live in
+    `GAL_SIZ_STR` in `ui/card-data.ts`, which the page and the build both
+    read. The preloads spec checks each preload offers what its image does
+    and that the file is fetched once. **When the catalog's first listed
+    card changes, the Gallery's row changes with it.**
+  - **The snowman** gets a 104px copy beside his 180px one.
+- **Forced reflow is left** (39 to 49ms on a card's page, unscored): GSAP
+  and the cards' scale helpers read computed styles as a card mounts, which
+  they need to build its timeline, and the browser would work those styles
+  out for the next frame anyway.
+- **"Document request latency" showing an error** on some reports is the
+  audit itself failing, not a finding about the page.
+
 
 ## Dropdown arrow
 Done 2026-11-15, from TechGeek.support's audit, per the user-level rule "##
