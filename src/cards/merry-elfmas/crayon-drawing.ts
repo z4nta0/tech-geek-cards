@@ -166,10 +166,12 @@ const smoPatFun = ( poiArr : PoiValTyp[] ) : string => { // What: Smooth Path Fu
  *
  * @summary
  * A zigzag scribble covering the outline's bounding box, the way a child
- * colors a shape in, back and forth along its longer side. The card clips
- * it to the outline, so only the part inside shows. Its turns land a few
- * units short of or past each edge, at slightly uneven steps, so it looks
- * hand drawn.
+ * colors a shape in, back and forth along its longer side. The box takes in
+ * every curve control point smoPatFun gives the outline, since its smooth
+ * curve bulges past the points it runs through and a curve never leaves its
+ * control points' hull. The card clips the scribble to the outline, so only
+ * the part inside shows. Its turns land a few units short of or past each
+ * edge, at slightly uneven steps, so it looks hand drawn.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -185,13 +187,30 @@ const smoPatFun = ( poiArr : PoiValTyp[] ) : string => { // What: Smooth Path Fu
  *
 */
 
-const scrPatFun = ( poiArr : PoiValTyp[], ranFun : () => number ) : string => { // What: Scribble Path Function. Why: Each shape is colored in by scribbling. How: This zigzags across its bounding box, 7 units further along at each turn.
+const scrPatFun = ( poiArr : PoiValTyp[], ranFun : () => number ) : string => { // What: Scribble Path Function. Why: Each shape is colored in by scribbling. How: This zigzags across the bounding box of its curves, 7 units further along at each turn.
 
 
-	const maxXcoNum = Math.max( ...poiArr.map( ( poiValArr ) => poiValArr[ 0 ] ) ) + 6; // What: Maximum X-Coordinate Number. Why: The scribble covers the shape with a little to spare. How: This is the shape's right edge plus 6 units.
-	const maxYcoNum = Math.max( ...poiArr.map( ( poiValArr ) => poiValArr[ 1 ] ) ) + 6; // What: Maximum Y-Coordinate Number. Why: The scribble covers the shape with a little to spare. How: This is the shape's bottom edge plus 6 units.
-	const minXcoNum = Math.min( ...poiArr.map( ( poiValArr ) => poiValArr[ 0 ] ) ) - 6; // What: Minimum X-Coordinate Number. Why: The scribble covers the shape with a little to spare. How: This is the shape's left edge less 6 units.
-	const minYcoNum = Math.min( ...poiArr.map( ( poiValArr ) => poiValArr[ 1 ] ) ) - 6; // What: Minimum Y-Coordinate Number. Why: The scribble covers the shape with a little to spare. How: This is the shape's top edge less 6 units.
+	const hulPoiArr = poiArr.flatMap( ( [ xcoNum, ycoNum ], poiIndNum ) => { // What: Hull Point Array. Why: The smooth outline can bulge past its points, but never past its curves' control points. How: This lists each point with the two control points smoPatFun sets on either side of it, a sixth of its neighbors' gap away.
+
+
+		const [ nexXcoNum, nexYcoNum ] = poiArr[ ( poiIndNum + 1 ) % poiArr.length ];                 // What: Next X-Coordinate Number. Why: A point's control points follow the line between its neighbors. How: This is the next point's position across. // What: Next Y-Coordinate Number. Why: A point's control points follow the line between its neighbors. How: This is the next point's position down.
+		const [ preXcoNum, preYcoNum ] = poiArr[ ( poiIndNum - 1 + poiArr.length ) % poiArr.length ]; // What: Previous X-Coordinate Number. Why: A point's control points follow the line between its neighbors. How: This is the previous point's position across, wrapped around the closed outline. // What: Previous Y-Coordinate Number. Why: A point's control points follow the line between its neighbors. How: This is the previous point's position down.
+
+		const offXcoNum = ( nexXcoNum - preXcoNum ) / 6; // What: Offset X-Coordinate Number. Why: Each control point sits a sixth of the neighbors' gap from its point. How: This is that offset across.
+		const offYcoNum = ( nexYcoNum - preYcoNum ) / 6; // What: Offset Y-Coordinate Number. Why: Each control point sits a sixth of the neighbors' gap from its point. How: This is that offset down.
+
+
+
+		return [ [ xcoNum, ycoNum ], [ xcoNum + offXcoNum, ycoNum + offYcoNum ], [ xcoNum - offXcoNum, ycoNum - offYcoNum ] ]; // What: Hull Return. Why: The box has to take in the point and both its control points. How: This returns all three.
+
+
+	} );
+
+
+	const maxXcoNum = Math.max( ...hulPoiArr.map( ( poiValArr ) => poiValArr[ 0 ] ) ) + 6; // What: Maximum X-Coordinate Number. Why: The scribble covers the shape with a little to spare. How: This is the hull's right edge plus 6 units.
+	const maxYcoNum = Math.max( ...hulPoiArr.map( ( poiValArr ) => poiValArr[ 1 ] ) ) + 6; // What: Maximum Y-Coordinate Number. Why: The scribble covers the shape with a little to spare. How: This is the hull's bottom edge plus 6 units.
+	const minXcoNum = Math.min( ...hulPoiArr.map( ( poiValArr ) => poiValArr[ 0 ] ) ) - 6; // What: Minimum X-Coordinate Number. Why: The scribble covers the shape with a little to spare. How: This is the hull's left edge less 6 units.
+	const minYcoNum = Math.min( ...hulPoiArr.map( ( poiValArr ) => poiValArr[ 1 ] ) ) - 6; // What: Minimum Y-Coordinate Number. Why: The scribble covers the shape with a little to spare. How: This is the hull's top edge less 6 units.
 
 
 	const isaWidBoo = maxXcoNum - minXcoNum >= maxYcoNum - minYcoNum; // What: Is-A Wide Boolean. Why: The scribble runs along the shape's longer side. How: This is true when the shape is at least as wide as it's tall.

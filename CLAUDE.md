@@ -441,10 +441,20 @@ with a sender.
   sign-off at the bottom right, and the face at the bottom left with its
   bubble above it. On a phone held sideways (wider than tall, 640px tall and
   1,024px wide and below) the greeting and sign-off stack in a left column
-  beside the drawing, and the face's bubble sits beside the face.
+  beside the drawing. On any screen taller than wide, and on a phone held
+  sideways, the face's bubble sits in the space to the face's right instead,
+  where it covers neither Santa nor the sign-off (decided by the user
+  2026-12-17), and the face is a step smaller on an upright screen. The face
+  rises from just above the floating bar wherever the bar reaches its corner:
+  1,024px wide and below, or no more than 1.2 times as wide as tall.
+- **Fills** (decided by the user 2026-12-17): each shape's scribble covers
+  the box around its outline's curve control points, since the smooth
+  outline bulges past the points it's drawn through, and the paper shows
+  between its strokes; a pale wash of the part's color under it was tried and
+  dropped, since it lost the scribbled look.
 - **Previews**: the tile preview is the finished card captured at 1,920 by
   1,080 with no names, and the link preview `public/social/merry-elfmas.png`
-  ships as a PNG (about 130 KB), with nothing hidden.
+  ships as a PNG (about 125 KB), with nothing hidden.
 
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's

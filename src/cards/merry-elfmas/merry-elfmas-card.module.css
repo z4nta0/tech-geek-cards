@@ -67,7 +67,7 @@
 	--elf-bro-col : #8B5A2B;                                                                                                                                                                                       /* What: Elf Brown Color. Why: The throne's legs, the elf's hair, and his shoes are brown. How: This is #8B5A2B. */
 	--elf-bub-fon : 'Patrick Hand', var( --fon-fam-mai );                                                                                                                                                          /* Font Family Main = 'Syne', sans-serif */ /* What: Elf Bubble Font. Why: The bubbles' lines read like neat handwriting. How: This names Patrick Hand, falling back to the main font. */
 	--elf-crm-col : #9B2335;                                                                                                                                                                                       /* What: Elf Crimson Color. Why: The throne's cushion and the elf's open mouth are a deep red. How: This is #9B2335. */
-	--elf-fac-wid : clamp( calc( var( --ver-rhy-p08 ) * 1rem ), calc( var( --cdn-pow-012 ) * 1cqmin ), calc( var( --ver-rhy-p11 ) * 1rem ) );                                                                    /* Vertical Rhythm Base Plus 8 ~= 138.199px, Core-Design-Number to the Power of 12 ~= 29.207cqmin, Vertical Rhythm Base Plus 11 ~= 321.274px */ /* What: Elf Face Width. Why: The finale's face grows with the screen but stays readable on a phone and modest on a monitor. How: This is about 29% of the card's shorter side, kept between the two steps. */
+	--elf-fac-wid : clamp( calc( var( --ver-rhy-p07 ) * 1rem ), calc( var( --cdn-pow-012 ) * 1cqmin ), calc( var( --ver-rhy-p11 ) * 1rem ) );                                                                    /* Vertical Rhythm Base Plus 7 ~= 104.324px, Core-Design-Number to the Power of 12 ~= 29.207cqmin, Vertical Rhythm Base Plus 11 ~= 321.274px */ /* What: Elf Face Width. Why: The finale's face grows with the screen but stays readable on a phone, clear of the sign-off on a phone held sideways, and modest on a monitor. How: This is about 29% of the card's shorter side, kept between the two steps. */
 	--elf-gol-col : #F2C14E;                                                                                                                                                                                       /* What: Elf Gold Color. Why: The throne and the buckles are gold. How: This is #F2C14E. */
 	--elf-gre-col : #2B8A45;                                                                                                                                                                                       /* What: Elf Green Color. Why: The elf's coat and hat are green, and green is one of the lettering's crayons. How: This is #2B8A45, dark enough to read on the paper. */
 	--elf-ink-col : #2B2B2B;                                                                                                                                                                                       /* What: Elf Ink Color. Why: The outlines, boots, belts, and bubbles' words are a near-black crayon. How: This is #2B2B2B. */
@@ -108,6 +108,19 @@
 		grid-template-areas   : 'greTitHea sceCelDiv' 'senLinPar sceCelDiv';
 		grid-template-columns : minmax( 0, 1fr ) minmax( 0, 1fr );
 		grid-template-rows    : auto minmax( 0, 1fr );
+
+
+	}
+
+
+}
+@media ( orientation : portrait ) { /* What: Upright Card Div. Why: On a screen taller than wide, the face rises above the floating bar into the space under the drawing, which a face sized for the shorter side would crowd. How: This applies when the screen is taller than wide. */
+
+
+	.meeCarDiv { /* What: Small Face Merry-Elfmas Card Div. Why: The face stays clear of the drawing above it. How: This sizes the face to about 22% of the card's shorter side instead, kept between the same two steps. */
+
+
+		--elf-fac-wid : clamp( calc( var( --ver-rhy-p07 ) * 1rem ), calc( var( --cdn-pow-011 ) * 1cqmin ), calc( var( --ver-rhy-p11 ) * 1rem ) ); /* Vertical Rhythm Base Plus 7 ~= 104.324px, Core-Design-Number to the Power of 11 ~= 22.047cqmin, Vertical Rhythm Base Plus 11 ~= 321.274px */
 
 
 	}
@@ -340,7 +353,7 @@
 
 
 }
-@container meeCarDiv ( max-width : 640px ) { /* What: Narrow Finale Wrap Div. Why: On a narrow screen the floating bar spans the bottom, where it would cover the face. How: This applies when the card is 640px wide or less. */
+@container meeCarDiv ( max-width : 1024px ) or ( max-aspect-ratio : 6 / 5 ) { /* What: Narrow Finale Wrap Div. Why: On a narrow or nearly square screen the floating bar reaches the bottom left corner, where it would cover the face. How: This applies when the card is 1,024px wide or less, or no more than 1.2 times as wide as it's tall. */
 
 
 	.finWraDiv { /* What: Lifted Finale Wrap Div. Why: The face rises from just above the floating bar instead. How: This sets its bottom edge at the bar's margin. */
@@ -374,12 +387,13 @@
 
 }
 
-.facDraSvg { /* What: Face Drawing SVG. Why: The face fills its box. How: This sizes it to the box. */
+.facDraSvg { /* What: Face Drawing SVG. Why: The face fills its box, while its bobbing pom-pom swings past the box's top and right edges. How: This sizes it to the box and lets its drawing show outside it. */
 
 
-	display : block;
-	height  : 100%;
-	width   : 100%;
+	display  : block;
+	height   : 100%;
+	overflow : visible;
+	width    : 100%;
 
 
 }
@@ -403,14 +417,15 @@
 
 
 }
-@media ( orientation : landscape ) and ( max-height : 640px ) and ( max-width : 1024px ) { /* What: Short Face Bubble Div. Why: On a short screen there's no room above the face. How: This applies when the screen is wider than tall, 640px tall or less, and 1,024px wide or less. */
+@media ( orientation : portrait ), ( orientation : landscape ) and ( max-height : 640px ) and ( max-width : 1024px ) { /* What: Upright Or Short Face Bubble Div. Why: Above the face, the bubble covers the drawing on a screen taller than wide, and the sign-off on a phone held sideways. How: This applies when the screen is taller than wide, or wider than tall, 640px tall or less, and 1,024px wide or less. */
 
 
-	.facBubDiv { /* What: Beside Face Bubble Div. Why: The bubble speaks from beside the face instead, in the lettering's column. How: This sets its lower left corner over the face's upper right, 62% across and 72% up. */
+	.facBubDiv { /* What: Beside Face Bubble Div. Why: The bubble speaks into the empty space to the face's right instead, wider since that space has room. How: This sets its lower left corner just inside the face's right edge, 92% across and 35% up, at about 1.76 times the face's width, never past the card's right edge. */
 
 
-		bottom : 72%;
-		left   : 62%;
+		bottom : 35%;
+		left   : 92%;
+		width  : min( calc( var( --elf-fac-wid ) * var( --cdn-pow-002 ) ), 100cqw - var( --elf-fac-wid ) - var( --spa-hor-p03 ) ); /* Elf Face Width, set by its rule, Core-Design-Number to the Power of 2 ~= 1.755, Spacing Horizontal Base Plus 3 ~= 33.876px */
 
 
 	}
