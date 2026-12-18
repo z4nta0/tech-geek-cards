@@ -466,7 +466,7 @@ function MecCarCom () : JSX.Element {
 				srcSet={ uprScrBoo ? undefined : `${ houMedUrl } 2008w, ${ houFulUrl } 2737w` } // What: House Source Set. Why: A screen of ordinary density needs only the 1,920px copy. How: On a wide screen, this offers the two copies by width.
 				width={ uprScrBoo ? 1104 : 2737 } // What: Intrinsic Width. Why: The page shouldn't shift while the image loads. How: This is the upright cut's width on an upright screen and the full copy's elsewhere.
 
-				alt="Ernest's house decorated for Christmas, with reindeer on the roof, strings of lights, and a mailbox reading Ernest"
+				alt="Ernest's house decorated for Christmas, with lights, reindeer on the roof, and an Ernest mailbox"
 			/>{ /* What: House Background Image Element. Why: The card plays over a still of Ernest's house. How: This covers the screen with it, centered on the doorway. */ }
 
 
