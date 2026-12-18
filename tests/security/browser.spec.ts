@@ -342,7 +342,7 @@ test( 'the share dialog keeps script-like names as text', async ( { browserName 
 
 	await curPagObj.goto( '/gallery' ); // What: Gallery Open Call. Why: The share dialog opens from a card tile. How: This loads the Gallery.
 
-	await curPagObj.getByRole( 'button', { name : 'Share Merry Christmas' } ).click(); // What: Share Click Call. Why: The Merry Christmas card takes both a recipient's and a sender's name. How: This opens its share dialog.
+	await curPagObj.getByRole( 'button', { exact : true, name : 'Share Merry Christmas' } ).click(); // What: Share Click Call. Why: The Merry Christmas card takes both a recipient's and a sender's name. How: This opens its share dialog.
 
 	await curPagObj.getByLabel( 'Their name (optional)' ).fill( INJ_FIE_STR ); // What: Recipient Fill Call. Why: The recipient's name feeds the link. How: This types the script-like text into it.
 	await curPagObj.getByLabel( 'Your name (optional)' ).fill( INJ_FIE_STR );  // What: Sender Fill Call. Why: The sender's name feeds the link too. How: This types the script-like text into it.

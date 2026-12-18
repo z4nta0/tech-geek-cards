@@ -256,9 +256,28 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		socStr : 'merry-elfmas.png',
 		titStr : 'Merry Elfmas',
 
-		altStr : 'The Merry Elfmas card, a crayon drawing of a big elf in a pointy green hat sniffing Santa on his throne.',
+		altStr : 'The Merry Elfmas card, a crayon drawing of a big elf in a green hat sniffing Santa on his throne.',
 		desStr : 'Santa on his throne and a big elf sniffing him, drawn in crayon, made out to them and signed by you.',
 		seaStr : 'Send an animated Merry Elfmas card in crayon: an elf tells Santa he sits on a throne of lies. Made out and signed by you.'
+
+
+	},
+
+	{ // What: Merry Christmas Vacation Card Row. Why: A Christmas card in tribute to Christmas Vacation can be made out to them and signed with the sender's name. How: Its link takes the names as ?name= and ?from=.
+
+
+		cusBoo : true,
+		froBoo : true,
+		holStr : 'Christmas',
+		lisBoo : true,
+		occStr : 'Holiday',
+		sluStr : 'merry-christmas-vacation',
+		socStr : 'merry-christmas-vacation.png',
+		titStr : 'Merry Christmas Vacation',
+
+		altStr : 'The Merry Christmas Vacation card, a guest in a bathrobe emptying an RV outside a lit-up window.',
+		desStr : 'A silent winter’s morn, a bathrobe, and a full RV, made out to them and signed by you. Contains strong language.',
+		seaStr : 'Send an animated Merry Christmas Vacation card: a winter’s morn, one bathrobe, and one full RV. Contains strong language.'
 
 
 	},
@@ -275,7 +294,7 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		socStr : 'happy-festivus.png',
 		titStr : 'Happy Festivus',
 
-		altStr : 'The Happy Festivus card, its greeting in dark green lettering over a table laid around a sliced meatloaf, a bare pole in the corner.',
+		altStr : 'The Happy Festivus card, its green greeting over a meatloaf dinner and a bare pole.',
 		desStr : 'An aluminum pole, a meatloaf dinner, and the airing of grievances, made out to them and signed by you.',
 		seaStr : 'Send an animated Happy Festivus card: the aluminum pole, the meatloaf, and the airing of grievances. Made out and signed.'
 

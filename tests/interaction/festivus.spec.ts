@@ -3,8 +3,11 @@
 
 // #region Imports
 
-import { expect } from '@playwright/test'; // What: Expect. Why: Each check passes only when the card answers the way it should. How: This asserts on what each check reads, such as a bubble's words.
-import { test   } from '@playwright/test'; // What: Test. Why: Each behavior is its own test. How: This declares them.
+import { BUB_SEL_STR } from '../support/bubbles.ts'; // What: Bubble Selector String. Why: Every check reads the bubbles. How: This finds them in the page.
+import { expect      } from '@playwright/test';      // What: Expect. Why: Each check passes only when the card answers the way it should. How: This asserts on what each check reads, such as a bubble's words.
+import { reaBubFun   } from '../support/bubbles.ts'; // What: Read Bubbles Function. Why: The count is judged once the card is over. How: This reads back what the sampler saw.
+import { samBubFun   } from '../support/bubbles.ts'; // What: Sample Bubbles Function. Why: The bubbles are counted on every frame. How: This starts the count.
+import { test        } from '@playwright/test';      // What: Test. Why: Each behavior is its own test. How: This declares them.
 
 // #endregion Imports
 
@@ -19,34 +22,11 @@ import { test   } from '@playwright/test'; // What: Test. Why: Each behavior is 
  * way to the greeting, two of them speak to the recipient by name, and under
  * reduced motion the finished card shows at once.
  *
- * Sections:
- *  - Types
- *  - Constants
- *  - Module Init
- *
  * @author z4nta0 <https://github.com/z4nta0>
  *
 */
 
 
-
-// #region Types
-
-type WinBubTyp = { __maxBubNum : number; __seeBubArr : number[] }; // What: Window Bubble Type. Why: The sampler keeps what it sees where the test can read it back. How: This names the most bubbles shown at once and the index of each bubble seen.
-
-// #endregion Types
-
-
-
-// #region Constants
-
-const BUB_SEL_STR = '[class*="bubZonDiv"] > div'; // What: Bubble Selector String. Why: Every check reads the bubbles. How: This finds them by the class name Vite keeps inside the hashed class.
-
-// #endregion Constants
-
-
-
-// #region Module Init
 
 test( 'the Festivus card never shows more than two bubbles, then clears them for the greeting', async ( { page : curPagObj } ) => { // What: Bubble Count Test. Why: Three long bubbles would cover the room and each other. How: This samples how many show on every frame of the whole card, then checks none is left once the sign-off arrives.
 
@@ -55,40 +35,15 @@ test( 'the Festivus card never shows more than two bubbles, then clears them for
 
 	await curPagObj.goto( '/happy-festivus?name=Alex&from=Sam' ); // What: Card Open Call. Why: The bubbles are checked on the card itself. How: This opens its page with motion allowed and both names.
 
-	await curPagObj.evaluate( ( bubSelStr ) => { // What: Bubble Sampler Call. Why: A third bubble could show for only a moment. How: On every frame, this keeps the most bubbles seen at least three quarters shown at once, and which have been seen.
-
-
-		const winBubObj = window as unknown as WinBubTyp; // What: Window Bubble Object. Why: The record is kept where the test can read it back. How: This views the window with its two bubble fields. // What: Type Assertion Note. Why: The window has no such fields in its type. How: The as names the ones this test adds.
-
-		winBubObj.__maxBubNum = 0;  // What: Maximum Bubble Assignment. Why: The card starts with nothing seen. How: This sets the count to zero.
-		winBubObj.__seeBubArr = []; // What: Seen Bubble Assignment. Why: The card starts with nothing seen. How: This sets an empty list.
-
-
-		const samFraFun = () : void => { // What: Sample Frame Function. Why: Every frame is checked. How: This reads the bubbles and asks for the next frame.
-
-
-			const shoIndArr = Array.from( document.querySelectorAll( bubSelStr ) ).flatMap( ( bubDivEle, bubIndNum ) => Number( getComputedStyle( bubDivEle ).opacity ) > 0.75 && getComputedStyle( bubDivEle ).visibility === 'visible' ? [ bubIndNum ] : [] ); // What: Shown Index Array. Why: A bubble fading past another isn't crowding it. How: This lists the bubbles more than three quarters opaque.
-
-
-			winBubObj.__maxBubNum = Math.max( winBubObj.__maxBubNum, shoIndArr.length );          // What: Maximum Bubble Update. Why: The check is of the busiest moment. How: This keeps the largest count seen.
-			winBubObj.__seeBubArr = [ ...new Set( [ ...winBubObj.__seeBubArr, ...shoIndArr ] ) ]; // What: Seen Bubble Update. Why: A bubble that never shows would make the count meaningless. How: This keeps each bubble's index once it's been seen.
-
-			requestAnimationFrame( samFraFun ); // What: Next Sample Call. Why: The sampling runs for the whole card. How: This asks for the next frame.
-
-
-		};
-
-
-
-		samFraFun(); // What: First Sample Call. Why: The sampling has to start. How: This takes the first sample.
-
-
-	}, BUB_SEL_STR );
+	await samBubFun( curPagObj ); // What: Bubble Sample Call. Why: A third bubble could show for only a moment. How: This starts counting the shown bubbles on every frame.
 
 	await expect( curPagObj.getByText( 'From Sam' ) ).toBeVisible( { timeout : 60000 } ); // What: Sign-Off Assertion. Why: The sign-off is the last thing to arrive. How: This waits for it to show.
 
-	expect( await curPagObj.evaluate( () => ( window as unknown as WinBubTyp ).__maxBubNum ) ).toBe( 2 );                              // What: Bubble Count Assertion. Why: Two bubbles overlap in time, never three. How: This checks the busiest moment held exactly two. // What: Type Assertion Note. Why: The window has no such fields in its type. How: The as names the ones this test adds.
-	expect( await curPagObj.evaluate( () => ( window as unknown as WinBubTyp ).__seeBubArr.sort() ) ).toEqual( [ 0, 1, 2, 3, 4, 5 ] ); // What: Seen Bubbles Assertion. Why: All six lines have to be said. How: This checks every bubble showed at some point. // What: Type Assertion Note. Why: The window has no such fields in its type. How: The as names the ones this test adds.
+	const { maxBubNum, seeBubArr } = await reaBubFun( curPagObj ); // What: Maximum Bubble Number. Why: The check is of the busiest moment. How: This is the most bubbles seen at once. // What: Seen Bubble Array. Why: A bubble that never shows would make the count meaningless. How: This lists the bubbles seen.
+
+
+	expect( maxBubNum ).toBe( 2 );                       // What: Bubble Count Assertion. Why: Two bubbles overlap in time, never three. How: This checks the busiest moment held exactly two.
+	expect( seeBubArr ).toEqual( [ 0, 1, 2, 3, 4, 5 ] ); // What: Seen Bubbles Assertion. Why: All six lines have to be said. How: This checks every bubble showed at some point.
 
 	for ( const bubLocObj of await curPagObj.locator( BUB_SEL_STR ).all() ) await expect( bubLocObj ).toBeHidden(); // What: Cleared Wall Loop. Why: A bubble left behind would cover the greeting. How: This checks every bubble is hidden.
 
@@ -128,7 +83,5 @@ test( 'under reduced motion the Festivus card shows its greeting at once, with t
 
 
 } );
-
-// #endregion Module Init
 
 

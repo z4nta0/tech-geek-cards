@@ -6,24 +6,26 @@
 import cssModObj from './happy-festivus-card.module.css'; // What: CSS Module Object. Why: The card's room, table, bubbles, and lettering are styled in its own module. How: This maps each class name in happy-festivus-card.module.css to its scoped name.
 
 
-import { cdnPowFun       } from '../../utils/rhythm.ts'; // What: Core-Design-Number Power Function. Why: The rattle's and steam's distances sit on the scale as powers of the core design number. How: This returns that power.
-import { DIS_ITE_ARR     } from './dinner-drawing.ts';   // What: Dish Items Array. Why: The table is laid for dinner. How: These are its dishes, each with its place and shapes.
-import { DOO_SHA_ARR     } from './dinner-drawing.ts';   // What: Door Shapes Array. Why: The room has glass doors. How: These draw them.
-import { durSecFun       } from '../../utils/rhythm.ts'; // What: Duration Second Function. Why: Every duration in the timeline is a step on the duration scale, and GSAP takes seconds. How: This returns a step's length in seconds.
-import { gsaEasFun       } from '../../ui/gsap-ease.ts'; // What: GSAP Easing Function. Why: The timeline uses the site's easing tokens. How: This registers a token's curve with GSAP and returns its name.
-import { gsap            } from 'gsap';                  // What: GSAP. Why: The whole card plays from one timeline. How: This builds it and registers the plugin.
-import { PIC_SHA_ARR     } from './dinner-drawing.ts';   // What: Picture Shapes Array. Why: Two framed leaves hang on the wall. How: These draw them.
-import { redMotFun       } from '../../utils/motion.ts'; // What: Reduced Motion Function. Why: A visitor who asked for less motion should see the finished card at once. How: This is true when they did.
-import { SCO_SHA_ARR     } from './dinner-drawing.ts';   // What: Sconce Shapes Array. Why: A brass light warms the wall. How: These draw it.
-import { STA_SHA_ARR     } from './dinner-drawing.ts';   // What: Stand Shapes Array. Why: The pole stands in a plain metal foot. How: These draw it.
-import { useGSAP         } from '@gsap/react';           // What: Use GSAP Hook. Why: The timeline has to be undone when the card leaves. How: This runs it after render and reverts it on unmount.
-import { useRef          } from 'react';                 // What: Use Reference Hook. Why: The timeline moves real elements. How: This holds each one.
-import { useSearchParams } from 'react-router';          // What: Use Search Parameters Hook. Why: A shared link can carry names. How: This reads the address's query.
-import { WIN_SHA_ARR     } from './dinner-drawing.ts';   // What: Window Shapes Array. Why: The room has a curtained window. How: These draw it.
+import { bubSeqFun       } from '../../ui/speech-bubbles.ts'; // What: Bubble Sequence Function. Why: The lines come and go two at a time. How: This adds each bubble's arrival and departure to the timeline.
+import { cdnPowFun       } from '../../utils/rhythm.ts';      // What: Core-Design-Number Power Function. Why: The rattle's and steam's distances sit on the scale as powers of the core design number. How: This returns that power.
+import { DIS_ITE_ARR     } from './dinner-drawing.ts';        // What: Dish Items Array. Why: The table is laid for dinner. How: These are its dishes, each with its place and shapes.
+import { DOO_SHA_ARR     } from './dinner-drawing.ts';        // What: Door Shapes Array. Why: The room has glass doors. How: These draw them.
+import { durSecFun       } from '../../utils/rhythm.ts';      // What: Duration Second Function. Why: Every duration in the timeline is a step on the duration scale, and GSAP takes seconds. How: This returns a step's length in seconds.
+import { gsaEasFun       } from '../../ui/gsap-ease.ts';      // What: GSAP Easing Function. Why: The timeline uses the site's easing tokens. How: This registers a token's curve with GSAP and returns its name.
+import { gsap            } from 'gsap';                       // What: GSAP. Why: The whole card plays from one timeline. How: This builds it and registers the plugin.
+import { PIC_SHA_ARR     } from './dinner-drawing.ts';        // What: Picture Shapes Array. Why: Two framed leaves hang on the wall. How: These draw them.
+import { reaSecFun       } from '../../ui/speech-bubbles.ts'; // What: Reading Seconds Function. Why: The dishes rattle partway through a line. How: This says how long its first sentence takes to read.
+import { redMotFun       } from '../../utils/motion.ts';      // What: Reduced Motion Function. Why: A visitor who asked for less motion should see the finished card at once. How: This is true when they did.
+import { SCO_SHA_ARR     } from './dinner-drawing.ts';        // What: Sconce Shapes Array. Why: A brass light warms the wall. How: These draw it.
+import { ShaLisCom       } from '../../ui/shape-list.tsx';    // What: Shape List Component. Why: The room and dinner are drawn as flat shapes. How: This paints a list of them.
+import { STA_SHA_ARR     } from './dinner-drawing.ts';        // What: Stand Shapes Array. Why: The pole stands in a plain metal foot. How: These draw it.
+import { useGSAP         } from '@gsap/react';                // What: Use GSAP Hook. Why: The timeline has to be undone when the card leaves. How: This runs it after render and reverts it on unmount.
+import { useRef          } from 'react';                      // What: Use Reference Hook. Why: The timeline moves real elements. How: This holds each one.
+import { useSearchParams } from 'react-router';               // What: Use Search Parameters Hook. Why: A shared link can carry names. How: This reads the address's query.
+import { WIN_SHA_ARR     } from './dinner-drawing.ts';        // What: Window Shapes Array. Why: The room has a curtained window. How: These draw it.
 
 
-import type { JSX       } from 'react';               // What: JSX. Why: Components declare what they return. How: This types it.
-import type { ShaRecTyp } from './dinner-drawing.ts'; // What: Shape Record Type. Why: The shape list takes the drawing's records. How: This types them.
+import type { JSX       } from 'react'; // What: JSX. Why: Components declare what they return. How: This types it.
 
 // #endregion Imports
 
@@ -78,74 +80,11 @@ const linTexFun = ( namParStr : string | null ) : string[] => [ // What: Line Te
 
 ];
 
-const reaSecFun = ( linTexStr : string, worSteStr : string ) : number => linTexStr.split( ' ' ).length * durSecFun( worSteStr ); // What: Reading Seconds Function. Why: A long line has to stay up longer than a short one. How: This allows the given duration step for each word.
-
 // #endregion Helpers
 
 
 
 // #region Components
-
-type SlcProTyp = { shaRecArr : ShaRecTyp[] }; // What: Shape List Component Props Type. Why: The shape list is told what to paint. How: This names its one prop.
-
-// #region ShaLisCom
-
-/**
- * ShaLisCom = Shape List Component
- *
- * @summary
- * Paints a list of flat shapes, in order, each in its own color token, for
- * the SVG or group it's placed in.
- *
- * @author z4nta0 <https://github.com/z4nta0>
- *
- * @param props.shaRecArr - Shape Record Array: The shapes to paint, from the
- *                          back to the front.
- *
- * @returns One path per shape.
- *
- * @example
- * ```tsx
- * ShaLisCom({ shaRecArr }) // => <ShaLisCom />
- * ```
- *
-*/
-
-function ShaLisCom ( { shaRecArr } : SlcProTyp ) : JSX.Element {
-
-
-	return (
-
-
-		<>{ /* What: Shape List Fragment. Why: The shapes belong to whatever SVG or group holds them. How: This adds no element of its own. */ }
-
-
-			{ shaRecArr.map( ( shaRecObj, shaIndNum ) => ( // What: Shape Loop. Why: A drawing is many shapes. How: This renders each as a path.
-
-
-				<path
-					key={ shaIndNum }
-
-					style={{ fill : `var( ${ shaRecObj.colStr } )` }}
-
-					d={ shaRecObj.patStr }
-				/> // What: Shape Path Element. Why: Each shape is one flat color. How: This fills its outline with its color token.
-
-
-			))}
-
-
-		</>
-
-
-	);
-
-
-}
-
-// #endregion ShaLisCom
-
-
 
 // #region FesCarCom
 
@@ -217,13 +156,11 @@ function FesCarCom () : JSX.Element {
 	useGSAP( () => { // What: Festivus Timeline Hook. Why: The timeline has to run after the card renders and be undone when it leaves. How: This builds and plays it in a GSAP context.
 
 
-		const accEasStr = gsaEasFun( 'acc' );                                                             // What: Accelerate Easing String. Why: A bubble speeds up as it leaves. How: This registers the accelerate token and keeps its GSAP name.
 		const bubDivArr = Array.from( bubZonRef.current!.children );                                      // What: Bubble Div Array. Why: Each bubble has its own moment. How: This lists them in the lines' order. // What: Non-Null Note. Why: TypeScript can't see that the ref is set. How: useGSAP runs after the render that attaches it.
 		const decEasStr = gsaEasFun( 'dec' );                                                             // What: Decelerate Easing String. Why: The lettering slows as it lands. How: This registers the decelerate token and keeps its GSAP name.
 		const disGroArr = disSvgRef.current!.querySelectorAll( '[data-element-name-hook~="disRatGro"]' ); // What: Dish Group Array. Why: The dishes rattle. How: This finds each dish's moving group. // What: Non-Null Note. Why: TypeScript can't see that the ref is set. How: useGSAP runs after the render that attaches it.
-		const fadSecNum = durSecFun( 'p04' );                                                             // What: Fade Seconds Number. Why: An old bubble leaves as a new one arrives. How: Both take a Base Plus 4 step. // Duration Animation Base Plus 4 ~= 486.1ms
+		const fadSecNum = durSecFun( 'p04' );                                                             // What: Fade Seconds Number. Why: The sign-off fades in, and the dishes wait for a bubble's own fade. How: This is the Base Plus 4 step both take. // Duration Animation Base Plus 4 ~= 486.1ms
 		const inoEasStr = gsaEasFun( 'ino' );                                                             // What: In-Out Easing String. Why: The glint and the greeting's uncovering ease at both ends. How: This registers the in-out token and keeps its GSAP name.
-		const oveEasStr = gsaEasFun( 'ove' );                                                             // What: Overshoot Easing String. Why: A bubble pops up with a little spring. How: This registers the overshoot token and keeps its GSAP name.
 		const steGroArr = disSvgRef.current!.querySelectorAll( '[data-element-name-hook~="steWisPat"]' ); // What: Steam Group Array. Why: The meatloaf steams. How: This finds its wisps. // What: Non-Null Note. Why: TypeScript can't see that the ref is set. How: useGSAP runs after the render that attaches it.
 		const timLinObj = gsap.timeline();                                                                // What: Timeline Object. Why: The whole card plays as one sequence. How: This creates the timeline.
 
@@ -231,48 +168,16 @@ function FesCarCom () : JSX.Element {
 
 
 
-		let bubSecNum = durSecFun( 'p06' ); // What: Bubble Seconds Number. Why: Each bubble waits for the one before it to be read. How: This is the next bubble's start, opening a Base Plus 6 step in. // Duration Animation Base Plus 6 ~= 853.0ms
-
-
-		bubDivArr.forEach( ( bubDivEle, bubIndNum ) => { // What: Bubble Loop. Why: Every line comes and goes the same way. How: This adds each bubble's arrival, and the departure of the one two before it.
-
-
-			if ( bubIndNum > 1 ) { // What: Older Bubble Check. Why: Only two bubbles show at once. How: This clears the bubble two before this one, then gives it a head start.
-
-
-				timLinObj.to( bubDivArr[ bubIndNum - 2 ], { autoAlpha : 0, duration : fadSecNum, ease : accEasStr }, bubSecNum ); // What: Bubble Leave Step. Why: The older line makes room. How: This fades it out.
-
-				bubSecNum += durSecFun( 'p03' ); // What: Head Start Update. Why: Two bubbles' words shouldn't show through each other. How: This holds the new one back until the old one is nearly gone. // Duration Animation Base Plus 3 ~= 366.9ms
-
-
-			}
+		const { endSecNum, staSecArr } = bubSeqFun( timLinObj, bubDivArr, linTexArr, WOR_STE_ARR ); // What: End Seconds Number. Why: The greeting follows the last line. How: This adds every bubble's coming and going to the timeline, and keeps the second the last one starts to leave. // What: Start Seconds Array. Why: The dishes rattle along with two of the lines. How: This is the second each bubble arrives.
 
 
 
-			timLinObj.fromTo( bubDivEle, { autoAlpha : 0, scale : cdnPowFun( -1 ) }, { autoAlpha : 1, duration : fadSecNum, ease : oveEasStr, scale : 1 }, bubSecNum ); // What: Bubble Arrive Step. Why: A new line pops up. How: This fades it in, growing from about three quarters of its size. // Core-Design-Number to the Power of -1 ~= 0.755
+		ratDisFun( staSecArr[ 1 ] + reaSecFun( 'The tradition of Festivus begins with the airing of grievances.', WOR_STE_ARR[ 1 ] ) ); // What: Grievances Rattle Call. Why: The problems are announced with a pounded table. How: This rattles the dishes once the second line's first sentence has been read.
+		ratDisFun( staSecArr[ 4 ] + fadSecNum );                                                                                        // What: Wrestling Rattle Call. Why: The feats of strength shake the room. How: This rattles the dishes once the fifth bubble is up.
 
 
 
-			if ( bubIndNum === 1 ) ratDisFun( bubSecNum + reaSecFun( 'The tradition of Festivus begins with the airing of grievances.', WOR_STE_ARR[ 1 ] ) ); // What: Grievances Rattle Check. Why: The problems are announced with a pounded table. How: This rattles the dishes once the line's first sentence has been read.
-
-
-
-			if ( bubIndNum === 4 ) ratDisFun( bubSecNum + fadSecNum ); // What: Wrestling Rattle Check. Why: The feats of strength shake the room. How: This rattles the dishes once the fifth bubble is up.
-
-
-
-			bubSecNum += fadSecNum + reaSecFun( linTexArr[ bubIndNum ], WOR_STE_ARR[ bubIndNum ] ); // What: Bubble Start Update. Why: The next line waits until this one is read. How: This adds the bubble's fade and its reading time, at the line's own pace.
-
-
-		} );
-
-
-
-		timLinObj.to( bubDivArr[ 4 ], { autoAlpha : 0, duration : fadSecNum, ease : accEasStr }, bubSecNum - reaSecFun( linTexArr[ 5 ], WOR_STE_ARR[ 5 ] ) / 2 ); // What: Fifth Bubble Leave Step. Why: The last line ends the show alone. How: This fades the fifth bubble out halfway through the sixth's reading time.
-
-		timLinObj.to( bubDivArr[ 5 ], { autoAlpha : 0, duration : fadSecNum, ease : accEasStr }, bubSecNum ); // What: Sixth Bubble Leave Step. Why: The wall clears for the greeting. How: This fades the last bubble out once it's been read.
-
-		timLinObj.fromTo( rooWasRef.current, { autoAlpha : 0 }, { autoAlpha : 1, duration : durSecFun( 'p07' ), ease : inoEasStr }, '<' ); // What: Room Wash Step. Why: Dark green lettering needs a pale wall. How: As the last bubble leaves, this brings the wash over it. // Duration Animation Base Plus 7 ~= 1,130.0ms
+		timLinObj.fromTo( rooWasRef.current, { autoAlpha : 0 }, { autoAlpha : 1, duration : durSecFun( 'p07' ), ease : inoEasStr }, endSecNum ); // What: Room Wash Step. Why: Dark green lettering needs a pale wall. How: As the last bubble leaves, this brings the wash over it. // Duration Animation Base Plus 7 ~= 1,130.0ms
 
 		timLinObj.fromTo( greTitRef.current, { clipPath : 'inset( -20% 100% -20% 0% )' }, { clipPath : 'inset( -20% -5% -20% 0% )', duration : durSecFun( 'p08' ), ease : inoEasStr }, `-=${ durSecFun( 'p03' ) }` ); // What: Greeting Uncover Step. Why: The greeting arrives along with its shine. How: This uncovers it from left to right, reaching a little past its box so no edge is cut. Its clip-path moves because the letters stay in place, where a transform would move them. // Duration Animation Base Plus 8 ~= 1,497.0ms, Duration Animation Base Plus 3 ~= 366.9ms
 

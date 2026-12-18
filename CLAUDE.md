@@ -499,6 +499,42 @@ sender through `?from=`.
   two bubbles ever show, every line is said, the wall clears, and the lines
   with and without a name.
 
+## The Merry Christmas Vacation card
+Planned and decided with the user 2026-12-18, built on the
+`christmas-vacation-card` branch. A card at `/merry-christmas-vacation` in
+tribute to Christmas Vacation, listed under Holiday and Christmas. It takes a
+recipient through `?name=` and a sender through `?from=`.
+- **The scene**: a curtained picture window in flat SVG shapes
+  (`window-drawing.ts`), looking out on a snowy street where a generic guest
+  (never a likeness of the actor) in a bathrobe empties an old RV into a storm
+  drain. The RV stands in for the film still's car (approved by the user), so
+  the joke reads without the film.
+- **The bubbles** (the user's lines and order): four, at most two at a time,
+  with pointers to who says each: the first off to the left of the window, the
+  second and fourth off to the right, the third at the guest, who lifts a
+  drink with it. No character is named. The last line ends on the recipient's
+  name, or without one.
+- **Strong language**: the card's Gallery and search descriptions both end
+  "Contains strong language." (decided by the user 2026-12-18), and its
+  previews show only the ending, which has none.
+- **The ending**: the room goes dark, the string of lights around the window
+  sputters twice and dies, then blazes on with the greeting, and "From
+  [sender]" follows in the bottom right corner, or under the window when the
+  screen is no more than 1.2 times as wide as it's tall. The sputters stay
+  under three flashes a second. Under reduced motion the card opens lit and
+  still.
+- **Fonts**: Lobster for the greeting, in the card's folder, and Baloo 2 for
+  the bubbles, shared with Happy Festivus in `src/assets/fonts/`.
+- **Shared with other cards**: the bubbles' pacing (`ui/speech-bubbles.ts`)
+  and the flat shapes (`ui/shape-record.ts`, `ui/shape-list.tsx`) with Happy
+  Festivus, and the snow (`ui/snowfall.ts`) with the Christmas cards.
+- **Tests**: the card's states are desktop, phone, and a phone held sideways
+  (844 by 390), and `tests/interaction/vacation.spec.ts` checks the bubbles,
+  the last line with and without a name, the lights, and reduced motion.
+- **Previews**: the tile preview is the finished card captured at 1,920 by
+  1,080 with no names, and the link preview
+  `public/social/merry-christmas-vacation.png` ships as a PNG (about 290 KB).
+
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's
 grid is exempt from the user-level Card Grids rule: its cards change with the
@@ -519,6 +555,8 @@ src/
                          share dialog, the motif, and the page list
   cards/                 one folder per card (christmas/, mothers-day/, ...)
   ui/family-card.tsx     the engine the three Family cards share
+  ui/snowfall.ts, ...    other pieces two or more cards share, such as the
+                         falling snow
   utils/                 motion.ts, rhythm.ts, and random.ts, the
                          reduced-motion check, easing tokens, scale steps for
                          GSAP, and the random value the cards' pieces share,
@@ -542,7 +580,7 @@ rest follow the same pattern.
   number is then snapped, and any that doesn't work out is reverted.
 - **One folder per card**: `src/cards/<name>/` holds the card's main file,
   named in full (`christmas-card.tsx`, the way a tab's main file keeps its
-  `tab-` name), its CSS module, any script only it uses (`snowfall.ts`), its
+  `tab-` name), its CSS module, any script only it uses (`balloons.ts`), its
   rendered illustrations, and its fonts. Its preview stays in `src/assets/`,
   since Home and the Gallery show it. The originals go in
   `design/images/originals/<name>-card/`, its preview's original included,

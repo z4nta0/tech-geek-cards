@@ -1,6 +1,18 @@
 
 
 
+// #region Imports
+
+import { elpRecFun } from '../../ui/shape-record.ts'; // What: Ellipse Record Function. Why: Plates, bowls, and peas are all ellipses seen at an angle. How: This draws one as a shape record.
+import { shaRecFun } from '../../ui/shape-record.ts'; // What: Shape Record Function. Why: Every piece is painted from flat shapes. How: This pairs a color token with a path.
+
+
+import type { ShaRecTyp } from '../../ui/shape-record.ts'; // What: Shape Record Type. Why: Each piece is a list of shapes. How: This types them.
+
+// #endregion Imports
+
+
+
 /**
  * dinner-drawing.ts = Dinner Drawing
  *
@@ -25,7 +37,6 @@
 
 // #region Types
 
-type ShaRecTyp = { colStr : string, patStr : string };         // What: Shape Record Type. Why: Every piece is painted from flat shapes. How: This names a shape's color token and its path.
 type DisIteTyp = { posStr : string, shaRecArr : ShaRecTyp[] }; // What: Dish Item Type. Why: Each dish sits at its own place on the table. How: This names its SVG transform and its shapes.
 
 // #endregion Types
@@ -33,40 +44,6 @@ type DisIteTyp = { posStr : string, shaRecArr : ShaRecTyp[] }; // What: Dish Ite
 
 
 // #region Helpers
-
-const shaRecFun = ( colStr : string, patStr : string ) : ShaRecTyp => ( { colStr, patStr } ); // What: Shape Record Function. Why: A shape reads as one short row. How: This pairs a color token with a path.
-
-// #region elpRecFun
-
-/**
- * elpRecFun = Ellipse Record Function
- *
- * @summary
- * An ellipse as a shape record, its outline two half arcs starting at its
- * left edge, so round pieces are painted the same way as any other path.
- *
- * @author z4nta0 <https://github.com/z4nta0>
- *
- * @param colStr    - Color String: The color token it's painted in.
- * @param cenXcoNum - Center X-Coordinate Number: Its middle, across.
- * @param cenYcoNum - Center Y-Coordinate Number: Its middle, down.
- * @param radXcoNum - Radius X-Coordinate Number: Half its width.
- * @param radYcoNum - Radius Y-Coordinate Number: Half its height.
- *
- * @returns The ellipse's shape record.
- *
- * @example
- * ```ts
- * elpRecFun('--fes-pla-col', 0, 0, 10, 5) // => { colStr, patStr }
- * ```
- *
-*/
-
-const elpRecFun = ( colStr : string, cenXcoNum : number, cenYcoNum : number, radXcoNum : number, radYcoNum : number ) : ShaRecTyp => shaRecFun( colStr, `M ${ cenXcoNum - radXcoNum } ${ cenYcoNum } a ${ radXcoNum } ${ radYcoNum } 0 1 0 ${ radXcoNum * 2 } 0 a ${ radXcoNum } ${ radYcoNum } 0 1 0 ${ radXcoNum * -2 } 0 Z` ); // What: Ellipse Record Function. Why: Plates, bowls, and peas are all ellipses seen at an angle. How: This draws two half arcs and pairs them with the color.
-
-// #endregion elpRecFun
-
-
 
 // #region sliRecFun
 
@@ -331,7 +308,7 @@ const STA_SHA_ARR : ShaRecTyp[] = [ // What: Stand Shapes Array. Why: The Festiv
 
 // #region Exports
 
-export { DIS_ITE_ARR, DOO_SHA_ARR, PIC_SHA_ARR, SCO_SHA_ARR, type ShaRecTyp, STA_SHA_ARR, WIN_SHA_ARR }; // What: Named Exports. Why: The card's component renders each piece. How: This exports the table's layout, the room's shapes, and the shape type.
+export { DIS_ITE_ARR, DOO_SHA_ARR, PIC_SHA_ARR, SCO_SHA_ARR, STA_SHA_ARR, WIN_SHA_ARR }; // What: Named Exports. Why: The card's component renders each piece. How: This exports the table's layout and the room's shapes.
 
 // #endregion Exports
 
