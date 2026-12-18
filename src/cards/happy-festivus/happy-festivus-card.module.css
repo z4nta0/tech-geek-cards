@@ -1,0 +1,686 @@
+
+
+
+/**
+ * happy-festivus-card.module.css = Happy Festivus Card Module
+ *
+ * @summary
+ * Styles for FesCarCom, a card that covers the screen with a dining room:
+ * papered walls behind, a pole in the left corner, speech bubbles and the
+ * greeting on the wall, and a laid table across the bottom. Everything is
+ * sized from the table's height, a share of the screen above the floating
+ * bar, so the room fits any shape of screen. The card brings its own fonts,
+ * declared here so they load with the card. Nothing here animates through
+ * CSS: GSAP plays everything.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+*/
+
+
+
+@font-face { /* What: Baloo 2 Font Face. Why: The bubbles' lines are set in a round, friendly face. How: This loads the font's Latin medium weight from the card's folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Baloo 2';
+	font-weight   : 500;
+	src           : url( './baloo-2-latin-500-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Baloo 2 Extended Font Face. Why: Two of the bubbles name the recipient, whose name can hold letters beyond basic Latin, such as Ł. How: This declares the font's extended Latin file for those characters only, so the browser downloads it only when a name uses one. */
+
+
+	font-display  : swap;
+	font-family   : 'Baloo 2';
+	font-weight   : 500;
+	src           : url( './baloo-2-latin-ext-500-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; /* What: Extended Latin Range. Why: Only a name with one of these characters needs this file. How: These are Fontsource's extended Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Bebas Neue Font Face. Why: The greeting is set in tall, plain capitals, as bare as the pole. How: This loads the font's Latin file from the card's folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Bebas Neue';
+	font-weight   : 400;
+	src           : url( './bebas-neue-latin-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Bebas Neue Extended Font Face. Why: A sender's or recipient's name can hold letters beyond basic Latin, such as Ł, which the Latin file lacks. How: This declares the font's extended Latin file for those characters only, so the browser downloads it only when a name uses one. */
+
+
+	font-display  : swap;
+	font-family   : 'Bebas Neue';
+	font-weight   : 400;
+	src           : url( './bebas-neue-latin-ext-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; /* What: Extended Latin Range. Why: Only a name with one of these characters needs this file. How: These are Fontsource's extended Latin set's characters. */
+
+
+}
+
+
+
+/* #region fesCarDiv */
+
+.fesCarDiv { /* What: Festivus Card Div. Why: The card fills the screen with the dining room. How: This fixes it over the whole viewport, clips anything past its edges, measures itself as a container, and sets the colors, fonts, and sizes its parts share. */
+
+
+	--fes-ald-col : #7C868F;                                                                   /* What: Festivus Aluminum Dark Color. Why: Metal has a shaded side. How: This is #7C868F. */
+	--fes-all-col : #FFFFFF;                                                                   /* What: Festivus Aluminum Light Color. Why: Metal has a bright highlight. How: This is #FFFFFF. */
+	--fes-alu-col : #C9D0D6;                                                                   /* What: Festivus Aluminum Color. Why: The pole is bare aluminum. How: This is #C9D0D6. */
+	--fes-bra-col : #C9A050;                                                                   /* What: Festivus Brass Color. Why: The light, knobs, curtain rod, and picture frames are brass and gilt. How: This is #C9A050. */
+	--fes-brs-col : #94702C;                                                                   /* What: Festivus Brass Shade Color. Why: Brass has a shaded side. How: This is #94702C. */
+	--fes-bub-fon : 'Baloo 2', var( --fon-fam-mai );                                           /* Font Family Main = 'Syne', sans-serif */ /* What: Festivus Bubble Font. Why: The bubbles' lines are set in a round, friendly face. How: This names Baloo 2, falling back to the main font. */
+	--fes-but-col : #F4C94B;                                                                   /* What: Festivus Butter Color. Why: Butter melts on the potatoes. How: This is #F4C94B. */
+	--fes-clo-col : #A9C6D8;                                                                   /* What: Festivus Cloth Color. Why: The tablecloth is pale blue. How: This is #A9C6D8. */
+	--fes-cls-col : #86A8BE;                                                                   /* What: Festivus Cloth Shade Color. Why: Dishes cast shadows on the cloth. How: This is #86A8BE. */
+	--fes-cur-col : #D3D9E0;                                                                   /* What: Festivus Curtain Color. Why: Sheer curtains hang over the window. How: This is #D3D9E0. */
+	--fes-cus-col : #B2BCC8;                                                                   /* What: Festivus Curtain Shade Color. Why: The sheer curtains hang in folds. How: This is #B2BCC8. */
+	--fes-dis-hei : calc( ( 100cqh - var( --car-bar-mar, 0px ) ) * var( --cdn-pow-003-rec ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Core-Design-Number to the Power of 3 Reciprocal ~= 0.430 */ /* What: Festivus Dishes Height. Why: The table takes the same share of any screen. How: This is about 43% of the card's height above the floating bar. */
+	--fes-dra-col : #7E3A36;                                                                   /* What: Festivus Drape Color. Why: Heavy red drapes frame the window. How: This is #7E3A36. */
+	--fes-drs-col : #5F2826;                                                                   /* What: Festivus Drape Shade Color. Why: The drapes hang in folds. How: This is #5F2826. */
+	--fes-flo-col : #7D5234;                                                                   /* What: Festivus Floor Color. Why: The floor is wood. How: This is #7D5234. */
+	--fes-flr-col : #5C3A23;                                                                   /* What: Festivus Floor Shade Color. Why: The pole's stand casts a shadow. How: This is #5C3A23. */
+	--fes-gla-col : #D5E6EF;                                                                   /* What: Festivus Glass Color. Why: The wine glasses are clear. How: This is #D5E6EF. */
+	--fes-gld-col : #57493F;                                                                   /* What: Festivus Glass Door Color. Why: The next room is dark behind the doors' glass. How: This is #57493F. */
+	--fes-glr-col : #85756A;                                                                   /* What: Festivus Glass Reflection Color. Why: The doors' glass catches the light. How: This is #85756A. */
+	--fes-gls-col : #B4CBD8;                                                                   /* What: Festivus Glass Shade Color. Why: The wine glasses have edges. How: This is #B4CBD8. */
+	--fes-gra-col : #7A4A26;                                                                   /* What: Festivus Gravy Color. Why: The gravy is brown. How: This is #7A4A26. */
+	--fes-grb-col : #1D6E3D;                                                                   /* What: Festivus Green Bright Color. Why: The greeting is lit from above. How: This is #1D6E3D. */
+	--fes-gre-col : #14532D;                                                                   /* What: Festivus Green Color. Why: The greeting and the sign-off are a dark holiday green. How: This is #14532D. */
+	--fes-grl-col : #3E9B63;                                                                   /* What: Festivus Green Light Color. Why: A shine crosses the greeting. How: This is #3E9B63. */
+	--fes-ink-col : #2B211B;                                                                   /* What: Festivus Ink Color. Why: The bubbles' words have to read clearly. How: This is #2B211B, a warm near-black. */
+	--fes-keh-col : #E4674B;                                                                   /* What: Festivus Ketchup Highlight Color. Why: The glaze is wet. How: This is #E4674B. */
+	--fes-ket-col : #B8331F;                                                                   /* What: Festivus Ketchup Color. Why: The meatloaf is glazed with ketchup. How: This is #B8331F. */
+	--fes-lam-col : #FFE3A3;                                                                   /* What: Festivus Lamp Color. Why: The wall light is lit. How: This is #FFE3A3. */
+	--fes-lea-col : #5E8F6A;                                                                   /* What: Festivus Leaf Color. Why: The napkins' flowers have leaves. How: This is #5E8F6A. */
+	--fes-led-col : #5B8F33;                                                                   /* What: Festivus Lettuce Dark Color. Why: The under leaves are deeper. How: This is #5B8F33. */
+	--fes-lel-col : #C3DE8E;                                                                   /* What: Festivus Lettuce Light Color. Why: Lettuce ribs are pale. How: This is #C3DE8E. */
+	--fes-let-col : #86B84E;                                                                   /* What: Festivus Lettuce Color. Why: The meatloaf sits on lettuce. How: This is #86B84E. */
+	--fes-let-fon : 'Bebas Neue', var( --fon-fam-mai );                                        /* Font Family Main = 'Syne', sans-serif */ /* What: Festivus Lettering Font. Why: The greeting is as plain as the pole. How: This names Bebas Neue, falling back to the main font. */
+	--fes-mec-col : #5E301A;                                                                   /* What: Festivus Meat Crust Color. Why: The loaf is browned outside. How: This is #5E301A. */
+	--fes-mel-col : #B97B4E;                                                                   /* What: Festivus Meat Light Color. Why: Breadcrumbs and dried leaves are a paler brown. How: This is #B97B4E. */
+	--fes-met-col : #96573A;                                                                   /* What: Festivus Meat Color. Why: The slices show cooked meat. How: This is #96573A. */
+	--fes-nap-col : #F1F1F6;                                                                   /* What: Festivus Napkin Color. Why: The napkins are pale linen. How: This is #F1F1F6. */
+	--fes-nas-col : #C4CEDB;                                                                   /* What: Festivus Napkin Shade Color. Why: The napkins are folded. How: This is #C4CEDB. */
+	--fes-nig-col : #35435A;                                                                   /* What: Festivus Night Color. Why: It's dark outside. How: This is #35435A. */
+	--fes-pea-col : #84A544;                                                                   /* What: Festivus Pea Color. Why: The bowl is full of peas. How: This is #84A544. */
+	--fes-ped-col : #566F2A;                                                                   /* What: Festivus Pea Dark Color. Why: Shade falls between the peas. How: This is #566F2A. */
+	--fes-pid-col : #B4537A;                                                                   /* What: Festivus Pink Dark Color. Why: The napkins' flowers have darker middles. How: This is #B4537A. */
+	--fes-pin-col : #E39AB6;                                                                   /* What: Festivus Pink Color. Why: The napkins are printed with pink flowers. How: This is #E39AB6. */
+	--fes-pla-col : #FAF8F3;                                                                   /* What: Festivus Plate Color. Why: The table is set with white china. How: This is #FAF8F3. */
+	--fes-pls-col : #D6D2C9;                                                                   /* What: Festivus Plate Shade Color. Why: China has shaded edges. How: This is #D6D2C9. */
+	--fes-pod-col : #DCC994;                                                                   /* What: Festivus Potato Dark Color. Why: The mound has folds. How: This is #DCC994. */
+	--fes-pot-col : #F5EBCB;                                                                   /* What: Festivus Potato Color. Why: The potatoes, and the pictures' papers, are cream. How: This is #F5EBCB. */
+	--fes-ste-col : #8E979F;                                                                   /* What: Festivus Steel Color. Why: The silverware and shaker caps are steel. How: This is #8E979F. */
+	--fes-tri-col : #EDE6DA;                                                                   /* What: Festivus Trim Color. Why: The window, doors, and baseboard are painted off-white. How: This is #EDE6DA. */
+	--fes-trs-col : #C8BEAE;                                                                   /* What: Festivus Trim Shade Color. Why: The painted trim has shaded edges. How: This is #C8BEAE. */
+	--fes-wac-col : #9C8468;                                                                   /* What: Festivus Wall Corner Color. Why: The room's side wall is in shade. How: This is #9C8468. */
+	--fes-wal-col : #C7B294;                                                                   /* What: Festivus Wall Color. Why: The walls are papered in warm tan. How: This is #C7B294. */
+	--fes-wap-col : #D3C1A6;                                                                   /* What: Festivus Wall Pattern Color. Why: The wallpaper has a print. How: This is #D3C1A6. */
+	--fes-was-col : #FBF3E3;                                                                   /* What: Festivus Wash Color. Why: The wall pales for the greeting. How: This is #FBF3E3, a warm cream. */
+	--fes-whi-col : #FFFFFF;                                                                   /* What: Festivus White Color. Why: The bubbles, doors, and highlights are white. How: This is #FFFFFF. */
+
+	background-color : var( --fes-wal-col ); /* Festivus Wall Color = #C7B294 */
+	container-name   : fesCarDiv;
+	container-type   : size;
+	inset            : 0;
+	overflow         : hidden;
+	position         : fixed;
+
+
+}
+
+
+/* #region rooWalDiv */
+
+.rooWalDiv { /* What: Room Wall Div. Why: The room is the dinner's backdrop. How: This fills the card with striped, dotted wallpaper, its left corner in shade, over a painted baseboard and a strip of floor that show beside the table. */
+
+
+	--fes-flo-hei : calc( var( --car-bar-mar, 0px ) + var( --fes-dis-hei ) * var( --cdn-pow-001-rec ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Festivus Dishes Height, set by its parent, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755 */ /* What: Festivus Floor Height. Why: The floor has to show around the table's rounded back corners. How: This is the bar's margin plus about three quarters of the dishes' height. */
+
+	background-image :
+		linear-gradient( to top, var( --fes-flo-col ) 0 calc( var( --fes-flo-hei ) ), var( --fes-trs-col ) 0 calc( var( --fes-flo-hei ) + var( --ver-rhy-m07 ) * 1rem ), var( --fes-tri-col ) 0 calc( var( --fes-flo-hei ) + var( --ver-rhy-p01 ) * 1rem ), transparent 0 ),
+		linear-gradient( to right, var( --fes-wac-col ) 0 13%, transparent 0 ),
+		radial-gradient( circle at 60% 18%, var( --fes-lam-col ), transparent 26% ),
+		radial-gradient( circle, var( --fes-wap-col ) 18%, transparent 20% ),
+		repeating-linear-gradient( to right, var( --fes-wal-col ) 0 calc( var( --ver-rhy-p02 ) * 1rem ), var( --fes-wap-col ) 0 calc( var( --ver-rhy-p02 ) * 1rem + var( --bor-wid-lar ) ) ); /* Festivus Floor Color = #7D5234, Festivus Floor Height, set by its rule, Festivus Trim Shade Color = #C8BEAE, Vertical Rhythm Base Minus 7 ~= 2.035px, Festivus Trim Color = #EDE6DA, Vertical Rhythm Base Plus 1 ~= 19.304px, Festivus Wall Corner Color = #9C8468, Festivus Lamp Color = #FFE3A3, Festivus Wall Pattern Color = #D3C1A6, Festivus Wall Color = #C7B294, Vertical Rhythm Base Plus 2 ~= 25.572px, Border Width Large ~= 2.035px */ /* What: Room Layers. Why: The floor, the shaded corner, the light's glow, and the wallpaper are all flat paint. How: These stack from front to back, the corner taking the left 13% where the pole stands. */
+	background-size  : auto, auto, auto, calc( var( --ver-rhy-p02 ) * 1rem + var( --bor-wid-lar ) ) calc( var( --ver-rhy-p02 ) * 1rem ), auto; /* Vertical Rhythm Base Plus 2 ~= 25.572px, Border Width Large ~= 2.035px */ /* What: Wallpaper Repeat. Why: The print's dots sit between its stripes. How: This tiles the dots at the stripes' spacing. */
+	inset            : 0;
+	position         : absolute;
+
+
+}
+
+.winDraSvg { /* What: Window Drawing SVG. Why: The window hangs beside the pole's corner. How: This sets it from near the top of the wall to behind the table, its width following. */
+
+
+	bottom   : calc( var( --car-bar-mar, 0px ) + var( --fes-dis-hei ) * var( --cdn-pow-001-rec ) );                     /* Card Bar Margin, set by its parent, ~= 74.019px, Festivus Dishes Height, set by its parent, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755 */
+	height   : calc( ( 100cqh - var( --car-bar-mar, 0px ) - var( --fes-dis-hei ) * var( --cdn-pow-001-rec ) ) * 0.94 ); /* Card Bar Margin, set by its parent, ~= 74.019px, Festivus Dishes Height, set by its parent, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755 */ /* What: Window Height. Why: A strip of wall shows above the window. How: This is 94% of the wall, a literal share since it only places the window. */
+	left     : 17%;
+	overflow : visible;
+	position : absolute;
+
+
+}
+
+.picDraSvg { /* What: Picture Drawing SVG. Why: Two framed leaves hang right of the window. How: This centers them up the wall, sized from the table's height. */
+
+
+	height   : calc( var( --fes-dis-hei ) * var( --cdn-pow-002-rec ) ); /* Festivus Dishes Height, set by its parent, Core-Design-Number to the Power of 2 Reciprocal ~= 0.570 */
+	left     : 46%;
+	position : absolute;
+	top      : 10%;
+
+
+}
+
+.scoDraSvg { /* What: Sconce Drawing SVG. Why: The light warms the wall between the pictures and the doors. How: This sets it high on the wall, at the middle of its glow. */
+
+
+	height    : calc( var( --fes-dis-hei ) * var( --cdn-pow-004-rec ) ); /* Festivus Dishes Height, set by its parent, Core-Design-Number to the Power of 4 Reciprocal ~= 0.325 */
+	left      : 60%;
+	position  : absolute;
+	top       : 10%;
+	transform : translateX( -50% );
+
+
+}
+@container fesCarDiv ( orientation : portrait ) { /* What: Upright Wall Pieces. Why: An upright screen has no wall between the window and the doors. How: This applies when the card is taller than wide. */
+
+
+	.picDraSvg,
+	.scoDraSvg { /* What: Hidden Wall Pieces. Why: The pictures and the light would hang over the curtains. How: This removes them. */
+
+
+		display : none;
+
+
+	}
+
+
+}
+
+.dooDraSvg { /* What: Door Drawing SVG. Why: White glass doors close off the room. How: This stands them on the floor at the right, running off an upright screen's edge. */
+
+
+	bottom   : calc( var( --car-bar-mar, 0px ) + var( --fes-dis-hei ) * var( --cdn-pow-001-rec ) );                     /* Card Bar Margin, set by its parent, ~= 74.019px, Festivus Dishes Height, set by its parent, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755 */
+	height   : calc( ( 100cqh - var( --car-bar-mar, 0px ) - var( --fes-dis-hei ) * var( --cdn-pow-001-rec ) ) * 0.94 ); /* Card Bar Margin, set by its parent, ~= 74.019px, Festivus Dishes Height, set by its parent, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755 */ /* What: Door Height. Why: A strip of wall shows above the doors. How: This is 94% of the wall, a literal share since it only places the doors. */
+	left     : 72%;
+	position : absolute;
+
+
+}
+
+.rooWasDiv { /* What: Room Wash Div. Why: Dark green lettering needs a pale wall behind it. How: This covers the wall with a see-through warm cream, faded in by the timeline. */
+
+
+	background-color : rgb( from var( --fes-was-col ) r g b / var( --cdn-pow-001-rec ) ); /* Festivus Wash Color = #FBF3E3 @ 0.755 opacity, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755 */
+	inset            : 0;
+	position         : absolute;
+
+
+}
+
+/* #endregion rooWalDiv */
+
+
+
+/* #region polStaDiv */
+
+.polStaDiv { /* What: Pole Stand Div. Why: The pole stands alone in the corner, where it's easy to spot. How: This centers it in the left 13%, from near the top of the wall down to the floor beside the table. */
+
+
+	bottom             : calc( var( --car-bar-mar, 0px ) + var( --fes-dis-hei ) * ( var( --cdn-pow-001-rec ) - var( --cdn-pow-008-rec ) ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Festivus Dishes Height, set by its parent, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755, Core-Design-Number to the Power of 8 Reciprocal ~= 0.105 */ /* What: Stand Height. Why: The stand rests on the floor, a little in front of the wall. How: This sits it just below the baseboard, clear of the table's rounded corner. */
+	display            : grid;
+	grid-template-rows : minmax( 0, 1fr ) auto;
+	justify-items      : center;
+	left               : 6.5%;
+	position           : absolute;
+	top                : 5%;
+	transform          : translateX( -50% );
+	width              : min( 11cqw, calc( var( --fes-dis-hei ) * var( --cdn-pow-004-rec ) ) ); /* Festivus Dishes Height, set by its parent, Core-Design-Number to the Power of 4 Reciprocal ~= 0.325 */ /* What: Stand Width. Why: The stand has to fit its corner. How: This is about a third of the dishes' height, or 11% of a narrow card. */
+
+
+}
+
+
+/* #region polBodDiv */
+
+.polBodDiv { /* What: Pole Body Div. Why: The pole is a plain aluminum tube. How: This shades it across its width, bright left of its middle, and clips the glint to it. */
+
+
+	background-image : linear-gradient( to right, var( --fes-ald-col ), var( --fes-alu-col ) 22%, var( --fes-all-col ) 38%, var( --fes-alu-col ) 58%, var( --fes-ald-col ) ); /* Festivus Aluminum Dark Color = #7C868F, Festivus Aluminum Color = #C9D0D6, Festivus Aluminum Light Color = #FFFFFF */
+	border-radius    : var( --rad-bor-xsm ) var( --rad-bor-xsm ) 0 0; /* Radius Border Extra Small ~= 3.572px */
+	margin-bottom    : calc( var( --spa-ver-m03 ) * -1 );             /* Spacing Vertical Base Minus 3 ~= -6.268px */ /* What: Collar Overlap. Why: The pole sits down inside the stand's collar. How: This lets the stand cover its foot. */
+	overflow         : hidden;
+	width            : 20%;
+
+
+}
+
+.gliPolSpa { /* What: Glint Pole Span. Why: A glint runs down the pole. How: This is a soft white band a fifth of its height, waiting above it. */
+
+
+	background-image : linear-gradient( to bottom, transparent, var( --fes-all-col ), transparent ); /* Festivus Aluminum Light Color = #FFFFFF */
+	display          : block;
+	height           : 20%;
+	transform        : translateY( -100% );
+
+
+}
+
+/* #endregion polBodDiv */
+
+
+
+.staDraSvg { /* What: Stand Drawing SVG. Why: The pole stands on a plain metal foot. How: This spans its box's width in front of the pole's base. */
+
+
+	display  : block;
+	position : relative;
+	width    : 100%;
+
+
+}
+
+/* #endregion polStaDiv */
+
+
+
+/* #region tabDinDiv */
+
+.tabDinDiv { /* What: Table Dinner Div. Why: The laid table fills the bottom of the room. How: This runs the card's full width, a little taller than the dishes and the floating bar below them. */
+
+
+	bottom   : 0;
+	height   : calc( var( --car-bar-mar, 0px ) + var( --fes-dis-hei ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Festivus Dishes Height, set by its parent */
+	left     : 0;
+	position : absolute;
+	width    : 100%;
+
+
+}
+
+
+/* #region cloDraSvg */
+
+.cloDraSvg { /* What: Cloth Drawing SVG. Why: The cloth reaches the bottom of the screen on any shape of screen. How: This stretches it over the table's box. */
+
+
+	height   : 100%;
+	inset    : 0;
+	position : absolute;
+	width    : 100%;
+
+
+}
+@container fesCarDiv ( orientation : landscape ) and ( max-width : 760px ) { /* What: Narrow Cloth Drawing SVG. Why: On a small phone held sideways, the sign-off sits above the floating bar, where the table's rounded corner would leave it on the dark floor. How: This applies when the card is wider than tall and 760px wide or less. */
+
+
+	.cloDraSvg { /* What: Extended Cloth Drawing SVG. Why: The sign-off's dark green needs the pale cloth behind it. How: This runs the cloth a quarter of the card's width past its right edge, literals since they're shares of the card. */
+
+
+		inset : 0 -25% 0 0;
+		width : 125%;
+
+
+	}
+
+
+}
+@container fesCarDiv ( orientation : portrait ) { /* What: Upright Cloth Drawing SVG. Why: On an upright screen the dishes run off both sides, so the table has to as well. How: This applies when the card is taller than wide. */
+
+
+	.cloDraSvg { /* What: Wide Cloth Drawing SVG. Why: The table's rounded corners fall past the screen's edges, under the dishes there. How: This makes the cloth twice the card's width, centered, literals since they're shares of the card. */
+
+
+		inset : 0 -50%;
+		width : 200%;
+
+
+	}
+
+
+}
+
+.cloEdgPat { /* What: Cloth Edge Path. Why: The cloth's back edge is in shade. How: This fills it with the cloth's shade. */
+
+
+	fill : var( --fes-cls-col ); /* Festivus Cloth Shade Color = #86A8BE */
+
+
+}
+
+.cloTopPat { /* What: Cloth Top Path. Why: The tablecloth is pale blue. How: This fills it. */
+
+
+	fill : var( --fes-clo-col ); /* Festivus Cloth Color = #A9C6D8 */
+
+
+}
+
+/* #endregion cloDraSvg */
+
+
+
+/* #region disDraSvg */
+
+.disDraSvg { /* What: Dishes Drawing SVG. Why: The meatloaf stays in the middle of any screen, above the floating bar. How: This centers the drawing at the dishes' height, its ends and its glasses free to run past its box. */
+
+
+	bottom    : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+	height    : var( --fes-dis-hei );      /* Festivus Dishes Height, set by its parent */
+	left      : 50%;
+	max-width : none;
+	overflow  : visible;
+	position  : absolute;
+	transform : translateX( -50% );
+
+
+}
+
+.steWisPat { /* What: Steam Wisp Path. Why: The meatloaf is hot. How: This strokes a soft white curl, unseen until GSAP fades it in. */
+
+
+	fill           : none;
+	opacity        : 0;
+	stroke         : var( --fes-whi-col ); /* Festivus White Color = #FFFFFF */
+	stroke-linecap : round;
+	stroke-width   : 9;                    /* What: Wisp Width. Why: Steam is soft and thick. How: This is the stroke's width in the drawing's own units, which scale with it. */
+
+
+}
+
+/* #endregion disDraSvg */
+
+/* #endregion tabDinDiv */
+
+
+
+/* #region bubZonDiv */
+
+.bubZonDiv { /* What: Bubble Zone Div. Why: The bubbles stay on the wall, clear of the pole and the dinner. How: This fills the wall from right of the pole to the card's edge and down to the table. */
+
+
+	bottom   : calc( var( --car-bar-mar, 0px ) + var( --fes-dis-hei ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Festivus Dishes Height, set by its parent */
+	left     : 14%;
+	position : absolute;
+	right    : var( --spa-hor-bas );                                     /* Spacing Horizontal Base ~= 14.572px */
+	top      : var( --spa-ver-bas );                                     /* Spacing Vertical Base ~= 14.572px */
+
+
+}
+
+.linBubDiv { /* What: Line Bubble Div. Why: Someone around the table is speaking. How: This is a round white bubble with no pointer, as wide as its line up to just under half the zone, its words growing with the screen. */
+
+
+	background-color : var( --fes-whi-col );                                                                       /* Festivus White Color = #FFFFFF */
+	border-radius    : calc( var( --ver-rhy-p03 ) * 1rem );                                                        /* Vertical Rhythm Base Plus 3 ~= 33.876px */
+	box-shadow       : var( --ele-lar-sha );                                                                       /* Elevation Large Shadow, set by the design package */
+	color            : var( --fes-ink-col );                                                                       /* Festivus Ink Color = #2B211B */
+	font-family      : var( --fes-bub-fon );                                                                       /* Festivus Bubble Font = 'Baloo 2', main font */
+	font-size        : clamp( var( --fon-siz-p01 ), calc( var( --cdn-pow-005 ) * 1cqmin ), var( --fon-siz-p03 ) ); /* Font Size Base Plus 1 ~= 14.572px, Core-Design-Number to the Power of 5 ~= 4.080cqmin, Font Size Base Plus 3 ~= 25.572px */
+	font-weight      : 500;
+	line-height      : var( --ver-rhy-bas );                                                                       /* Vertical Rhythm Base ~= 1.325 */
+	max-width        : 46%;
+	overflow-wrap    : anywhere;
+	padding          : var( --spa-ver-m01 ) var( --spa-hor-p01 );                                                  /* Spacing Vertical Base Minus 1 = 11px, Spacing Horizontal Base Plus 1 ~= 19.304px */
+	position         : absolute;
+	text-align       : center;
+	text-wrap        : balance;                                                                                    /* What: Balanced Lines. Why: A word left alone on the last line reads badly. How: This evens the lines' lengths. */
+	visibility       : hidden;                                                                                     /* What: Hidden Start. Why: No bubble shows before its turn. How: The timeline's autoAlpha shows it. */
+	width            : max-content;
+
+
+}
+.linBubDiv--first { /* What: Line Bubble Div First. Why: The slogan opens the card. How: This sets it in the upper left of the wall. */
+
+
+	left : 6%;
+	top  : 22%;
+
+
+}
+.linBubDiv--second { /* What: Line Bubble Div Second. Why: Each line speaks from a new spot. How: This sets it at the upper right. */
+
+
+	right : 3%;
+	top   : 6%;
+
+
+}
+.linBubDiv--third { /* What: Line Bubble Div Third. Why: Each line speaks from a new spot. How: This sets it at the lower left. */
+
+
+	bottom : 12%;
+	left   : 2%;
+
+
+}
+.linBubDiv--fourth { /* What: Line Bubble Div Fourth. Why: Each line speaks from a new spot. How: This sets it at the lower right. */
+
+
+	bottom : 34%;
+	right  : 5%;
+
+
+}
+.linBubDiv--fifth { /* What: Line Bubble Div Fifth. Why: Each line speaks from a new spot. How: This sets it at the top left. */
+
+
+	left : 4%;
+	top  : 4%;
+
+
+}
+.linBubDiv--sixth { /* What: Line Bubble Div Sixth. Why: Each line speaks from a new spot. How: This sets it high, right of the middle. */
+
+
+	right : 12%;
+	top   : 8%;
+
+
+}
+@container fesCarDiv ( orientation : portrait ) { /* What: Upright Line Bubble Div. Why: Two bubbles don't fit side by side on an upright screen. How: This applies when the card is taller than wide. */
+
+
+	.linBubDiv { /* What: Wide Line Bubble Div. Why: Stacked bubbles can use the zone's width. How: This caps them just short of it, odd lines keeping to the top and even ones to the bottom. */
+
+
+		max-width : 96%;
+
+
+	}
+	.linBubDiv--first { /* What: Upper Line Bubble Div First. Why: Odd lines keep to the top. How: This sets it at the upper left. */
+
+
+		left : 0;
+		top  : 8%;
+
+
+	}
+	.linBubDiv--second { /* What: Lower Line Bubble Div Second. Why: Even lines keep to the bottom. How: This sets it at the lower right. */
+
+
+		bottom : 9%;
+		right  : 0;
+		top    : auto;
+
+
+	}
+	.linBubDiv--third { /* What: Upper Line Bubble Div Third. Why: Odd lines keep to the top. How: This sets it at the top right. */
+
+
+		bottom : auto;
+		left   : auto;
+		right  : 0;
+		top    : 0;
+
+
+	}
+	.linBubDiv--fourth { /* What: Lower Line Bubble Div Fourth. Why: Even lines keep to the bottom. How: This sets it at the lower left. */
+
+
+		bottom : 12%;
+		left   : 0;
+		right  : auto;
+
+
+	}
+	.linBubDiv--fifth { /* What: Upper Line Bubble Div Fifth. Why: Odd lines keep to the top. How: This sets it in from the upper left. */
+
+
+		left : 4%;
+		top  : 14%;
+
+
+	}
+	.linBubDiv--sixth { /* What: Lower Line Bubble Div Sixth. Why: Even lines keep to the bottom. How: This sets it in from the lower right. */
+
+
+		bottom : 18%;
+		right  : 4%;
+		top    : auto;
+
+
+	}
+
+
+}
+
+/* #endregion bubZonDiv */
+
+
+
+/* #region greWraDiv */
+
+.greWraDiv { /* What: Greeting Wrap Div. Why: The greeting ends the card on the cleared wall. How: This fills the bubbles' zone, measures itself as a container, and centers the greeting in it. */
+
+
+	align-content  : center;
+	bottom         : calc( var( --car-bar-mar, 0px ) + var( --fes-dis-hei ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Festivus Dishes Height, set by its parent */
+	container-name : greWraDiv;
+	container-type : size;
+	display        : grid;
+	left           : 14%;
+	position       : absolute;
+	right          : var( --spa-hor-bas );                                     /* Spacing Horizontal Base ~= 14.572px */
+	text-align     : center;
+	top            : var( --spa-ver-bas );                                     /* Spacing Vertical Base ~= 14.572px */
+
+
+}
+
+.greTitHea { /* What: Greeting Title Heading. Why: The greeting is a dark holiday green, in capitals as plain as the pole. How: This cuts them out of a green gradient with a movable highlight, sized to the zone's width or height, whichever is tighter. */
+
+
+	--fes-shi-off : -30%; /* What: Festivus Shine Offset. Why: A bright band crosses the lettering once. How: The timeline moves this from past the right edge to past the left. */
+
+	background-clip  : text;
+	background-image : linear-gradient( 100deg, transparent calc( 100% - var( --fes-shi-off ) - 14% ), var( --fes-grl-col ) calc( 100% - var( --fes-shi-off ) ), transparent calc( 100% - var( --fes-shi-off ) + 14% ) ), linear-gradient( to bottom, var( --fes-grb-col ), var( --fes-gre-col ) ); /* Festivus Shine Offset, set by its rule, Festivus Green Light Color = #3E9B63, Festivus Green Bright Color = #1D6E3D, Festivus Green Color = #14532D */
+	color            : transparent;
+	font-family      : var( --fes-let-fon ); /* Festivus Lettering Font = 'Bebas Neue', main font */
+	font-size        : clamp( var( --fon-siz-p05 ), min( calc( var( --cdn-pow-008 ) * 1cqw ), calc( var( --cdn-pow-012 ) * 1cqh ) ), var( --fon-siz-p09 ) ); /* Font Size Base Plus 5 ~= 44.876px, Core-Design-Number to the Power of 8 ~= 9.484cqw, Core-Design-Number to the Power of 12 ~= 29.207cqh, Font Size Base Plus 9 ~= 138.199px */
+	font-weight      : 400;
+	letter-spacing   : normal;
+	line-height      : var( --ver-rhy-m01 ); /* Vertical Rhythm Base Minus 1 = 1 */
+	margin           : 0;
+	overflow-wrap    : anywhere;
+
+
+}
+@container greWraDiv ( max-aspect-ratio : 3 / 2 ) { /* What: Upright Greeting Title Heading. Why: A narrow wall has height to spare. How: This applies when the greeting's box is no more than one and a half times as wide as it's tall. */
+
+
+	.greTitHea { /* What: Larger Greeting Title Heading. Why: The greeting can wrap onto two lines at a bolder size. How: This sizes it to the next step up of the box's width. */
+
+
+		font-size : clamp( var( --fon-siz-p05 ), min( calc( var( --cdn-pow-009 ) * 1cqw ), calc( var( --cdn-pow-012 ) * 1cqh ) ), var( --fon-siz-p09 ) ); /* Font Size Base Plus 5 ~= 44.876px, Core-Design-Number to the Power of 9 ~= 12.564cqw, Core-Design-Number to the Power of 12 ~= 29.207cqh, Font Size Base Plus 9 ~= 138.199px */
+
+
+	}
+
+
+}
+
+/* #endregion greWraDiv */
+
+
+
+.senLinPar { /* What: Sender Line Paragraph. Why: The card is signed in its bottom right corner, like a real one. How: This sets the line beside the floating bar in the greeting's face, in dark green that reads on the pale cloth, a long name wrapping upward in the room between the bar and the edge. */
+
+
+	bottom        : var( --spa-ver-bas );                                                                       /* Spacing Vertical Base ~= 14.572px */
+	color         : var( --fes-gre-col );                                                                       /* Festivus Green Color = #14532D */
+	font-family   : var( --fes-let-fon );                                                                       /* Festivus Lettering Font = 'Bebas Neue', main font */
+	font-size     : clamp( var( --fon-siz-p03 ), calc( var( --cdn-pow-005 ) * 1cqmin ), var( --fon-siz-p05 ) ); /* Font Size Base Plus 3 ~= 25.572px, Core-Design-Number to the Power of 5 ~= 4.080cqmin, Font Size Base Plus 5 ~= 44.876px */
+	font-weight   : 400;
+	line-height   : var( --ver-rhy-m01 );                                                                       /* Vertical Rhythm Base Minus 1 = 1 */
+	margin        : 0;
+	max-width     : calc( 50cqw - 280px );                                                                      /* What: Line Width. Why: The line can't run under the floating bar, which is about 490px wide. How: This is half the card less half the bar and some room on each side, in literal pixels that mirror the bar. */
+	overflow-wrap : anywhere;
+	position      : absolute;
+	right         : var( --spa-hor-p01 );                                                                       /* Spacing Horizontal Base Plus 1 ~= 19.304px */
+	text-align    : end;
+
+
+}
+@container fesCarDiv ( orientation : landscape ) and ( max-width : 760px ) { /* What: Narrow Sender Line Paragraph. Why: On a small phone held sideways, the floating bar leaves no room beside it. How: This applies when the card is wider than tall and 760px wide or less. */
+
+
+	.senLinPar { /* What: Lifted Sender Line Paragraph. Why: The cloth's corner above the bar is clear. How: This sets the line there, right of the last place setting, where a long name wraps. */
+
+
+		bottom    : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+		max-width : 20%;
+
+
+	}
+
+
+}
+@container fesCarDiv ( orientation : portrait ) { /* What: Upright Sender Line Paragraph. Why: On an upright screen the floating bar and the dishes fill the bottom. How: This applies when the card is taller than wide. */
+
+
+	.senLinPar { /* What: Raised Sender Line Paragraph. Why: The wall has room just above the table. How: This sets the line over the doors at the right, as wide as the wall beside the pole. */
+
+
+		bottom    : calc( var( --car-bar-mar, 0px ) + var( --fes-dis-hei ) + var( --spa-ver-p01 ) );            /* Card Bar Margin, set by its parent, ~= 74.019px, Festivus Dishes Height, set by its parent, Spacing Vertical Base Plus 1 ~= 19.304px */
+		font-size : clamp( var( --fon-siz-p03 ), calc( var( --cdn-pow-006 ) * 1cqmin ), var( --fon-siz-p05 ) ); /* Font Size Base Plus 3 ~= 25.572px, Core-Design-Number to the Power of 6 ~= 5.405cqmin, Font Size Base Plus 5 ~= 44.876px */
+		max-width : 80%;
+
+
+	}
+
+
+}
+
+.scrReaUno { /* What: Screen Reader Unordered List. Why: The bubbles come and go too fast to be read aloud. How: This uses the visually hidden technique, a one-pixel clipped box with literal values since none of them is spacing. */
+
+
+	border      : 0;
+	clip-path   : inset( 50% );
+	height      : 1px;
+	margin      : -1px;
+	overflow    : hidden;
+	padding     : 0;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+/* #endregion fesCarDiv */
+
+

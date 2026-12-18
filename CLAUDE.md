@@ -227,8 +227,8 @@ the family's fonts and colors.
   and the Family occasion, never buttons or links, which stay orange.
 - **Fonts**: the family's three, none added, since each card brings its own.
 - **Occasions**: Birthday (orange), Family (berry: Mother's and Father's
-  Day), and Holiday (blue: Fourth of July, Halloween, Thanksgiving, and
-  Christmas).
+  Day), and Holiday (blue: Fourth of July, Halloween, Thanksgiving, Festivus,
+  and Christmas).
 - **Sports occasion** (added 2026-12-06 with the Border War 2026 card,
   confirmed by the user the same day): a fourth occasion, Sports, whose tag
   is green, the color of a playing field, from the success role's tint and
@@ -236,8 +236,9 @@ the family's fonts and colors.
   this site fills in `styles.css` since the design package leaves them empty.
 - **Holiday filters** (decided by the user 2026-11-14): besides the three
   occasions, the Gallery's filter offers each holiday on its own, in the order
-  they fall in the year: Fourth of July, Halloween, Thanksgiving, and
-  Christmas. A Holiday card names its holiday in its catalog row's `holStr`, so
+  they fall in the year: Fourth of July, Halloween, Thanksgiving, Festivus
+  (added by the user 2026-12-18, since more Festivus cards may follow in later
+  years), and Christmas. A Holiday card names its holiday in its catalog row's `holStr`, so
   it shows under both Holiday and its holiday, and the search matches the
   holiday's name. Valentine's Day joins the list, ahead of the others, once
   there's a Valentine's card.
@@ -455,6 +456,48 @@ with a sender.
 - **Previews**: the tile preview is the finished card captured at 1,920 by
   1,080 with no names, and the link preview `public/social/merry-elfmas.png`
   ships as a PNG (about 125 KB), with nothing hidden.
+
+## The Happy Festivus card
+Planned and decided with the user 2026-12-18, built on the `festivus-card`
+branch. A card at `/happy-festivus` in tribute to Seinfeld's "The Strike",
+listed under Holiday and Festivus. It takes a recipient through `?name=` and a
+sender through `?from=`.
+- **The scene**: a family dining room in flat SVG shapes
+  (`dinner-drawing.ts`), after the episode's, with no people: a table laid
+  around a sliced meatloaf on lettuce, a window, glass doors, and the bare
+  aluminum pole in the left corner, with a glint running down it and no
+  tinsel. Everything is sized from the table's height, a share of the screen
+  above the floating bar, and the dishes run off the sides of a narrow screen.
+- **The bubbles** (the user's lines and order): six round bubbles with no
+  pointers, each in a spot of its own on the wall, at most two at a time, a new
+  one arriving as the one two before it leaves. Each stays up for a duration
+  step per word, set per line in `WOR_STE_ARR`: the slogan's Base Plus 2, Base
+  for the two longest (the grievances and the silk sheet), and Base Plus 1 for
+  the rest (sped up by the user 2026-12-18). The dishes rattle on "I got a lot
+  of problems with you people!" and on "Until you pin me".
+- **Names in the lines** (decided by the user 2026-12-18): the recipient
+  stands in for Kruger in the silk sheet line and for George in the pin line.
+  Without one, neither line names anybody, so both speak to the reader.
+- **The greeting**: once the wall clears, the wall fades to a pale cream and
+  "Happy Festivus, [name]!" is uncovered in dark holiday green (chosen by the
+  user 2026-12-18 over aluminum lettering in a dimmed room), then "From
+  [sender]", in the same green, on the cloth in the bottom right corner, beside
+  the floating bar, or over the doors just above the table on an upright screen
+  (decided by the user 2026-12-18). On a sideways screen 760px wide and below,
+  the bar leaves no room beside it, so the line sits just above the bar and the
+  cloth runs past the right edge to stay behind it. Under reduced motion the
+  card opens on it, and the six lines are left to a visually hidden list, which
+  screen readers get either way.
+- **Fonts**: Baloo 2 for the bubbles and Bebas Neue for the greeting, each
+  with its extended Latin file for names. Fredoka was tried first and dropped,
+  since it lacks letters common in names, such as ę and ğ.
+- **Previews**: the tile preview is the finished card captured at 1,920 by
+  1,080 with no names, and the link preview `public/social/happy-festivus.png`
+  ships as a PNG (about 159 KB).
+- **Tests**: the card's states are desktop, phone, and a phone held sideways
+  (844 by 390), and `tests/interaction/festivus.spec.ts` checks no more than
+  two bubbles ever show, every line is said, the wall clears, and the lines
+  with and without a name.
 
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's
