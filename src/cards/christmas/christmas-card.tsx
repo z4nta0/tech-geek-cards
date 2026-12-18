@@ -16,15 +16,15 @@ import { redMotFun          } from '../../utils/motion.ts';   // What: Reduced M
 import { rhyPixFun          } from '../../utils/rhythm.ts';   // What: Rhythm Pixel Function. Why: The card's distances are vertical rhythm steps, such as the glitch's shift. How: This returns a step's size in pixels.
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'; // What: Scramble Text Plugin. Why: The hacked heading types itself out through random characters. How: This GSAP plugin animates text that way.
 import { SplitText          } from 'gsap/SplitText';          // What: Split Text. Why: The messages fade in one letter at a time. How: This GSAP plugin wraps each letter so it can animate on its own.
-import { staSnoFun          } from './snowfall.ts';           // What: Start Snowfall Function. Why: Snow falls over the last scene. How: This starts it and returns the function that stops it.
+import { staSnoFun          } from '../../ui/snowfall.ts';    // What: Start Snowfall Function. Why: Snow falls over the last scene. How: This starts it and returns the function that stops it.
 import { useGSAP            } from '@gsap/react';             // What: Use GSAP. Why: The timeline has to be built after the card renders and undone when it leaves. How: This GSAP hook runs it in a context it reverts on unmount.
 import { useRef             } from 'react';                   // What: Use Reference. Why: The timeline animates specific elements. How: Each animated element gets a ref.
 import { useSearchParams    } from 'react-router';            // What: Use Search Parameters. Why: The greeting can name its recipient. How: This reads the address's ?name= parameter.
 import { useState           } from 'react';                   // What: Use State. Why: The wipe's grid is measured once, when the card opens. How: This keeps the measured columns and rows.
 
 
-import type { JSX       } from 'react';         // What: JSX. Why: The component declares the element it returns. How: This types its return as a JSX element.
-import type { SnoSetTyp } from './snowfall.ts'; // What: Snowfall Settings Type. Why: The card picks the snow's amount and speed for the screen. How: This types those settings.
+import type { JSX       } from 'react';                // What: JSX. Why: The component declares the element it returns. How: This types its return as a JSX element.
+import type { SnoSetTyp } from '../../ui/snowfall.ts'; // What: Snowfall Settings Type. Why: The card picks the snow's amount and speed for the screen. How: This types those settings.
 
 // #endregion Imports
 
@@ -480,12 +480,12 @@ function ChrCarCom ( { isaPraBoo = false } : CacProTyp ) : JSX.Element {
 				<img
 					className={ cssModObj.snoManIma }
 
-					fetchPriority='high' // What: Fetch Priority. Why: The snowman is the largest image the snowy scene first shows. How: This asks the browser to fetch it ahead of its other downloads, as the listed card's raw page preloads it.
-					height='217' // What: Intrinsic Height. Why: The page shouldn't shift while the image loads. How: This is the full snowman's height in pixels.
-					sizes='max(59px, 6vw)' // What: Snowman Sizes. Why: The browser picks a copy before it lays the page out, so it has to be told how wide the snowman shows. How: This gives his width as his rule sets it, about 59px or 6% of the screen, whichever is larger.
+					fetchPriority='high'                                  // What: Fetch Priority. Why: The snowman is the largest image the snowy scene first shows. How: This asks the browser to fetch it ahead of its other downloads, as the listed card's raw page preloads it.
+					height='217'                                          // What: Intrinsic Height. Why: The page shouldn't shift while the image loads. How: This is the full snowman's height in pixels.
+					sizes='max(59px, 6vw)'                                // What: Snowman Sizes. Why: The browser picks a copy before it lays the page out, so it has to be told how wide the snowman shows. How: This gives his width as his rule sets it, about 59px or 6% of the screen, whichever is larger.
 					src={ snoManUrl }
 					srcSet={ `${ snoSmaUrl } 104w, ${ snoManUrl } 180w` } // What: Snowman Source Set. Why: A phone shows the snowman about 59px wide, far under the full copy. How: This offers the 104px and 180px copies by width.
-					width='180' // What: Intrinsic Width. Why: The page shouldn't shift while the image loads. How: This is the full snowman's width in pixels.
+					width='180'                                           // What: Intrinsic Width. Why: The page shouldn't shift while the image loads. How: This is the full snowman's width in pixels.
 
 					alt='A cartoon snowman with his stick arms raised'
 				/>{ /* What: Snowman Image Element. Why: A snowman waves from the corner. How: This shows the snowman, tilted, in the lower left. */ }

@@ -5,7 +5,7 @@
  * snowfall.ts = Snowfall
  *
  * @summary
- * The Christmas card's falling snow. Each snowflake is a small round div that
+ * Falling snow for a card's scene. Each snowflake is a small round div that
  * falls at its own speed while swaying side to side, and starts again at the
  * top, with a new size, speed, and sway, once it falls past the bottom or
  * drifts past either side. The flakes move by transform alone, on
