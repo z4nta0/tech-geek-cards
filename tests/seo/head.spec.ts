@@ -182,6 +182,17 @@ const PAG_HEA_ARR = [ // What: Page Head Array. Why: Every page's head is checke
 
 	},
 
+	{ // What: Happy Festivus Page Head Row. Why: This page is indexed under its own canonical address. How: This names its path, its title, and its canonical address.
+
+
+		canStr : `${ LIV_URL_STR }happy-festivus`,
+		heaBoo : true,
+		patStr : '/happy-festivus',
+		titStr : 'Happy Festivus Card | TechGeek.cards'
+
+
+	},
+
 	{ // What: Happy Halloween Page Head Row. Why: This page is indexed under its own canonical address. How: This names its path, its title, and its canonical address.
 
 
