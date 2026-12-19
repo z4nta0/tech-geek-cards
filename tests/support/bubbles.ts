@@ -40,7 +40,7 @@ type WinBubTyp = { __maxBubNum : number; __seeBubArr : number[] }; // What: Wind
 
 // #region Constants
 
-const BUB_SEL_STR = '[class*="bubZonDiv"] > div'; // What: Bubble Selector String. Why: Every check reads the bubbles. How: This finds them by the class name Vite keeps inside the hashed class.
+const BUB_SEL_STR = '[class*="linBubDiv"]'; // What: Bubble Selector String. Why: Every check reads the bubbles. How: This finds them by the class name Vite keeps inside the hashed class.
 
 // #endregion Constants
 

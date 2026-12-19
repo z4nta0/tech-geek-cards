@@ -1,0 +1,511 @@
+
+
+
+/**
+ * merry-christmas-story-card.module.css = Merry Christmas Story Card Module
+ *
+ * @summary
+ * Styles for StoCarCom, a card that covers the screen with a living room: a
+ * papered wall over a wood floor, a window, a tree, a boy in a bunny suit in
+ * the middle, speech bubbles around him, laughs in the lower left corner,
+ * and the greeting over his head.
+ * Everything is sized from the boy's height, a share of the screen above the
+ * floating bar, so the room fits any shape of screen. The card brings its
+ * own fonts, declared here so they load with the card. Nothing here animates
+ * through CSS: GSAP plays everything.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+*/
+
+
+
+@font-face { /* What: Baloo 2 Font Face. Why: The bubbles' lines are set in a round, friendly face. How: This loads the font's Latin medium weight from the shared fonts folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Baloo 2';
+	font-weight   : 500;
+	src           : url( '../../assets/fonts/baloo-2-latin-500-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Berkshire Swash Font Face. Why: The greeting looks like an old storybook's title. How: This loads the font's Latin file from the card's folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Berkshire Swash';
+	font-weight   : 400;
+	src           : url( './berkshire-swash-latin-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Berkshire Swash Extended Font Face. Why: A sender's or recipient's name can hold letters beyond basic Latin, such as Ł, which the Latin file lacks. How: This declares the font's extended Latin file for those characters only, so the browser downloads it only when a name uses one. */
+
+
+	font-display  : swap;
+	font-family   : 'Berkshire Swash';
+	font-weight   : 400;
+	src           : url( './berkshire-swash-latin-ext-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; /* What: Extended Latin Range. Why: Only a name with one of these characters needs this file. How: These are Fontsource's extended Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Mali Font Face. Why: The laughs are lettered in a childlike hand. How: This loads the font's Latin bold weight from the shared fonts folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Mali';
+	font-weight   : 700;
+	src           : url( '../../assets/fonts/mali-latin-700-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+
+
+/* #region stoCarDiv */
+
+.stoCarDiv { /* What: Story Card Div. Why: The card fills the screen with the living room. How: This fixes it over the whole viewport, clips anything past its edges, measures itself as a container, and sets the colors and fonts its parts share. */
+
+
+	--sto-bas-col : #2E5A60;                                 /* What: Story Baseboard Shade Color. Why: The baseboard meets the wall in shadow. How: This is #2E5A60. */
+	--sto-blu-col : #2F5FA8;                                 /* What: Story Blue Color. Why: One present is wrapped in blue. How: This is #2F5FA8. */
+	--sto-bub-fon : 'Baloo 2', var( --fon-fam-mai );         /* Font Family Main = 'Syne', sans-serif */ /* What: Story Bubble Font. Why: The bubbles' lines are set in a round, friendly face. How: This names Baloo 2, falling back to the main font. */
+	--sto-cre-col : #FFF6E4;                                 /* What: Story Cream Color. Why: The lettering and the baseboard are cream. How: This is #FFF6E4. */
+	--sto-cur-col : #B23A44;                                 /* What: Story Curtain Color. Why: The curtains are red. How: This is #B23A44. */
+	--sto-cus-col : #8E2A33;                                 /* What: Story Curtain Shade Color. Why: The curtains hang in folds. How: This is #8E2A33. */
+	--sto-flo-col : #8A5632;                                 /* What: Story Floor Color. Why: The floor is wood. How: This is #8A5632. */
+	--sto-fls-col : #6E4226;                                 /* What: Story Floor Shade Color. Why: The boards have seams and shadows. How: This is #6E4226. */
+	--sto-gol-col : #E9B949;                                 /* What: Story Gold Color. Why: The star, tinsel, ribbon, and rod are gold. How: This is #E9B949. */
+	--sto-grd-col : #1E4A30;                                 /* What: Story Green Dark Color. Why: Each tier shades the one below. How: This is #1E4A30. */
+	--sto-gre-col : #2F6E45;                                 /* What: Story Green Color. Why: The tree is green. How: This is #2F6E45. */
+	--sto-hai-col : #E3B866;                                 /* What: Story Hair Color. Why: The boy is blond. How: This is #E3B866. */
+	--sto-ink-col : #33231F;                                 /* What: Story Ink Color. Why: The bubbles' words and the boy's features have to read clearly. How: This is #33231F. */
+	--sto-lau-fon : 'Mali', var( --fon-fam-mai );            /* Font Family Main = 'Syne', sans-serif */ /* What: Story Laugh Font. Why: The laughs belong to a little kid. How: This names Mali, a childlike hand, falling back to the main font. */
+	--sto-let-fon : 'Berkshire Swash', var( --fon-fam-mai ); /* Font Family Main = 'Syne', sans-serif */ /* What: Story Lettering Font. Why: The greeting looks like an old storybook's title. How: This names Berkshire Swash, falling back to the main font. */
+	--sto-lib-col : #5FA8F0;                                 /* What: Story Light Blue Color. Why: Some of the tree's lights are blue. How: This is #5FA8F0. */
+	--sto-lir-col : #FF5A4F;                                 /* What: Story Light Red Color. Why: Some of the tree's lights are red. How: This is #FF5A4F. */
+	--sto-liy-col : #FFD75E;                                 /* What: Story Light Yellow Color. Why: Some of the tree's lights are yellow. How: This is #FFD75E. */
+	--sto-pid-col : #E57FA3;                                 /* What: Story Pink Dark Color. Why: The suit has shaded parts. How: This is #E57FA3. */
+	--sto-pil-col : #FFD6E3;                                 /* What: Story Pink Light Color. Why: The ears and belly are paler. How: This is #FFD6E3. */
+	--sto-pin-col : #F7A1BE;                                 /* What: Story Pink Color. Why: The bunny suit is very pink. How: This is #F7A1BE. */
+	--sto-red-col : #B8292F;                                 /* What: Story Red Color. Why: One present is wrapped in red. How: This is #B8292F. */
+	--sto-ros-col : #E8577F;                                 /* What: Story Rose Color. Why: The boy blushes, and bunnies have pink noses. How: This is #E8577F. */
+	--sto-rug-col : #7A2B36;                                 /* What: Story Rug Color. Why: The rug is dark red. How: This is #7A2B36. */
+	--sto-rul-col : #B9646B;                                 /* What: Story Rug Light Color. Why: The rug has a paler ring. How: This is #B9646B. */
+	--sto-ski-col : #FBD9C0;                                 /* What: Story Skin Color. Why: The boy's face is fair. How: This is #FBD9C0. */
+	--sto-sks-col : #EDBB9C;                                 /* What: Story Skin Shade Color. Why: The nose and eyelids are in shade. How: This is #EDBB9C. */
+	--sto-sky-col : #BFDDEB;                                 /* What: Story Sky Color. Why: It's a cold, bright morning. How: This is #BFDDEB. */
+	--sto-tru-col : #6B4226;                                 /* What: Story Trunk Color. Why: The tree's trunk is brown. How: This is #6B4226. */
+	--sto-wal-col : #3F7076;                                 /* What: Story Wall Color. Why: The walls are papered in teal. How: This is #3F7076. */
+	--sto-wap-col : #48797F;                                 /* What: Story Wall Pattern Color. Why: The wallpaper has a stripe. How: This is #48797F. */
+	--sto-whi-col : #FFFFFF;                                 /* What: Story White Color. Why: The bubbles, snow, and fluff are white. How: This is #FFFFFF. */
+	--sto-win-col : #F1E9DA;                                 /* What: Story Window Trim Color. Why: The window is painted off-white. How: This is #F1E9DA. */
+
+	container-name : stoCarDiv;
+	container-type : size;
+	inset          : 0;
+	overflow       : hidden;
+	position       : fixed;
+
+
+}
+
+
+/* #region livRooDiv */
+
+.livRooDiv { /* What: Living Room Div. Why: The scene, the bubbles, and the lettering all fit around the boy. How: This fills the card with striped wallpaper over a baseboard and a wood floor, and works out the sizes everything in the room reads. */
+
+
+	--sto-ava-hei : calc( 100cqh - var( --car-bar-mar, 0px ) );                                             /* Card Bar Margin, set by its parent, ~= 74.019px */ /* What: Story Available Height. Why: Everything but the floor stays above the floating bar. How: This is the card's height less the bar's margin. */
+	--sto-boy-hei : calc( var( --sto-ava-hei ) * var( --cdn-pow-001-rec ) );                                /* Story Available Height, set by its rule, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755 */ /* What: Story Boy Height. Why: The boy fills the room, with space over his ears for the greeting. How: This is about three quarters of the height. */
+	--sto-boy-off : var( --car-bar-mar, 0px );                                                              /* Card Bar Margin, set by its parent, ~= 74.019px */ /* What: Story Boy Offset. Why: The boy stands just above the floating bar. How: This is how far up his feet are. */
+	--sto-flo-hei : calc( var( --sto-boy-off ) + var( --sto-boy-hei ) * var( --cdn-pow-007-rec ) );         /* Story Boy Offset, set by its rule, Story Boy Height, set by its rule, Core-Design-Number to the Power of 7 Reciprocal ~= 0.140 */ /* What: Story Floor Height. Why: The floor reaches behind the boy's feet. How: This is about a seventh of his height above where he stands. */
+	--sto-sid-wid : calc( 50cqw - var( --sto-boy-hei ) * var( --cdn-pow-005-rec ) - var( --spa-hor-p01 ) ); /* Story Boy Height, set by its rule, Core-Design-Number to the Power of 5 Reciprocal ~= 0.245, Spacing Horizontal Base Plus 1 ~= 19.304px */ /* What: Story Side Width. Why: The bubbles sit beside the boy without covering him. How: This is half the card less half the boy, whose drawing is a little under half as wide as it's tall, and a margin. */
+
+	background-image :
+		linear-gradient( to top, var( --sto-flo-col ) 0 var( --sto-flo-hei ), var( --sto-bas-col ) 0 calc( var( --sto-flo-hei ) + var( --ver-rhy-m07 ) * 1rem ), var( --sto-win-col ) 0 calc( var( --sto-flo-hei ) + var( --ver-rhy-p01 ) * 1rem ), transparent 0 ),
+		repeating-linear-gradient( to right, var( --sto-wal-col ) 0 calc( var( --ver-rhy-p03 ) * 1rem ), var( --sto-wap-col ) 0 calc( var( --ver-rhy-p05 ) * 1rem ) ); /* Story Floor Color = #8A5632, Story Floor Height, set by its rule, Story Baseboard Shade Color = #2E5A60, Vertical Rhythm Base Minus 7 ~= 2.035px, Story Window Trim Color = #F1E9DA, Vertical Rhythm Base Plus 1 ~= 19.304px, Story Wall Color = #3F7076, Vertical Rhythm Base Plus 3 ~= 33.876px, Story Wall Pattern Color = #48797F, Vertical Rhythm Base Plus 5 ~= 59.447px */
+	inset            : 0;
+	position         : absolute;
+
+
+}
+@container stoCarDiv ( orientation : portrait ) { /* What: Upright Living Room Div. Why: An upright screen has no room beside the boy. How: This applies when the card is taller than wide. */
+
+
+	.livRooDiv { /* What: Upright Living Room Div Sizes. Why: The bubbles and the greeting go over the boy's head. How: This makes him shorter, raises him so the sign-off fits below, and gives each side half the card. */
+
+
+		--sto-boy-hei : calc( var( --sto-ava-hei ) * var( --cdn-pow-002-rec ) );  /* Story Available Height, set by its base rule, Core-Design-Number to the Power of 2 Reciprocal ~= 0.570 */
+		--sto-boy-off : calc( var( --car-bar-mar, 0px ) + var( --spa-ver-p05 ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Spacing Vertical Base Plus 5 ~= 59.447px */
+		--sto-sid-wid : calc( 50cqw - var( --spa-hor-p01 ) );                     /* Spacing Horizontal Base Plus 1 ~= 19.304px */
+
+
+	}
+
+
+}
+
+.winDraSvg { /* What: Window Drawing SVG. Why: The window hangs at the right. How: This sets it on the wall below the greeting, a little over half the boy's height. */
+
+
+	bottom   : calc( var( --sto-flo-hei ) + var( --sto-boy-hei ) * var( --cdn-pow-006-rec ) ); /* Story Floor Height, set by its parent, Story Boy Height, set by its parent, Core-Design-Number to the Power of 6 Reciprocal ~= 0.185 */
+	height   : calc( var( --sto-boy-hei ) * var( --cdn-pow-002-rec ) );                        /* Story Boy Height, set by its parent, Core-Design-Number to the Power of 2 Reciprocal ~= 0.570 */
+	overflow : visible;
+	position : absolute;
+	right    : 8%;
+
+
+}
+@container stoCarDiv ( orientation : portrait ) { /* What: Upright Window Drawing SVG. Why: The boy stands in front of the window on a narrow screen. How: This applies when the card is taller than wide. */
+
+
+	.winDraSvg { /* What: Shifted Window Drawing SVG. Why: Part of the window is enough to set the scene. How: This runs it off the right edge. */
+
+
+		right : -14%;
+
+
+	}
+
+
+}
+
+.treDraSvg { /* What: Tree Drawing SVG. Why: The tree stands at the left. How: This stands it on the floor behind the boy, as tall as he is with his ears. */
+
+
+	bottom   : var( --sto-boy-off ); /* Story Boy Offset, set by its parent */
+	height   : var( --sto-boy-hei ); /* Story Boy Height, set by its parent */
+	left     : 6%;
+	overflow : visible;
+	position : absolute;
+
+
+}
+@container stoCarDiv ( orientation : portrait ) { /* What: Upright Tree Drawing SVG. Why: The boy stands in front of the tree on a narrow screen. How: This applies when the card is taller than wide. */
+
+
+	.treDraSvg { /* What: Shifted Tree Drawing SVG. Why: Part of the tree is enough to set the scene. How: This runs it off the left edge. */
+
+
+		left : -20%;
+
+
+	}
+
+
+}
+
+
+/* #region boyDraSvg */
+
+.boyDraSvg { /* What: Boy Drawing SVG. Why: The boy stands in the middle of any screen. How: This centers him on the floor, the rug free to run past his box. */
+
+
+	bottom    : var( --sto-boy-off ); /* Story Boy Offset, set by its parent */
+	height    : var( --sto-boy-hei ); /* Story Boy Height, set by its parent */
+	left      : 50%;
+	max-width : none;
+	overflow  : visible;
+	position  : absolute;
+	transform : translateX( -50% );
+
+
+}
+
+.lidCloGro { /* What: Lid Closed Group. Why: The boy's eyes are open until he blinks. How: This hides the eyelids until GSAP shows them. */
+
+
+	opacity : 0;
+
+
+}
+
+/* #endregion boyDraSvg */
+
+
+
+/* #region bubZonDiv */
+
+.bubZonDiv { /* What: Bubble Zone Div. Why: The bubbles stay off the boy's face. How: This spans the card from near its top to the floor, each bubble keeping to its own side. */
+
+
+	bottom       : var( --sto-flo-hei ); /* Story Floor Height, set by its parent */
+	inset-inline : 0;
+	position     : absolute;
+	top          : var( --spa-ver-p02 ); /* Spacing Vertical Base Plus 2 ~= 25.572px */
+
+
+}
+@container stoCarDiv ( orientation : portrait ) { /* What: Upright Bubble Zone Div. Why: The bubbles go over the boy's head on an upright screen. How: This applies when the card is taller than wide. */
+
+
+	.bubZonDiv { /* What: Raised Bubble Zone Div. Why: The boy takes the lower part of the card. How: This ends the zone at the tips of his ears. */
+
+
+		bottom : calc( var( --sto-boy-off ) + var( --sto-boy-hei ) ); /* Story Boy Offset, set by its parent, Story Boy Height, set by its parent */
+
+
+	}
+
+
+}
+
+
+/* #region bubSpoDiv */
+
+.bubSpoDiv { /* What: Bubble Spot Div. Why: Each line shows up at a random spot, a little crooked. How: This is as wide as its bubble, up to its side's width or a cap that keeps a long line to a few short rows, and set down its side by its share of the free height. */
+
+
+	max-width : min( var( --sto-sid-wid ), calc( var( --ver-rhy-p11 ) * 1rem ) ); /* Story Side Width, set by its parent, Vertical Rhythm Base Plus 11 ~= 321.273px */
+	position  : absolute;
+	top       : calc( var( --bub-dow-off ) * 100% );                              /* Bubble Down Offset, set by its element */
+	width     : max-content;
+
+
+}
+.bubSpoDiv--left { /* What: Bubble Spot Div Left. Why: The first and third lines come from the left. How: This sets it in from the left edge by its share of the free width, then pulls it back by the same share of its own size and tilts it. */
+
+
+	left      : calc( var( --spa-hor-m01 ) + var( --bub-acr-off ) * ( var( --sto-sid-wid ) ) );                                         /* Spacing Horizontal Base Minus 1 = 11px, Bubble Across Offset, set by its element, Story Side Width, set by its parent */
+	transform : translate( calc( var( --bub-acr-off ) * -100% ), calc( var( --bub-dow-off ) * -100% ) ) rotate( var( --bub-til-ang ) ); /* Bubble Across Offset, set by its element, Bubble Down Offset, set by its element, Bubble Tilt Angle, set by its element */
+
+
+}
+.bubSpoDiv--right { /* What: Bubble Spot Div Right. Why: The second and fourth lines come from the right. How: This sets it in from the right edge by its share of the free width, then pulls it back by the same share of its own size and tilts it. */
+
+
+	right     : calc( var( --spa-hor-m01 ) + var( --bub-acr-off ) * ( var( --sto-sid-wid ) ) );                                        /* Spacing Horizontal Base Minus 1 = 11px, Bubble Across Offset, set by its element, Story Side Width, set by its parent */
+	transform : translate( calc( var( --bub-acr-off ) * 100% ), calc( var( --bub-dow-off ) * -100% ) ) rotate( var( --bub-til-ang ) ); /* Bubble Across Offset, set by its element, Bubble Down Offset, set by its element, Bubble Tilt Angle, set by its element */
+
+
+}
+
+.linBubDiv { /* What: Line Bubble Div. Why: Someone in the family is speaking. How: This is a round white bubble with no pointer, its words growing with the screen. */
+
+
+	background-color : var( --sto-whi-col );                                                                       /* Story White Color = #FFFFFF */
+	border-radius    : calc( var( --ver-rhy-p03 ) * 1rem );                                                        /* Vertical Rhythm Base Plus 3 ~= 33.876px */
+	box-shadow       : var( --ele-lar-sha );                                                                       /* Elevation Large Shadow, set by the design package */
+	color            : var( --sto-ink-col );                                                                       /* Story Ink Color = #33231F */
+	font-family      : var( --sto-bub-fon );                                                                       /* Story Bubble Font = 'Baloo 2', main font */
+	font-size        : clamp( var( --fon-siz-p01 ), calc( var( --cdn-pow-005 ) * 1cqmin ), var( --fon-siz-p03 ) ); /* Font Size Base Plus 1 ~= 14.572px, Core-Design-Number to the Power of 5 ~= 4.080cqmin, Font Size Base Plus 3 ~= 25.572px */
+	font-weight      : 500;
+	line-height      : var( --ver-rhy-bas );                                                                       /* Vertical Rhythm Base ~= 1.325 */
+	overflow-wrap    : anywhere;
+	padding          : var( --spa-ver-m01 ) var( --spa-hor-p01 );                                                  /* Spacing Vertical Base Minus 1 = 11px, Spacing Horizontal Base Plus 1 ~= 19.304px */
+	text-align       : center;
+	text-wrap        : balance;                                                                                    /* What: Balanced Lines. Why: A word left alone on the last line reads badly. How: This evens the lines' lengths. */
+	visibility       : hidden;                                                                                     /* What: Hidden Start. Why: No bubble shows before its turn. How: The timeline's autoAlpha shows it. */
+
+
+}
+
+/* #endregion bubSpoDiv */
+
+/* #endregion bubZonDiv */
+
+
+
+/* #region lauZonDiv */
+
+.lauZonDiv { /* What: Laugh Zone Div. Why: The little brother is just past the lower left edge. How: This is a point in that corner, on the floor beside the floating bar, that every laugh rises from. */
+
+
+	bottom   : var( --spa-ver-p01 ); /* Spacing Vertical Base Plus 1 ~= 19.304px */
+	left     : var( --spa-hor-p01 ); /* Spacing Horizontal Base Plus 1 ~= 19.304px */
+	position : absolute;
+
+
+}
+@container stoCarDiv ( orientation : portrait ) { /* What: Upright Laugh Zone Div. Why: On an upright screen the floating bar fills the bottom. How: This applies when the card is taller than wide. */
+
+
+	.lauZonDiv { /* What: Raised Laugh Zone Div. Why: The laughs have to clear the bar. How: This raises the corner to the strip of floor between the boy and the bar. */
+
+
+		bottom : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+
+
+	}
+
+
+}
+@container stoCarDiv ( orientation : landscape ) and ( max-width : 760px ) { /* What: Narrow Laugh Zone Div. Why: On a small phone held sideways, the floating bar leaves no room beside it. How: This applies when the card is wider than tall and 760px wide or less. */
+
+
+	.lauZonDiv { /* What: Lifted Laugh Zone Div. Why: The laughs have to clear the bar. How: This raises the corner above it. */
+
+
+		bottom : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+
+
+	}
+
+
+}
+
+.lauSouSpa { /* What: Laugh Sound Span. Why: A laugh is background noise beside the lines. How: This letters it in the tree lights' yellow with a solid dark red shadow, unseen until GSAP pops it up from its lower left corner. */
+
+
+	bottom           : 0;
+	color            : var( --sto-liy-col );                                                                       /* Story Light Yellow Color = #FFD75E */
+	filter           : drop-shadow( 0 calc( var( --ver-rhy-m06 ) * 1rem ) 0 var( --sto-cus-col ) );                /* Vertical Rhythm Base Minus 6 ~= 2.696px, Story Curtain Shade Color = #8E2A33 */
+	font-family      : var( --sto-lau-fon );                                                                       /* Story Laugh Font = 'Mali', main font */
+	font-size        : clamp( var( --fon-siz-p02 ), calc( var( --cdn-pow-005 ) * 1cqmin ), var( --fon-siz-p04 ) ); /* Font Size Base Plus 2 ~= 19.304px, Core-Design-Number to the Power of 5 ~= 4.080cqmin, Font Size Base Plus 4 ~= 33.876px */
+	font-weight      : 700;
+	left             : 0;
+	line-height      : var( --ver-rhy-m01 );                                                                       /* Vertical Rhythm Base Minus 1 = 1 */
+	position         : absolute;
+	transform-origin : left bottom;
+	visibility       : hidden;
+	white-space      : nowrap;
+
+
+}
+.lauSouSpa--large { /* What: Laugh Sound Span Large. Why: The biggest laugh is the loudest. How: This sets it a step bigger. */
+
+
+	font-size : clamp( var( --fon-siz-p03 ), calc( var( --cdn-pow-006 ) * 1cqmin ), var( --fon-siz-p05 ) ); /* Font Size Base Plus 3 ~= 25.572px, Core-Design-Number to the Power of 6 ~= 5.404cqmin, Font Size Base Plus 5 ~= 44.876px */
+
+
+}
+.lauSouSpa--small { /* What: Laugh Sound Span Small. Why: He's trying to hold these in. How: This sets them a step smaller. */
+
+
+	font-size : clamp( var( --fon-siz-p01 ), calc( var( --cdn-pow-004 ) * 1cqmin ), var( --fon-siz-p03 ) ); /* Font Size Base Plus 1 ~= 14.572px, Core-Design-Number to the Power of 4 ~= 3.080cqmin, Font Size Base Plus 3 ~= 25.572px */
+
+
+}
+
+/* #endregion lauZonDiv */
+
+
+
+/* #region greWraDiv */
+
+.greWraDiv { /* What: Greeting Wrap Div. Why: The greeting ends the card over the boy's head. How: This fills the room between his ears and the card's top, measures itself as a container, and centers the greeting in it. */
+
+
+	align-content  : center;
+	bottom         : calc( var( --sto-boy-off ) + var( --sto-boy-hei ) ); /* Story Boy Offset, set by its parent, Story Boy Height, set by its parent */
+	container-name : greWraDiv;
+	container-type : size;
+	display        : grid;
+	inset-inline   : var( --spa-hor-bas );                                /* Spacing Horizontal Base ~= 14.572px */
+	position       : absolute;
+	text-align     : center;
+	top            : var( --spa-ver-m01 );                                /* Spacing Vertical Base Minus 1 = 11px */
+
+
+}
+
+.greTitHea { /* What: Greeting Title Heading. Why: The greeting reads like an old storybook's title. How: This sets it in cream with a solid red shadow, sized to its box's width or height, whichever is tighter. */
+
+
+	color          : var( --sto-cre-col );                                                        /* Story Cream Color = #FFF6E4 */
+	filter         : drop-shadow( 0 calc( var( --ver-rhy-m06 ) * 1rem ) 0 var( --sto-cus-col ) ); /* Vertical Rhythm Base Minus 6 ~= 2.696px, Story Curtain Shade Color = #8E2A33 */
+	font-family    : var( --sto-let-fon );                                                        /* Story Lettering Font = 'Berkshire Swash', main font */
+	font-size      : clamp( var( --fon-siz-p04 ), min( calc( var( --cdn-pow-007 ) * 1cqw ), calc( var( --cdn-pow-013 ) * 1cqh ) ), var( --fon-siz-p09 ) ); /* Font Size Base Plus 4 ~= 33.876px, Core-Design-Number to the Power of 7 ~= 7.159cqw, Core-Design-Number to the Power of 13 ~= 38.691cqh, Font Size Base Plus 9 ~= 138.199px */
+	font-weight    : 400;
+	letter-spacing : normal;
+	line-height    : var( --ver-rhy-m01 );                                                        /* Vertical Rhythm Base Minus 1 = 1 */
+	margin         : 0;
+	overflow-wrap  : anywhere;
+
+
+}
+@container greWraDiv ( max-aspect-ratio : 5 / 2 ) { /* What: Upright Greeting Title Heading. Why: A narrow room has height to spare over the boy. How: This applies when the greeting's box is no more than two and a half times as wide as it's tall. */
+
+
+	.greTitHea { /* What: Larger Greeting Title Heading. Why: The greeting can wrap onto three or four lines at a bolder size. How: This sizes it to a bigger share of the box's width. */
+
+
+		font-size : clamp( var( --fon-siz-p04 ), min( calc( var( --cdn-pow-010 ) * 1cqw ), calc( var( --cdn-pow-011 ) * 1cqh ) ), var( --fon-siz-p09 ) ); /* Font Size Base Plus 4 ~= 33.876px, Core-Design-Number to the Power of 10 ~= 16.647cqw, Core-Design-Number to the Power of 11 ~= 22.053cqh, Font Size Base Plus 9 ~= 138.199px */
+
+
+	}
+
+
+}
+
+/* #endregion greWraDiv */
+
+
+
+.senLinPar { /* What: Sender Line Paragraph. Why: The card is signed in its bottom right corner, like a real one. How: This sets the line beside the floating bar in the greeting's face, in cream that reads on the wood floor, a long name wrapping upward in the room between the bar and the edge. */
+
+
+	bottom        : var( --spa-ver-bas );                                                                       /* Spacing Vertical Base ~= 14.572px */
+	color         : var( --sto-cre-col );                                                                       /* Story Cream Color = #FFF6E4 */
+	font-family   : var( --sto-let-fon );                                                                       /* Story Lettering Font = 'Berkshire Swash', main font */
+	font-size     : clamp( var( --fon-siz-p03 ), calc( var( --cdn-pow-005 ) * 1cqmin ), var( --fon-siz-p05 ) ); /* Font Size Base Plus 3 ~= 25.572px, Core-Design-Number to the Power of 5 ~= 4.080cqmin, Font Size Base Plus 5 ~= 44.876px */
+	font-weight   : 400;
+	line-height   : var( --ver-rhy-m01 );                                                                       /* Vertical Rhythm Base Minus 1 = 1 */
+	margin        : 0;
+	max-width     : calc( 50cqw - 280px );                                                                      /* What: Line Width. Why: The line can't run under the floating bar, which is about 490px wide. How: This is half the card less half the bar and some room on each side, in literal pixels that mirror the bar. */
+	overflow-wrap : anywhere;
+	position      : absolute;
+	right         : var( --spa-hor-p01 );                                                                       /* Spacing Horizontal Base Plus 1 ~= 19.304px */
+	text-align    : end;
+
+
+}
+@container stoCarDiv ( orientation : landscape ) and ( max-width : 760px ) { /* What: Narrow Sender Line Paragraph. Why: On a small phone held sideways, the floating bar leaves no room beside it. How: This applies when the card is wider than tall and 760px wide or less. */
+
+
+	.senLinPar { /* What: Lifted Sender Line Paragraph. Why: The floor's corner above the bar is clear. How: This sets the line there, right of the rug, where a long name wraps. */
+
+
+		bottom    : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+		max-width : 20%;
+
+
+	}
+
+
+}
+@container stoCarDiv ( orientation : portrait ) { /* What: Upright Sender Line Paragraph. Why: On an upright screen the floating bar fills the bottom. How: This applies when the card is taller than wide. */
+
+
+	.senLinPar { /* What: Raised Sender Line Paragraph. Why: The floor has a strip of its own under the boy. How: This sets the line there, just above the bar, stopping short of the left corner, where the last laugh comes up. */
+
+
+		bottom    : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+		max-width : 70%;
+
+
+	}
+
+
+}
+
+.scrReaUno { /* What: Screen Reader Unordered List. Why: The bubbles come and go too fast to be read aloud. How: This uses the visually hidden technique, a one-pixel clipped box with literal values since none of them is spacing. */
+
+
+	border      : 0;
+	clip-path   : inset( 50% );
+	height      : 1px;
+	margin      : -1px;
+	overflow    : hidden;
+	padding     : 0;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+/* #endregion livRooDiv */
+
+/* #endregion stoCarDiv */
+
+
