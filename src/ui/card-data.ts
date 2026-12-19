@@ -253,12 +253,12 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		lisBoo : true,
 		occStr : 'Holiday',
 		sluStr : 'merry-elfmas',
-		socStr : 'merry-elfmas.png',
+		socStr : 'merry-elfmas-2.png',
 		titStr : 'Merry Elfmas',
 
-		altStr : 'The Merry Elfmas card, a crayon drawing of a big elf in a green hat sniffing Santa on his throne.',
-		desStr : 'Santa on his throne and a big elf sniffing him, drawn in crayon, made out to them and signed by you.',
-		seaStr : 'Send an animated Merry Elfmas card in crayon: an elf tells Santa he sits on a throne of lies. Made out and signed by you.'
+		altStr : 'The Merry Elfmas card, a big elf in a pointy green hat sniffing Santa on his golden throne.',
+		desStr : 'Santa on his throne and a big, suspicious elf sniffing him, made out to them and signed by you.',
+		seaStr : 'Send an animated Merry Elfmas card: a big elf sniffs out Santa and tells him so. Made out to them by name and signed by you.'
 
 
 	},

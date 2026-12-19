@@ -417,24 +417,26 @@ branch. A Christmas card at `/merry-elfmas` in tribute to Elf, listed under
 Holiday and Christmas. It takes a recipient through `?name=` and a sender
 through `?from=`, the same way as the Merry Ernest Christmas card: the name
 joins the greeting ("Merry Elfmas, [name]!"), and the "From" line shows only
-with a sender.
-- **A child's crayon drawing** (the user's picks from the suggestions), a
-  little neater than a real child's: wobbly ink outlines and waxy scribbled
-  fills on ruled notebook paper, all SVG built in `crayon-drawing.ts`. Each
-  shape is a few rough points that a seeded random wobble and a Catmull-Rom
-  curve turn into a crayon line, with a zigzag scribble clipped inside it, so
-  the drawing never changes between visits or screenshots. The characters
-  are types, not the actors: a big grown-up elf in a pointy green hat and a
-  department-store Santa on a gold throne.
-- **The order**: the scene draws itself, Santa and his throne first (each
-  outline traced, then every part scribbled in), then the elf leaning in to
-  sniff him. The elf's bubble traces itself and his line writes in, "You
-  smell like beef and cheese, not Santa. You sit on a throne of lies!"; then
-  the greeting writes in a crayon color per letter, each with a small
-  wobble, then the sign-off. Last, the elf's face peeks up from the bottom
-  left edge, stops a little past halfway, pops up, grins wider, and says "I
-  like to smile. Smiling’s my favorite!", his hat's pom-pom bobbing from then
-  on.
+with a sender. Redrawn in flat shapes on the `elfmas-redraw` branch
+(2026-12-19), at the user's request: it was first drawn as a child's crayon
+drawing on notebook paper, and everything but the art stayed the same.
+- **The scene**: flat SVG shapes (`elf-drawing.ts`), like the other holiday
+  cards: a department-store Santa on a gold throne and a big grown-up elf in a
+  pointy green hat, on a rug before a pale striped wall. The characters are
+  types, not the actors, and the elf's outfit is the site's own: a green tunic
+  with a red pointed collar and red and white striped stockings, never the
+  film's costume.
+- **The order**: the scene pops in a piece at a time, Santa and his throne
+  first, then the elf leaning in to sniff him, the two smell lines drifting to
+  his nose from then on (added at the user's request 2026-12-19, so the
+  finished card keeps moving), never under reduced motion, as
+  `tests/interaction/elfmas.spec.ts` checks. The elf's bubble
+  springs out of its pointer and his line writes in, "You smell like beef and cheese, not
+  Santa. You sit on a throne of lies!"; then the greeting writes in a color
+  per letter, each with a small wobble, then the sign-off. Last, the elf's
+  face peeks up from the bottom left edge, stops a little past halfway, pops
+  up, grins wider, and says "I like to smile. Smiling’s my favorite!", his
+  hat's pom-pom bobbing from then on.
 - **Fonts**: Mali bold for the lettering, with its extended Latin file for
   names, and Patrick Hand for both bubbles, whose fixed lines need only the
   Latin file.
@@ -448,14 +450,17 @@ with a sender.
   2026-12-17), and the face is a step smaller on an upright screen. The face
   rises from just above the floating bar wherever the bar reaches its corner:
   1,024px wide and below, or no more than 1.2 times as wide as tall.
-- **Fills** (decided by the user 2026-12-17): each shape's scribble covers
-  the box around its outline's curve control points, since the smooth
-  outline bulges past the points it's drawn through, and the paper shows
-  between its strokes; a pale wash of the part's color under it was tried and
-  dropped, since it lost the scribbled look.
+- **The face's bubble has two pointers** (fixed 2026-12-19, after the user
+  found the one pointer aiming past him on a wide screen): `FAC_ABO_ARR`
+  points down at his hat where the bubble sits above him, and `FAC_BES_ARR`
+  points down and left where it sits beside him. The stylesheet shows the one
+  that fits.
+- **Bubble shadows are flat shapes**, since WebKit ignores a CSS
+  `drop-shadow()` on an SVG group.
 - **Previews**: the tile preview is the finished card captured at 1,920 by
-  1,080 with no names, and the link preview `public/social/merry-elfmas.png`
-  ships as a PNG (about 125 KB), with nothing hidden.
+  1,080 with no names, and the link preview `public/social/merry-elfmas-2.png`
+  ships as a PNG (about 84 KB), renamed with a `-2` for the redraw, since apps
+  cache previews, with nothing hidden.
 
 ## The Happy Festivus card
 Planned and decided with the user 2026-12-18, built on the `festivus-card`
