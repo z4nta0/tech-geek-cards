@@ -182,6 +182,17 @@ const PAG_HEA_ARR = [ // What: Page Head Array. Why: Every page's head is checke
 
 	},
 
+	{ // What: Merry Christmas Story Page Head Row. Why: This page is indexed under its own canonical address. How: This names its path, its title, and its canonical address.
+
+
+		canStr : `${ LIV_URL_STR }merry-christmas-story`,
+		heaBoo : true,
+		patStr : '/merry-christmas-story',
+		titStr : 'Merry Christmas Story Card | TechGeek.cards'
+
+
+	},
+
 	{ // What: Merry Christmas Vacation Page Head Row. Why: This page is indexed under its own canonical address. How: This names its path, its title, and its canonical address.
 
 

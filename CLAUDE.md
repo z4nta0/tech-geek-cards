@@ -103,9 +103,9 @@ adds a second field to the share dialog).
   since the user made it for their own father (decided 2026-10-14).
 - **The Christmas cards** (decided by the user 2026-10-15): one component, two
   catalog rows. The listed Merry Christmas card (`/merry-christmas`) is the
-  snowy scene alone, signed From, Tech Geek unless `?from=` says otherwise;
+  snowy scene alone, signed From Tech Geek unless `?from=` says otherwise;
   the full prank (`/merry-christmas-prank`), a fake hack before the snowy
-  scene, made for the user's family, stays unlisted and keeps its From, Mr.
+  scene, made for the user's family, stays unlisted and keeps its From Mr.
   Awesome default.
 - **Structured data**: a `WebSite` for this domain whose author is the same
   `Person` TechGeek.dev describes (`https://techgeek.dev/#person`), with the
@@ -534,6 +534,43 @@ recipient through `?name=` and a sender through `?from=`.
 - **Previews**: the tile preview is the finished card captured at 1,920 by
   1,080 with no names, and the link preview
   `public/social/merry-christmas-vacation.png` ships as a PNG (about 290 KB).
+
+## The Merry Christmas Story card
+Planned and decided with the user 2026-12-18, built on the
+`christmas-story-card` branch. A card at `/merry-christmas-story` in tribute
+to A Christmas Story, listed under Holiday and Christmas. It takes a recipient
+through `?name=` and a sender through `?from=`.
+- **The scene**: a living room on Christmas morning in flat SVG shapes
+  (`bunny-drawing.ts`), kept simple at the user's request: a tree, a window,
+  and a generic boy (never a likeness of the actor) in round glasses and a
+  pink bunny suit. Everything is sized from the boy's height, a share of the
+  screen above the floating bar.
+- **The bubbles** (the user's lines and order): four, with no pointers, at
+  most two at a time. The first and third stay left of the boy and the second
+  and fourth right, each at a random spot and a slight random tilt picked as
+  the card opens, the two on one side never in the same third of it. On an
+  upright screen they go over his head. He glances at each line and his blush
+  deepens.
+- **The little brother's laughs** (agreed with the user 2026-12-18): he's
+  never shown, only heard, as lettering with no bubble from the lower left
+  corner, five laughs at most. "*snicker*" and "Ha ha ha!" come as the first
+  two lines finish, nothing during "He does not!", "HA HA HA!" and "*snort*"
+  after the fourth, and one "Hee hee!" once the greeting and the sign-off have
+  landed. They never show under reduced motion, and screen readers skip them.
+- **The ending**: the greeting hops in a letter at a time, then "From
+  [sender]" in the bottom right corner, or under the boy on an upright screen.
+- **"From" takes no comma** (decided 2026-12-18): every card signs "From
+  [name]", so the Christmas cards lost theirs on this branch. Their link
+  previews were renamed with a `-3`, since apps cache previews, and their tile
+  preview was captured again.
+- **Fonts**: Berkshire Swash for the greeting, in the card's folder; Baloo 2
+  for the bubbles and Mali for the laughs, both shared in `src/assets/fonts/`.
+- **Tests**: the card's states are desktop, phone, and a phone held sideways
+  (844 by 390), and `tests/interaction/story.spec.ts` checks the bubbles'
+  count and sides, the laughs, and reduced motion.
+- **Previews**: the tile preview is the finished card captured at 1,920 by
+  1,080 with no names, and the link preview
+  `public/social/merry-christmas-story.png` ships as a PNG (about 80 KB).
 
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's

@@ -490,16 +490,16 @@ function ChrCarCom ( { isaPraBoo = false } : CacProTyp ) : JSX.Element {
 					alt='A cartoon snowman with his stick arms raised'
 				/>{ /* What: Snowman Image Element. Why: A snowman waves from the corner. How: This shows the snowman, tilted, in the lower left. */ }
 
-				<p className={ cssModObj.snoSigPar }>{ /* What: Snowy Signature Paragraph Element. Why: The card is signed like a real one. How: This signs it in the lower right, its "From," in the festive font, with a visible copy that fades in by letter and a hidden copy. */ }
+				<p className={ cssModObj.snoSigPar }>{ /* What: Snowy Signature Paragraph Element. Why: The card is signed like a real one. How: This signs it in the lower right, its "From" in the festive font, with a visible copy that fades in by letter and a hidden copy. */ }
 
 
 					<span
 						ref={ snoVisRef }
 
 						aria-hidden='true'
-					><span className={ cssModObj.snoFroSpa }>From,</span> { sigNamStr }</span>{ /* What: Snowy Visible Span Element. Why: Split into letters, the sign-off would be read out one letter at a time. How: This shows the copy the timeline fades in, hidden from screen readers. */ }
+					><span className={ cssModObj.snoFroSpa }>From</span> { sigNamStr }</span>{ /* What: Snowy Visible Span Element. Why: Split into letters, the sign-off would be read out one letter at a time. How: This shows the copy the timeline fades in, hidden from screen readers. */ }
 
-					<span className={ cssModObj.scrReaSpa }>From, { sigNamStr }</span>{ /* What: Screen Reader Span Element. Why: Screen readers should hear the sign-off whole. How: This holds the same sign-off, hidden from view. */ }
+					<span className={ cssModObj.scrReaSpa }>From { sigNamStr }</span>{ /* What: Screen Reader Span Element. Why: Screen readers should hear the sign-off whole. How: This holds the same sign-off, hidden from view. */ }
 
 
 				</p>

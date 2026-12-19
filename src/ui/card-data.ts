@@ -215,7 +215,7 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		lisBoo : true,
 		occStr : 'Holiday',
 		sluStr : 'merry-christmas',
-		socStr : 'merry-christmas-2.jpg',
+		socStr : 'merry-christmas-3.jpg',
 		titStr : 'Merry Christmas',
 
 		altStr : 'The Merry Christmas card, with its greeting over a snowy cabin.',
@@ -278,6 +278,25 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		altStr : 'The Merry Christmas Vacation card, a guest in a bathrobe emptying an RV outside a lit-up window.',
 		desStr : 'A silent winter’s morn, a bathrobe, and a full RV, made out to them and signed by you. Contains strong language.',
 		seaStr : 'Send an animated Merry Christmas Vacation card: a winter’s morn, one bathrobe, and one full RV. Contains strong language.'
+
+
+	},
+
+	{ // What: Merry Christmas Story Card Row. Why: A Christmas card in tribute to A Christmas Story can be made out to them and signed with the sender's name. How: Its link takes the names as ?name= and ?from=.
+
+
+		cusBoo : true,
+		froBoo : true,
+		holStr : 'Christmas',
+		lisBoo : true,
+		occStr : 'Holiday',
+		sluStr : 'merry-christmas-story',
+		socStr : 'merry-christmas-story.png',
+		titStr : 'Merry Christmas Story',
+
+		altStr : 'The Merry Christmas Story card, a frowning boy in a pink bunny suit by the Christmas tree.',
+		desStr : 'Christmas morning, one pink bunny suit, and everyone’s opinion of it, made out to them and signed by you.',
+		seaStr : 'Send an animated Merry Christmas Story card: a pink bunny suit on Christmas morning, and what the whole family thinks of it.'
 
 
 	},
@@ -348,7 +367,7 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		lisBoo : false,
 		occStr : 'Holiday',
 		sluStr : 'merry-christmas-prank',
-		socStr : 'merry-christmas-prank-2.jpg',
+		socStr : 'merry-christmas-prank-3.jpg',
 		titStr : 'Christmas Prank',
 
 		altStr : 'The Christmas Prank card, with its greeting over a snowy cabin.',

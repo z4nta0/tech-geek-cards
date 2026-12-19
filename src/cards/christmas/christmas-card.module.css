@@ -57,7 +57,7 @@
 
 }
 
-@font-face { /* What: Mountains Of Christmas Font Face. Why: The greeting and the sign-off's "From," read as a festive cartoon. How: This loads the font's Latin bold weight from the card's folder. */
+@font-face { /* What: Mountains Of Christmas Font Face. Why: The greeting and the sign-off's "From" read as a festive cartoon. How: This loads the font's Latin bold weight from the card's folder. */
 
 
 	font-display : swap;
@@ -274,7 +274,7 @@
 
 }
 
-.snoFroSpa { /* What: Snowy From Span. Why: The "From," matches the greeting rather than the handwritten name. How: This sets it in the festive font. */
+.snoFroSpa { /* What: Snowy From Span. Why: The "From" matches the greeting rather than the handwritten name. How: This sets it in the festive font. */
 
 
 	font-family : var( --chr-fes-fon ); /* Christmas Festive Font = 'Mountains of Christmas', 'Gloria Hallelujah', main font */
