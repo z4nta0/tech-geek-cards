@@ -301,6 +301,25 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 
 	},
 
+	{ // What: Merry Grumpmas Card Row. Why: A grump with a full planner can be made out to them and signed with the sender's name. How: Its link takes the names as ?name= and ?from=.
+
+
+		cusBoo : true,
+		froBoo : true,
+		holStr : 'Christmas',
+		lisBoo : true,
+		occStr : 'Holiday',
+		sluStr : 'merry-grumpmas',
+		socStr : 'merry-grumpmas.png',
+		titStr : 'Merry Grumpmas',
+
+		altStr : 'The Merry Grumpmas card, a horned plum monster grinning over his planner in an armchair.',
+		desStr : 'A grouchy monster, a very full planner, and room for one more plan, made out to them and signed by you.',
+		seaStr : 'Send an animated Merry Grumpmas card: a grouchy monster reads out his very full planner, then finds room for Christmas cheer.'
+
+
+	},
+
 	{ // What: Happy Festivus Card Row. Why: A Festivus card in tribute to Seinfeld can be made out to them and signed with the sender's name. How: Its link takes the names as ?name= and ?from=.
 
 

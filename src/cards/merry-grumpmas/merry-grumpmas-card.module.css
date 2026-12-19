@@ -1,0 +1,535 @@
+
+
+
+/**
+ * merry-grumpmas-card.module.css = Merry Grumpmas Card Module
+ *
+ * @summary
+ * Styles for GruCarCom, a card that covers the screen with a grump's den: a
+ * papered wall over a wood floor, a window, a twig of a tree, the grump in
+ * his armchair at the left, and spiky speech bubbles and the greeting in the
+ * room beside him, or above him on an upright screen. Everything is sized
+ * from the grump's height, a share of the screen above the floating bar, so
+ * the den fits any shape of screen. The card brings its own fonts, declared
+ * here so they load with the card. Nothing here animates through CSS: GSAP
+ * plays everything.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+*/
+
+
+@font-face { /* What: Bangers Font Face. Why: The bubbles' lines are set in a comic book face. How: This loads the font's Latin regular weight from the shared fonts folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Bangers';
+	font-weight   : 400;
+	src           : url( '../../assets/fonts/bangers-latin-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Titan One Font Face. Why: The greeting is round and heavy. How: This loads the font's Latin file from the card's folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Titan One';
+	font-weight   : 400;
+	src           : url( './titan-one-latin-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Titan One Extended Font Face. Why: A sender's or recipient's name can hold letters beyond basic Latin, such as Ł, which the Latin file lacks. How: This declares the font's extended Latin file for those characters only, so the browser downloads it only when a name uses one. */
+
+
+	font-display  : swap;
+	font-family   : 'Titan One';
+	font-weight   : 400;
+	src           : url( './titan-one-latin-ext-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; /* What: Extended Latin Range. Why: Only a name with one of these characters needs this file. How: These are Fontsource's extended Latin set's characters. */
+
+
+}
+
+
+
+/* #region gruCarDiv */
+
+.gruCarDiv { /* What: Grump Card Div. Why: The card fills the screen with the grump's den. How: This fixes it over the whole viewport, clips anything past its edges, measures itself as a container, and sets the colors and fonts its parts share. */
+
+
+	--gru-bub-fon : 'Bangers', var( --fon-fam-mai );   /* Font Family Main = 'Syne', sans-serif */ /* What: Grump Bubble Font. Why: Spiky bubbles belong in a comic book. How: This names Bangers, falling back to the main font. */
+	--gru-cha-col : #B5573F;                           /* What: Grump Chair Color. Why: The armchair is rust red. How: This is #B5573F. */
+	--gru-chs-col : #8C3F30;                           /* What: Grump Chair Shade Color. Why: The chair has shaded parts. How: This is #8C3F30. */
+	--gru-cre-col : #FFF3DC;                           /* What: Grump Cream Color. Why: The lettering and the planner's pages are cream. How: This is #FFF3DC. */
+	--gru-flo-col : #7A5236;                           /* What: Grump Floor Color. Why: The floor is wood. How: This is #7A5236. */
+	--gru-fud-col : #5A3A6E;                           /* What: Grump Fur Dark Color. Why: His brows, lids, ears, and arms are darker. How: This is #5A3A6E. */
+	--gru-ful-col : #B58CC4;                           /* What: Grump Fur Light Color. Why: His belly and snout are paler. How: This is #B58CC4. */
+	--gru-fur-col : #83559A;                           /* What: Grump Fur Color. Why: The grump's fur is plum. How: This is #83559A. */
+	--gru-hor-col : #F0DDB4;                           /* What: Grump Horn Color. Why: His horns, tusks, and claws are ivory. How: This is #F0DDB4. */
+	--gru-hos-col : #CDB283;                           /* What: Grump Horn Shade Color. Why: The horns are ridged. How: This is #CDB283. */
+	--gru-ink-col : #2A1B33;                           /* What: Grump Ink Color. Why: The bubbles' words and edges have to read clearly. How: This is #2A1B33. */
+	--gru-let-fon : 'Titan One', var( --fon-fam-mai ); /* Font Family Main = 'Syne', sans-serif */ /* What: Grump Lettering Font. Why: The greeting is as heavy as the grump. How: This names Titan One, falling back to the main font. */
+	--gru-lib-col : #6FC3F5;                           /* What: Grump Light Blue Color. Why: Some of the bulbs are blue. How: This is #6FC3F5. */
+	--gru-lir-col : #FF6B5E;                           /* What: Grump Light Red Color. Why: Some of the bulbs are red. How: This is #FF6B5E. */
+	--gru-liy-col : #FFD75E;                           /* What: Grump Light Yellow Color. Why: Some of the bulbs are yellow. How: This is #FFD75E. */
+	--gru-nee-col : #5F8A4E;                           /* What: Grump Needle Color. Why: The twig has a few needles left. How: This is #5F8A4E. */
+	--gru-nos-col : #F0925A;                           /* What: Grump Nose Color. Why: His nose is orange, and so is the tree's pot. How: This is #F0925A. */
+	--gru-pla-col : #2E8C86;                           /* What: Grump Planner Color. Why: The planner's cover is teal. How: This is #2E8C86. */
+	--gru-pls-col : #237069;                           /* What: Grump Planner Shade Color. Why: The cover's far half is in shade. How: This is #237069. */
+	--gru-rug-col : #3E7F86;                           /* What: Grump Rug Color. Why: The rug is teal. How: This is #3E7F86. */
+	--gru-rul-col : #8FC1BF;                           /* What: Grump Rug Light Color. Why: The rug has a paler middle. How: This is #8FC1BF. */
+	--gru-sca-col : #F2B83C;                           /* What: Grump Scarf Color. Why: The scarf is mustard yellow. How: This is #F2B83C. */
+	--gru-scs-col : #FFF3DC;                           /* What: Grump Scarf Stripe Color. Why: The scarf has cream stripes. How: This is #FFF3DC. */
+	--gru-sky-col : #141C3A;                           /* What: Grump Sky Color. Why: It's dark outside. How: This is #141C3A. */
+	--gru-twi-col : #8A6244;                           /* What: Grump Twig Color. Why: The tree is mostly bare twig. How: This is #8A6244. */
+	--gru-wal-col : #34456F;                           /* What: Grump Wall Color. Why: The walls are papered in dusk blue. How: This is #34456F. */
+	--gru-wap-col : #3B4D79;                           /* What: Grump Wall Pattern Color. Why: The wallpaper has a stripe. How: This is #3B4D79. */
+	--gru-whi-col : #FFFFFF;                           /* What: Grump White Color. Why: The bubbles, eyes, and snow are white. How: This is #FFFFFF. */
+	--gru-win-col : #D9C3A0;                           /* What: Grump Window Trim Color. Why: The window is framed in pale wood. How: This is #D9C3A0. */
+
+	container-name : gruCarDiv;
+	container-type : size;
+	inset          : 0;
+	overflow       : hidden;
+	position       : fixed;
+
+
+}
+
+
+/* #region gruDenDiv */
+
+.gruDenDiv { /* What: Grump Den Div. Why: The scene, the bubbles, and the lettering all fit around the grump. How: This fills the card with striped wallpaper over a baseboard and a wood floor, and works out the sizes everything in the den reads. */
+
+
+	--gru-ava-hei : calc( 100cqh - var( --car-bar-mar, 0px ) );                                                 /* Card Bar Margin, set by its parent, ~= 74.019px */ /* What: Grump Available Height. Why: Everything but the floor stays above the floating bar. How: This is the card's height less the bar's margin. */
+	--gru-bub-siz : clamp( var( --fon-siz-p02 ), calc( var( --cdn-pow-006 ) * 1cqmin ), var( --fon-siz-p05 ) ); /* Font Size Base Plus 2 ~= 19.304px, Core-Design-Number to the Power of 6 ~= 5.405cqmin, Font Size Base Plus 5 ~= 44.876px */ /* What: Grump Bubble Size. Why: The bubbles' words grow with the screen, and an upright screen saves room for them. How: This is about a twentieth of the screen's shorter side, within bounds. */
+	--gru-flo-hei : calc( var( --gru-sit-off ) + var( --gru-sit-hei ) * var( --cdn-pow-006-rec ) );             /* Grump Sitting Offset, set by its rule, Grump Sitting Height, set by its rule, Core-Design-Number to the Power of 6 Reciprocal ~= 0.185 */ /* What: Grump Floor Height. Why: The floor reaches behind the chair. How: This is nearly a fifth of the grump's height above where it stands. */
+	--gru-mid-off : max( 26cqw, calc( var( --gru-sit-hei ) * 0.41 ) );                                          /* Grump Sitting Height, set by its rule */ /* What: Grump Middle Offset. Why: The grump sits at the left, all of him on screen. How: This sets his middle about a quarter across, or farther in when that would cut his chair off, 0.41 being just over half his drawing's width as a share of its height. */
+	--gru-sit-hei : calc( var( --gru-ava-hei ) * var( --cdn-pow-001-rec ) );                                    /* Grump Available Height, set by its rule, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755 */ /* What: Grump Sitting Height. Why: The grump fills the den. How: This is about three quarters of the height. */
+	--gru-sit-off : var( --car-bar-mar, 0px );                                                                  /* Card Bar Margin, set by its parent, ~= 74.019px */ /* What: Grump Sitting Offset. Why: The chair stands just above the floating bar. How: This is how far up its feet are. */
+	--gru-tal-off : calc( var( --gru-mid-off ) + var( --gru-sit-hei ) * 0.41 );                                 /* Grump Middle Offset, set by its rule, Grump Sitting Height, set by its rule */ /* What: Grump Talking Offset. Why: The bubbles and the greeting stay beside him. How: This is where his chair ends, and their room begins. */
+
+	background-image :
+		linear-gradient( to top, var( --gru-flo-col ) 0 var( --gru-flo-hei ), var( --gru-win-col ) 0 calc( var( --gru-flo-hei ) + var( --ver-rhy-p01 ) * 1rem ), transparent 0 ),
+		repeating-linear-gradient( to right, var( --gru-wal-col ) 0 calc( var( --ver-rhy-p05 ) * 1rem ), var( --gru-wap-col ) 0 calc( var( --ver-rhy-p07 ) * 1rem ) ); /* Grump Floor Color = #7A5236, Grump Floor Height, set by its rule, Grump Window Trim Color = #D9C3A0, Vertical Rhythm Base Plus 1 ~= 19.304px, Grump Wall Color = #34456F, Vertical Rhythm Base Plus 5 ~= 59.447px, Grump Wall Pattern Color = #3B4D79, Vertical Rhythm Base Plus 7 ~= 104.320px */
+	inset            : 0;
+	position         : absolute;
+
+
+}
+@container gruCarDiv ( orientation : portrait ) { /* What: Upright Grump Den Div. Why: An upright screen has no room beside the grump. How: This applies when the card is taller than wide. */
+
+
+	.gruDenDiv { /* What: Upright Grump Den Div Sizes. Why: The bubbles and the greeting go over his head. How: This centers him, shortens him to leave room for two bubbles, and raises him so the sign-off fits below. */
+
+
+		--gru-bub-siz : clamp( var( --fon-siz-p01 ), min( calc( var( --cdn-pow-006 ) * 1cqmin ), calc( var( --cdn-pow-004 ) * 1cqh ) ), var( --fon-siz-p04 ) ); /* Font Size Base Plus 1 ~= 14.572px, Core-Design-Number to the Power of 6 ~= 5.405cqmin, Core-Design-Number to the Power of 4 ~= 3.080cqh, Font Size Base Plus 4 ~= 33.876px */
+		--gru-mid-off : 50cqw;
+		--gru-sit-hei : clamp( calc( var( --gru-ava-hei ) * var( --cdn-pow-004-rec ) ), calc( 100cqh - var( --gru-sit-off ) - var( --spa-ver-p02 ) - var( --gru-bub-siz ) * var( --cdn-pow-009 ) ), min( calc( var( --gru-ava-hei ) * var( --cdn-pow-002-rec ) ), 120cqw ) ); /* Grump Available Height, set by its base rule, Core-Design-Number to the Power of 4 Reciprocal ~= 0.325, Grump Sitting Offset, set by its rule, Spacing Vertical Base Plus 2 ~= 25.572px, Grump Bubble Size, set by its rule, Core-Design-Number to the Power of 9 ~= 12.566, Core-Design-Number to the Power of 2 Reciprocal ~= 0.570 */ /* What: Grump Sitting Height. Why: Two bubbles have to fit over his head without touching. How: This gives him what's left once about twelve and a half lines of their words are set aside, the height of two bubbles and their pointers, between about a third and three fifths of the height. */
+		--gru-sit-off : calc( var( --car-bar-mar, 0px ) + var( --spa-ver-p05 ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Spacing Vertical Base Plus 5 ~= 59.447px */
+		--gru-tal-off : 0px;
+
+
+	}
+
+
+}
+
+/* #region winDraSvg */
+
+.winDraSvg { /* What: Window Drawing SVG. Why: The window hangs in the middle of the wall, under the greeting. How: This sets it beside the grump, a little over two fifths of his height. */
+
+
+	bottom   : calc( var( --gru-flo-hei ) + var( --gru-sit-hei ) * var( --cdn-pow-009-rec ) ); /* Grump Floor Height, set by its parent, Grump Sitting Height, set by its parent, Core-Design-Number to the Power of 9 Reciprocal ~= 0.080 */
+	height   : calc( var( --gru-sit-hei ) * var( --cdn-pow-003-rec ) );                        /* Grump Sitting Height, set by its parent, Core-Design-Number to the Power of 3 Reciprocal ~= 0.430 */
+	left     : calc( var( --gru-tal-off ) + 3cqw );                                            /* Grump Talking Offset, set by its parent */
+	overflow : visible;
+	position : absolute;
+
+
+}
+@container gruCarDiv ( orientation : portrait ) { /* What: Upright Window Drawing SVG. Why: An upright screen has no room beside the grump. How: This applies when the card is taller than wide. */
+
+
+	.winDraSvg { /* What: Hidden Window Drawing SVG. Why: The bubbles and the greeting take the whole wall. How: This leaves the window out. */
+
+
+		display : none;
+
+
+	}
+
+
+}
+
+.winSkyRec { /* What: Window Sky Rect. Why: It's dark outside. How: This fills the window's opening. */
+
+
+	fill : var( --gru-sky-col ); /* Grump Sky Color = #141C3A */
+
+
+}
+
+/* #endregion winDraSvg */
+
+
+.treDraSvg { /* What: Tree Drawing SVG. Why: The little tree stands on the floor at the right. How: This sets it there, a little over half the grump's height. */
+
+
+	bottom   : calc( var( --gru-sit-off ) + var( --gru-sit-hei ) * var( --cdn-pow-011-rec ) ); /* Grump Sitting Offset, set by its parent, Grump Sitting Height, set by its parent, Core-Design-Number to the Power of 11 Reciprocal ~= 0.045 */
+	height   : calc( var( --gru-sit-hei ) * var( --cdn-pow-002-rec ) );                        /* Grump Sitting Height, set by its parent, Core-Design-Number to the Power of 2 Reciprocal ~= 0.570 */
+	overflow : visible;
+	position : absolute;
+	right    : 6%;
+
+
+}
+@container gruCarDiv ( orientation : portrait ) { /* What: Upright Tree Drawing SVG. Why: An upright screen has no room beside the grump. How: This applies when the card is taller than wide. */
+
+
+	.treDraSvg { /* What: Squeezed Tree Drawing SVG. Why: The tree peeks out from behind the chair. How: This runs it off the right edge. */
+
+
+		right : -4%;
+
+
+	}
+
+
+}
+
+
+/* #region gruDraSvg */
+
+.gruDraSvg { /* What: Grump Drawing SVG. Why: The grump sits in his armchair. How: This centers him on his spot, the rug free to run past his box. */
+
+
+	bottom    : var( --gru-sit-off ); /* Grump Sitting Offset, set by its parent */
+	height    : var( --gru-sit-hei ); /* Grump Sitting Height, set by its parent */
+	left      : var( --gru-mid-off ); /* Grump Middle Offset, set by its parent */
+	max-width : none;
+	overflow  : visible;
+	position  : absolute;
+	transform : translateX( -50% );
+
+
+}
+
+.smiOpeGro { /* What: Smile Open Group. Why: The grump scowls until his last line. How: This hides the grin until the timeline's autoAlpha shows it. */
+
+
+	visibility : hidden;
+
+
+}
+
+/* #endregion gruDraSvg */
+
+
+
+/* #region bubZonDiv */
+
+.bubZonDiv { /* What: Bubble Zone Div. Why: The bubbles stay off the grump's face. How: This spans the room beside him, from near the card's top to the floor. */
+
+
+	bottom   : var( --gru-flo-hei ); /* Grump Floor Height, set by its parent */
+	left     : var( --gru-tal-off ); /* Grump Talking Offset, set by its parent */
+	position : absolute;
+	right    : var( --spa-hor-p01 ); /* Spacing Horizontal Base Plus 1 ~= 19.304px */
+	top      : var( --spa-ver-p02 ); /* Spacing Vertical Base Plus 2 ~= 25.572px */
+
+
+}
+@container gruCarDiv ( orientation : portrait ) { /* What: Upright Bubble Zone Div. Why: An upright screen has no room beside the grump. How: This applies when the card is taller than wide. */
+
+
+	.bubZonDiv { /* What: Raised Bubble Zone Div. Why: The grump takes the lower part of the card. How: This spans the card above his horns. */
+
+
+		bottom : calc( var( --gru-sit-off ) + var( --gru-sit-hei ) ); /* Grump Sitting Offset, set by its parent, Grump Sitting Height, set by its parent */
+		left   : var( --spa-hor-m01 );                                /* Spacing Horizontal Base Minus 1 = 11px */
+		right  : var( --spa-hor-m01 );                                /* Spacing Horizontal Base Minus 1 = 11px */
+
+
+	}
+
+
+}
+
+
+/* #region bubSpoDiv */
+
+.bubSpoDiv { /* What: Bubble Spot Div. Why: Each entry shows up somewhere of its own, a little crooked. How: This is as wide as its bubble, up to the zone's width or a cap that breaks a line in two, set in by its shares of the free room, then pulled back by the same shares of its own size and tilted. */
+
+
+	left      : calc( var( --bub-acr-off ) * 100% );              /* Bubble Across Offset, set by its element */
+	max-width : min( 100%, calc( var( --ver-rhy-p13 ) * 1rem ) ); /* Vertical Rhythm Base Plus 13 ~= 563.794px */
+	position  : absolute;
+	top       : calc( var( --bub-dow-off ) * 100% );              /* Bubble Down Offset, set by its element */
+	transform : translate( calc( var( --bub-acr-off ) * -100% ), calc( var( --bub-dow-off ) * -100% ) ) rotate( var( --bub-til-ang ) ); /* Bubble Across Offset, set by its element, Bubble Down Offset, set by its element, Bubble Tilt Angle, set by its element */
+	width     : max-content;
+
+
+}
+@container gruCarDiv ( orientation : portrait ) { /* What: Upright Bubble Spot Div. Why: The bubbles go over the grump's head on an upright screen. How: This applies when the card is taller than wide. */
+
+
+	.bubSpoDiv { /* What: Stacked Bubble Spot Div. Why: Two bubbles share the room over his head, both near enough the middle to point down at him. How: This sends each to the very top or bottom of the room, whichever half its spot is in, and narrows how far across it can sit to the middle two fifths. */
+
+
+		--bub-acr-sha : calc( 0.3 + var( --bub-acr-off ) * 0.4 );             /* Bubble Across Offset, set by its element */ /* What: Bubble Across Share. Why: The bubbles gather toward the middle. How: This squeezes the spot's 0 to 1 into 0.3 to 0.7. */
+		--bub-dow-sha : clamp( 0, calc( var( --bub-dow-off ) * 10 - 5 ), 1 ); /* Bubble Down Offset, set by its element */ /* What: Bubble Down Share. Why: Any height but the top or the bottom would bring two bubbles closer. How: This turns a spot in the upper half into 0 and one in the lower half into 1. */
+
+		left      : calc( var( --bub-acr-sha ) * 100% );                                                                                    /* Bubble Across Share, set by its rule */
+		max-width : 100%;
+		top       : calc( var( --bub-dow-sha ) * 100% );                                                                                    /* Bubble Down Share, set by its rule */
+		transform : translate( calc( var( --bub-acr-sha ) * -100% ), calc( var( --bub-dow-sha ) * -100% ) ) rotate( var( --bub-til-ang ) ); /* Bubble Across Share, set by its rule, Bubble Down Share, set by its rule, Bubble Tilt Angle, set by its element */
+
+
+	}
+
+
+}
+
+
+/* #region linBubDiv */
+
+.linBubDiv { /* What: Line Bubble Div. Why: The grump reads an entry aloud. How: This pads the words well inside the spikes, growing from its pointer and unseen until its turn. */
+
+
+	color            : var( --gru-ink-col );                                                  /* Grump Ink Color = #2A1B33 */
+	font-family      : var( --gru-bub-fon );                                                  /* Grump Bubble Font = 'Bangers', main font */
+	font-size        : var( --gru-bub-siz );                                                  /* Grump Bubble Size, set by its parent */
+	font-weight      : 400;
+	letter-spacing   : calc( var( --cdn-pow-011-rec ) * 1em );                                /* Core-Design-Number to the Power of 11 Reciprocal ~= 0.045em */
+	line-height      : var( --ver-rhy-m01 );                                                  /* Vertical Rhythm Base Minus 1 = 1 */
+	padding          : calc( var( --cdn-pow-002 ) * 1em ) calc( var( --cdn-pow-003 ) * 1em ); /* Core-Design-Number to the Power of 2 ~= 1.755em, Core-Design-Number to the Power of 3 ~= 2.325em */ /* What: Spike Clearance. Why: The spikes grow with the words. How: This is sized in the bubble's own font size. */
+	position         : relative;
+	text-align       : center;
+	text-wrap        : balance;                                                               /* What: Balanced Lines. Why: A word left alone on the last line reads badly. How: This evens the lines' lengths. */
+	transform-origin : left bottom;
+	visibility       : hidden;                                                                /* What: Hidden Start. Why: No bubble shows before its turn. How: The timeline's autoAlpha shows it. */
+
+
+}
+@container gruCarDiv ( orientation : portrait ) { /* What: Upright Line Bubble Div. Why: The bubbles go over the grump's head on an upright screen. How: This applies when the card is taller than wide. */
+
+
+	.linBubDiv { /* What: Downward Line Bubble Div. Why: The pointer is at the bottom. How: This grows the bubble from there. */
+
+
+		transform-origin : center bottom;
+
+
+	}
+
+
+}
+
+
+/* #region bubEdgSvg */
+
+.bubEdgSvg { /* What: Bubble Edge SVG. Why: The outline fits any line. How: This stretches it over the whole bubble, its pointer free to run past the box. */
+
+
+	height   : 100%;
+	inset    : 0;
+	overflow : visible;
+	position : absolute;
+	width    : 100%;
+
+
+}
+
+.bubEdgPol { /* What: Bubble Edge Polygon. Why: The bubble is white with an inked edge. How: This fills and outlines the ring of spikes, its line kept even however the drawing stretches. */
+
+
+	fill            : var( --gru-whi-col ); /* Grump White Color = #FFFFFF */
+	stroke          : var( --gru-ink-col ); /* Grump Ink Color = #2A1B33 */
+	stroke-linejoin : round;
+	stroke-width    : var( --bor-wid-xla ); /* Border Width Extra Large ~= 3.572px */
+	vector-effect   : non-scaling-stroke;
+
+
+}
+.bubEdgPol--down { /* What: Bubble Edge Polygon Down. Why: Only an upright screen has the grump below. How: This hides the outline that points down. */
+
+
+	display : none;
+
+
+}
+@container gruCarDiv ( orientation : portrait ) { /* What: Upright Bubble Edge Polygon Down. Why: The bubbles go over the grump's head on an upright screen. How: This applies when the card is taller than wide. */
+
+
+	.bubEdgPol--down { /* What: Shown Bubble Edge Polygon Down. Why: The bubbles point down at him. How: This shows the outline that does. */
+
+
+		display : inline;
+
+
+	}
+
+
+}
+@container gruCarDiv ( orientation : portrait ) { /* What: Upright Bubble Edge Polygon Left. Why: The bubbles go over the grump's head on an upright screen. How: This applies when the card is taller than wide. */
+
+
+	.bubEdgPol--left { /* What: Hidden Bubble Edge Polygon Left. Why: A pointer to the left would point off the screen. How: This hides the outline that has one. */
+
+
+		display : none;
+
+
+	}
+
+
+}
+
+/* #endregion bubEdgSvg */
+
+
+
+.bubTexSpa { /* What: Bubble Text Span. Why: The words sit in front of the outline. How: This stacks them above it. */
+
+
+	position : relative;
+
+
+}
+
+/* #endregion linBubDiv */
+
+/* #endregion bubSpoDiv */
+
+/* #endregion bubZonDiv */
+
+
+
+/* #region greWraDiv */
+
+.greWraDiv { /* What: Greeting Wrap Div. Why: The greeting ends the card beside the grump. How: This fills the wall above the window, measures itself as a container, and centers the greeting in it. */
+
+
+	align-content  : center;
+	bottom         : calc( var( --gru-flo-hei ) + var( --gru-sit-hei ) * var( --cdn-pow-002-rec ) ); /* Grump Floor Height, set by its parent, Grump Sitting Height, set by its parent, Core-Design-Number to the Power of 2 Reciprocal ~= 0.570 */
+	container-name : greWraDiv;
+	container-type : size;
+	display        : grid;
+	left           : var( --gru-tal-off );                                                           /* Grump Talking Offset, set by its parent */
+	position       : absolute;
+	right          : var( --spa-hor-p02 );                                                           /* Spacing Horizontal Base Plus 2 ~= 25.572px */
+	text-align     : center;
+	top            : var( --spa-ver-m01 );                                                           /* Spacing Vertical Base Minus 1 = 11px */
+
+
+}
+@container gruCarDiv ( orientation : portrait ) { /* What: Upright Greeting Wrap Div. Why: An upright screen has no room beside the grump. How: This applies when the card is taller than wide. */
+
+
+	.greWraDiv { /* What: Raised Greeting Wrap Div. Why: The greeting goes over his horns. How: This spans the card above them. */
+
+
+		bottom : calc( var( --gru-sit-off ) + var( --gru-sit-hei ) ); /* Grump Sitting Offset, set by its parent, Grump Sitting Height, set by its parent */
+		left   : var( --spa-hor-bas );                                /* Spacing Horizontal Base ~= 14.572px */
+		right  : var( --spa-hor-bas );                                /* Spacing Horizontal Base ~= 14.572px */
+
+
+	}
+
+
+}
+
+.greTitHea { /* What: Greeting Title Heading. Why: The greeting is as heavy as the grump. How: This sets it in cream with a solid dark plum shadow, sized to its box's width or height, whichever is tighter. */
+
+
+	color          : var( --gru-cre-col );                                                        /* Grump Cream Color = #FFF3DC */
+	filter         : drop-shadow( 0 calc( var( --ver-rhy-m05 ) * 1rem ) 0 var( --gru-fud-col ) ); /* Vertical Rhythm Base Minus 5 ~= 3.572px, Grump Fur Dark Color = #5A3A6E */
+	font-family    : var( --gru-let-fon );                                                        /* Grump Lettering Font = 'Titan One', main font */
+	font-size      : clamp( var( --fon-siz-p04 ), min( calc( var( --cdn-pow-009 ) * 1cqw ), calc( var( --cdn-pow-011 ) * 1cqh ) ), var( --fon-siz-p09 ) ); /* Font Size Base Plus 4 ~= 33.876px, Core-Design-Number to the Power of 9 ~= 12.566cqw, Core-Design-Number to the Power of 11 ~= 22.053cqh, Font Size Base Plus 9 ~= 138.199px */
+	font-weight    : 400;
+	letter-spacing : normal;
+	line-height    : var( --ver-rhy-m01 );                                                        /* Vertical Rhythm Base Minus 1 = 1 */
+	margin         : 0;
+	overflow-wrap  : anywhere;
+
+
+}
+
+/* #endregion greWraDiv */
+
+
+.senLinPar { /* What: Sender Line Paragraph. Why: The card is signed in its bottom right corner, like a real one. How: This sets the line beside the floating bar in the greeting's face, in cream that reads on the wood floor, a long name wrapping upward in the room between the bar and the edge. */
+
+
+	bottom        : var( --spa-ver-bas );                                                                       /* Spacing Vertical Base ~= 14.572px */
+	color         : var( --gru-cre-col );                                                                       /* Grump Cream Color = #FFF3DC */
+	font-family   : var( --gru-let-fon );                                                                       /* Grump Lettering Font = 'Titan One', main font */
+	font-size     : clamp( var( --fon-siz-p02 ), calc( var( --cdn-pow-005 ) * 1cqmin ), var( --fon-siz-p04 ) ); /* Font Size Base Plus 2 ~= 19.304px, Core-Design-Number to the Power of 5 ~= 4.080cqmin, Font Size Base Plus 4 ~= 33.876px */
+	font-weight   : 400;
+	line-height   : var( --ver-rhy-m01 );                                                                       /* Vertical Rhythm Base Minus 1 = 1 */
+	margin        : 0;
+	max-width     : calc( 50cqw - 280px );                                                                      /* What: Line Width. Why: The line can't run under the floating bar, which is about 490px wide. How: This is half the card less half the bar and some room on each side, in literal pixels that mirror the bar. */
+	overflow-wrap : anywhere;
+	position      : absolute;
+	right         : var( --spa-hor-p01 );                                                                       /* Spacing Horizontal Base Plus 1 ~= 19.304px */
+	text-align    : end;
+
+
+}
+@container gruCarDiv ( orientation : landscape ) and ( max-width : 760px ) { /* What: Narrow Sender Line Paragraph. Why: On a small phone held sideways, the floating bar leaves no room beside it. How: This applies when the card is wider than tall and 760px wide or less. */
+
+
+	.senLinPar { /* What: Lifted Sender Line Paragraph. Why: The floor above the bar is clear right of the chair. How: This sets the line there, where a long name wraps. */
+
+
+		bottom    : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+		max-width : 30%;
+
+
+	}
+
+
+}
+@container gruCarDiv ( orientation : portrait ) { /* What: Upright Sender Line Paragraph. Why: On an upright screen the floating bar fills the bottom. How: This applies when the card is taller than wide. */
+
+
+	.senLinPar { /* What: Raised Sender Line Paragraph. Why: The floor has a strip of its own under the chair. How: This sets the line there, just above the bar. */
+
+
+		bottom    : calc( var( --car-bar-mar, 0px ) + var( --spa-ver-m02 ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Spacing Vertical Base Minus 2 ~= 8.304px */
+		max-width : 90%;
+
+
+	}
+
+
+}
+
+.scrReaUno { /* What: Screen Reader Unordered List. Why: The bubbles come and go too fast to be read aloud. How: This uses the visually hidden technique, a one-pixel clipped box with literal values since none of them is spacing. */
+
+
+	border      : 0;
+	clip-path   : inset( 50% );
+	height      : 1px;
+	margin      : -1px;
+	overflow    : hidden;
+	padding     : 0;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+/* #endregion gruDenDiv */
+
+/* #endregion gruCarDiv */
+
+

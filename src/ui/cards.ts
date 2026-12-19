@@ -73,6 +73,7 @@ const CAR_LOD_OBJ : Record< string, () => Promise< ComponentType > > = { // What
 	'merry-christmas-vacation' : () => import( '../cards/merry-christmas-vacation/merry-christmas-vacation-card.tsx' ).then( ( carModObj ) => carModObj.VacCarCom ),
 	'merry-elfmas'             : () => import( '../cards/merry-elfmas/merry-elfmas-card.tsx' ).then( ( carModObj ) => carModObj.MeeCarCom ),
 	'merry-ernest-christmas'   : () => import( '../cards/merry-ernest-christmas/merry-ernest-christmas-card.tsx' ).then( ( carModObj ) => carModObj.MecCarCom ),
+	'merry-grumpmas'           : () => import( '../cards/merry-grumpmas/merry-grumpmas-card.tsx' ).then( ( carModObj ) => carModObj.GruCarCom ),
 	'mothers-day'              : () => import( '../cards/mothers-day/mothers-day-card.tsx' ).then( ( carModObj ) => carModObj.MotCarCom ),
 	'turkeys-away'             : () => import( '../cards/turkeys-away/turkeys-away-card.tsx' ).then( ( carModObj ) => carModObj.TurCarCom )
 
@@ -114,6 +115,7 @@ const CAR_IMA_OBJ : Record< string, string > = { // What: Card Image Object. Why
 	'merry-christmas-vacation' : 'merry-christmas-vacation',
 	'merry-elfmas'             : 'merry-elfmas',
 	'merry-ernest-christmas'   : 'merry-ernest-christmas',
+	'merry-grumpmas'           : 'merry-grumpmas',
 	'mothers-day'              : 'mothers-day',
 	'turkeys-away'             : 'turkeys-away'
 

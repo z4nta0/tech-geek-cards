@@ -572,6 +572,42 @@ through `?name=` and a sender through `?from=`.
   1,080 with no names, and the link preview
   `public/social/merry-christmas-story.png` ships as a PNG (about 80 KB).
 
+## The Merry Grumpmas card
+Planned and decided with the user 2026-12-19, built on the `grumpmas-card`
+branch. A card at `/merry-grumpmas`, listed under Holiday and Christmas, about
+a grouchy monster reading out his packed planner. It takes a recipient through
+`?name=` and a sender through `?from=`.
+- **An original character**: the idea started from the Grinch, but the
+  monster, his den, his planner's entries, and the card's name are the site's
+  own, never the film's: plum fur, ram's horns, a striped scarf, an armchair,
+  and a twig of a tree. Keep it that way in any later change.
+- **The scene**: flat SVG shapes (`grump-drawing.ts`), everything sized from
+  the grump's height, a share of the screen above the floating bar. His shaggy
+  edges come from `furRecFun`, which rings an ellipse with leaning tufts.
+- **The bubbles**: seven spiky ones, at most two at a time, each in a spot of
+  its own. All share one outline, `spiPoiFun`'s ring of spikes, stretched to
+  the words. The outline is drawn twice, its pointer to the left for a wide
+  screen and down for an upright one, where the bubbles sit over his head, and
+  the stylesheet shows the one that fits.
+- **Upright screens** (fixed 2026-12-19, after the user found pointers aiming
+  off a phone's side and bubbles overlapping): two bubbles that show together
+  go to the very top and bottom of the room over his head, and he gives up
+  height until both fit.
+- **The ending**: on the last entry he lowers the planner and grins; as that
+  bubble leaves, the tree's bulbs come on one by one, then the greeting drops
+  in a letter at a time, then "From [sender]" in the bottom right corner, or
+  under him on an upright screen.
+- **Fonts**: Titan One for the lettering, in the card's folder with its
+  extended Latin file for names, and Bangers for the bubbles, shared in
+  `src/assets/fonts/`.
+- **Tests**: the card's states are desktop, phone, and a phone held sideways
+  (844 by 390), and `tests/interaction/grumpmas.spec.ts` checks the bubbles'
+  count, that they clear before the greeting, their gaps and pointers on four
+  upright screens, and reduced motion.
+- **Previews**: the tile preview is the finished card captured at 1,920 by
+  1,080 with no names, and the link preview
+  `public/social/merry-grumpmas.png` ships as a PNG (about 79 KB).
+
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's
 grid is exempt from the user-level Card Grids rule: its cards change with the
