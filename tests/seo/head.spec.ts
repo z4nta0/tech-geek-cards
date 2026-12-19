@@ -292,6 +292,17 @@ const PAG_HEA_ARR = [ // What: Page Head Array. Why: Every page's head is checke
 
 	},
 
+	{ // What: Merry Grumpmas Page Head Row. Why: This page is indexed under its own canonical address. How: This names its path, its title, and its canonical address.
+
+
+		canStr : `${ LIV_URL_STR }merry-grumpmas`,
+		heaBoo : true,
+		patStr : '/merry-grumpmas',
+		titStr : 'Merry Grumpmas Card | TechGeek.cards'
+
+
+	},
+
 	{ // What: Father's Day Prank Page Head Row. Why: This page carries noindex, so it has no canonical link. How: This names its path, its title, and its canonical address as null.
 
 
