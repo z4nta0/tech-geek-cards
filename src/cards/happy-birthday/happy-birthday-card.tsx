@@ -10,20 +10,19 @@ import { cdnPowFun       } from '../../utils/rhythm.ts'; // What: Core-Design-Nu
 import { durSecFun       } from '../../utils/rhythm.ts'; // What: Duration Second Function. Why: Every duration in the timeline is a step on the duration scale, and GSAP takes seconds. How: This returns a step's length in seconds.
 import { gsaEasFun       } from '../../ui/gsap-ease.ts'; // What: GSAP Easing Function. Why: GSAP can't read the stylesheet's cubic-bezier curves on its own. How: This registers an easing token as a named GSAP ease.
 import { gsap            } from 'gsap';                  // What: GSAP. Why: The greeting and cake pop in as one timeline. How: This is the animation library that builds and plays it.
-import { PAR_TOK_ARR     } from './confetti.ts';         // What: Party Token Array. Why: The balloons share the confetti's palette. How: Each balloon takes one of its color tokens in turn.
 import { redMotFun       } from '../../utils/motion.ts'; // What: Reduced Motion Function. Why: A visitor who asked for less motion should get the finished card at once. How: This reports whether reduced motion is on.
 import { rhyPixFun       } from '../../utils/rhythm.ts'; // What: Rhythm Pixel Function. Why: The lettering's and cake's rises are vertical rhythm steps. How: This returns a step's size in pixels.
 import { staBalFun       } from './balloons.ts';         // What: Start Balloons Function. Why: Balloons float up behind the greeting. How: This starts them and returns the function that stops them.
-import { staConFun       } from './confetti.ts';         // What: Start Confetti Function. Why: Confetti bursts when the card opens and wherever it's tapped. How: This readies the canvas and returns its burst and stop functions.
+import { staConFun       } from '../../ui/confetti.ts';  // What: Start Confetti Function. Why: Confetti bursts when the card opens and wherever it's tapped. How: This readies the canvas and returns its burst and stop functions.
 import { useGSAP         } from '@gsap/react';           // What: Use GSAP. Why: The timeline has to be built after the card renders and undone when it leaves. How: This GSAP hook runs it in a context it reverts on unmount.
 import { useRef          } from 'react';                 // What: Use Reference. Why: The timeline, balloons, and confetti work on specific elements. How: Each of those elements gets a ref.
 import { useSearchParams } from 'react-router';          // What: Use Search Parameters. Why: The greeting can name its recipient. How: This reads the address's ?name= parameter.
 import { useState        } from 'react';                 // What: Use State. Why: Whether motion is reduced is read once, when the card opens. How: This keeps that answer for the card's life.
 
 
-import type { ConSysTyp  } from './confetti.ts'; // What: Confetti System Type. Why: The card keeps the confetti's functions for taps. How: This types them.
-import type { JSX        } from 'react';         // What: JSX. Why: The component declares the element it returns. How: This types its return as a JSX element.
-import type { MouseEvent } from 'react';         // What: Mouse Event. Why: A tap throws confetti where it lands. How: This types the click's event.
+import type { ConSysTyp  } from '../../ui/confetti.ts'; // What: Confetti System Type. Why: The card keeps the confetti's functions for taps. How: This types them.
+import type { JSX        } from 'react';                // What: JSX. Why: The component declares the element it returns. How: This types its return as a JSX element.
+import type { MouseEvent } from 'react';                // What: Mouse Event. Why: A tap throws confetti where it lands. How: This types the click's event.
 
 // #endregion Imports
 
@@ -88,6 +87,7 @@ const CAD_ROW_ARR = [ // What: Candle Row Array. Why: The cake carries three can
 const ICI_BOT_ARR = [ 30, 50, 70, 90, 110 ]; // What: Icing Bottom Array. Why: The bottom tier's edge is trimmed with dollops of icing. How: The cake draws one dollop at each of these points along the tier's top, in its own drawing units.
 const ICI_TOP_ARR = [ 38, 58, 78, 98 ];      // What: Icing Top Array. Why: The top tier's edge is trimmed with dollops of icing. How: The cake draws one dollop at each of these points along the tier's top, in its own drawing units.
 const OPE_COU_NUM = 60;                      // What: Opening Count Number. Why: The card opens with a big burst. How: This many pieces burst from the greeting.
+const PAR_TOK_ARR = [ '--bir-red-col', '--bir-yel-col', '--bir-gre-col', '--bir-blu-col', '--bir-pin-col', '--bir-ora-col', '--bir-pur-col', '--bir-eme-col' ]; // What: Party Token Array. Why: The confetti and the balloons share one bright palette. How: These are the card's own color tokens, passed to the confetti and taken in turn by the balloons.
 
 
 
@@ -266,7 +266,7 @@ function BirCarCom () : JSX.Element {
 
 
 		const bouEasStr = gsaEasFun( 'bou' );                                                                     // What: Bounce Easing String. Why: The greeting and cake pop in with a springy overshoot, a celebration's flourish. How: This registers the bounce token and keeps its GSAP name.
-		const conSysObj = staConFun( conCanRef.current! );                                                        // What: Confetti System Object. Why: The timeline and taps throw bursts. How: This readies the confetti on its canvas. // What: Non-Null Note. Why: TypeScript can't see that the ref is set. How: The canvas renders whenever motion isn't reduced, and useGSAP runs after that render.
+		const conSysObj = staConFun( conCanRef.current!, PAR_TOK_ARR );                                           // What: Confetti System Object. Why: The timeline and taps throw bursts. How: This readies the confetti on its canvas. // What: Non-Null Note. Why: TypeScript can't see that the ref is set. How: The canvas renders whenever motion isn't reduced, and useGSAP runs after that render.
 		const decEasStr = gsaEasFun( 'dec' );                                                                     // What: Decelerate Easing String. Why: The fades slow as they land. How: This registers the decelerate token and keeps its GSAP name.
 		const ovePosStr = `-=${ durSecFun( 'p01' ) }`;                                                            // What: Overlap Position String. Why: The "Birthday" line starts as the "Happy" line lands. How: This GSAP position starts the step a Base Plus 1 step, about 209ms, before the one before it ends. // Duration Animation Base Plus 1 ~= 209.1ms
 		const sliPosStr = `-=${ durSecFun( 'm02' ) }`;                                                            // What: Slight Position String. Why: The wish and cake follow close on the step before. How: This GSAP position starts the step a Base Minus 2 step, about 90ms, before the one before it ends. // Duration Animation Base Minus 2 ~= 89.9ms

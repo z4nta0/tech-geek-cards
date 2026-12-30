@@ -74,6 +74,7 @@ const CAR_LOD_OBJ : Record< string, () => Promise< ComponentType > > = { // What
 	'merry-elfmas'             : () => import( '../cards/merry-elfmas/merry-elfmas-card.tsx' ).then( ( carModObj ) => carModObj.MeeCarCom ),
 	'merry-ernest-christmas'   : () => import( '../cards/merry-ernest-christmas/merry-ernest-christmas-card.tsx' ).then( ( carModObj ) => carModObj.MecCarCom ),
 	'merry-grumpmas'           : () => import( '../cards/merry-grumpmas/merry-grumpmas-card.tsx' ).then( ( carModObj ) => carModObj.GruCarCom ),
+	'midnight-countdown'       : () => import( '../cards/midnight-countdown/midnight-countdown-card.tsx' ).then( ( carModObj ) => carModObj.CouCarCom ),
 	'mothers-day'              : () => import( '../cards/mothers-day/mothers-day-card.tsx' ).then( ( carModObj ) => carModObj.MotCarCom ),
 	'turkeys-away'             : () => import( '../cards/turkeys-away/turkeys-away-card.tsx' ).then( ( carModObj ) => carModObj.TurCarCom ),
 	'up-past-midnight'         : () => import( '../cards/up-past-midnight/up-past-midnight-card.tsx' ).then( ( carModObj ) => carModObj.OwlCarCom )
@@ -117,6 +118,7 @@ const CAR_IMA_OBJ : Record< string, string > = { // What: Card Image Object. Why
 	'merry-elfmas'             : 'merry-elfmas',
 	'merry-ernest-christmas'   : 'merry-ernest-christmas',
 	'merry-grumpmas'           : 'merry-grumpmas',
+	'midnight-countdown'       : 'midnight-countdown',
 	'mothers-day'              : 'mothers-day',
 	'turkeys-away'             : 'turkeys-away',
 	'up-past-midnight'         : 'up-past-midnight'
@@ -144,7 +146,7 @@ const CAR_PRO_MAP = new Map< string, Promise< ComponentType > >(); // What: Card
 
 // #region Helpers
 
-const preUrlFun = ( preNamStr : string, copEndStr : string ) : string => PRE_URL_OBJ[ `../assets/${ preNamStr }-card-preview-image${ copEndStr }.webp` ]; // What: Preview URL Function. Why: A copy is found by its preview's name and its own ending. How: This reads the copy's address from the files Vite found.
+const preUrlFun = ( preNamStr : string, copEndStr : string ) : string => PRE_URL_OBJ[ `../assets/${ preNamStr }-card-preview-image${ copEndStr }.webp` ];                                                                          // What: Preview URL Function. Why: A copy is found by its preview's name and its own ending. How: This reads the copy's address from the files Vite found.
 const preSetFun = ( preNamStr : string ) : string => `${ preUrlFun( preNamStr, '-small' ) } 400w, ${ preUrlFun( preNamStr, '-phone' ) } 640w, ${ preUrlFun( preNamStr, '-medium' ) } 800w, ${ preUrlFun( preNamStr, '' ) } 1200w`; // What: Preview Set Function. Why: The browser picks a copy by its width. How: This pairs each copy's address with its width in pixels, as an image's srcSet reads them.
 
 

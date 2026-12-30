@@ -1,0 +1,407 @@
+
+
+
+/**
+ * midnight-countdown-card.module.css = Midnight Countdown Card Module
+ *
+ * @summary
+ * Styles for CouCarCom, a card that covers the screen with a city at night:
+ * a dusky sky over two rows of buildings, a tower with a rooftop party at
+ * the left, and a lit clock, then the greeting, in the sky beside it, or
+ * above it on an upright screen. Everything is sized from the tower's
+ * drawing, whose height is a share of the screen above the floating bar, so
+ * the city fits any shape of screen. The card brings its own font, declared
+ * here so it loads with the card. Nothing here animates through CSS: GSAP
+ * plays everything.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+*/
+
+
+@font-face { /* What: Limelight Font Face. Why: The clock, the sign, and the greeting are set like a theater's marquee. How: This loads the font's Latin file from the card's folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Limelight';
+	font-weight   : 400;
+	src           : url( './limelight-latin-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Limelight Extended Font Face. Why: A sender's or recipient's name can hold letters beyond basic Latin, such as Ł, which the Latin file lacks. How: This declares the font's extended Latin file for those characters only, so the browser downloads it only when a name uses one. */
+
+
+	font-display  : swap;
+	font-family   : 'Limelight';
+	font-weight   : 400;
+	src           : url( './limelight-latin-ext-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0100-0130, U+0132-0148, U+014A-0151, U+0154-017E, U+0192, U+01FC-01FD, U+0218-0219, U+0237, U+02C7, U+02DD, U+1E02-1E03, U+1E0A-1E0B, U+1E1E-1E1F, U+1E40-1E41, U+1E56-1E57, U+1E60-1E61, U+1E6A-1E6B, U+1E80-1E85, U+1EF2-1EF3, U+2020; /* What: Extended Latin Range. Why: Only a name with one of these characters needs this file. How: These are Fontsource's extended Latin set's characters. */
+
+
+}
+
+
+
+/* #region couCarDiv */
+
+.couCarDiv { /* What: Countdown Card Div. Why: The card fills the screen with the city at night. How: This fixes it over the whole viewport, clips anything past its edges, measures itself as a container, and sets the colors and font its parts share. */
+
+
+	--mid-bab-col : #6FD3FF;                           /* What: Midnight Baby Blue Color. Why: Some of the glass, the bulbs, and the fireworks are blue. How: This is #6FD3FF. */
+	--mid-bad-col : #4B3F9E;                           /* What: Midnight Ball Dark Color. Why: The gaps between the ball's facets are dark. How: This is #4B3F9E. */
+	--mid-bul-col : #FFE9A8;                           /* What: Midnight Bulb Color. Why: The bulbs glow a warm white. How: This is #FFE9A8. */
+	--mid-buo-col : #4A3D78;                           /* What: Midnight Bulb Off Color. Why: A bulb that's out is dull. How: This is #4A3D78. */
+	--mid-cel-col : #120C33;                           /* What: Midnight Cell Color. Why: The clock's face and the sign's windows are nearly black. How: This is #120C33. */
+	--mid-far-col : #4A2C7E;                           /* What: Midnight Far Color. Why: The far buildings are hazy. How: This is #4A2C7E. */
+	--mid-gla-col : #E8F6FF;                           /* What: Midnight Glass Color. Why: The ball's glass is pale. How: This is #E8F6FF. */
+	--mid-gol-col : #FFC94D;                           /* What: Midnight Gold Color. Why: The brass, the lettering, and the rays are gold. How: This is #FFC94D. */
+	--mid-hab-col : #6B3F2A;                           /* What: Midnight Hair Brown Color. Why: One guest has brown hair. How: This is #6B3F2A. */
+	--mid-hak-col : #2A1B22;                           /* What: Midnight Hair Black Color. Why: Two guests have black hair. How: This is #2A1B22. */
+	--mid-hay-col : #E0B060;                           /* What: Midnight Hair Yellow Color. Why: One guest is blond. How: This is #E0B060. */
+	--mid-let-fon : 'Limelight', var( --fon-fam-mai ); /* Font Family Main = 'Syne', sans-serif */ /* What: Midnight Lettering Font. Why: The card is lettered like a theater's marquee. How: This names Limelight, falling back to the main font. */
+	--mid-nea-col : #1D1446;                           /* What: Midnight Near Color. Why: The near buildings stand dark against the sky. How: This is #1D1446. */
+	--mid-pin-col : #FF6FA8;                           /* What: Midnight Pink Color. Why: Some of the glass, the coats, and the fireworks are pink. How: This is #FF6FA8. */
+	--mid-pol-col : #B9B4DA;                           /* What: Midnight Pole Color. Why: The pole is steel. How: This is #B9B4DA. */
+	--mid-ska-col : #F2C6A0;                           /* What: Midnight Skin Color One. Why: The guests aren't all alike. How: This is #F2C6A0. */
+	--mid-skb-col : #A8693F;                           /* What: Midnight Skin Color Two. Why: The guests aren't all alike. How: This is #A8693F. */
+	--mid-skc-col : #6E4428;                           /* What: Midnight Skin Color Three. Why: The guests aren't all alike. How: This is #6E4428. */
+	--mid-skl-col : #A83E86;                           /* What: Midnight Sky Low Color. Why: The city's glow warms the sky near the roofs. How: This is #A83E86. */
+	--mid-skm-col : #4A2380;                           /* What: Midnight Sky Middle Color. Why: The sky fades from dark to warm. How: This is #4A2380. */
+	--mid-skt-col : #150D3D;                           /* What: Midnight Sky Top Color. Why: It's night. How: This is #150D3D. */
+	--mid-sta-col : #D8D2F5;                           /* What: Midnight Star Color. Why: The stars are pale. How: This is #D8D2F5. */
+	--mid-tea-col : #5FE3B5;                           /* What: Midnight Teal Color. Why: Some of the coats, the confetti, and the fireworks are green. How: This is #5FE3B5. */
+	--mid-tos-col : #211650;                           /* What: Midnight Tower Shade Color. Why: The tower's side and the sign's board are in shadow. How: This is #211650. */
+	--mid-tot-col : #5A4699;                           /* What: Midnight Tower Trim Color. Why: The roof's edge catches the light. How: This is #5A4699. */
+	--mid-tow-col : #33246E;                           /* What: Midnight Tower Color. Why: The tower stands out from the buildings behind it. How: This is #33246E. */
+	--mid-whi-col : #FFFFFF;                           /* What: Midnight White Color. Why: The sparkles and the hats' pom-poms are white. How: This is #FFFFFF. */
+	--mid-wif-col : #8C62B8;                           /* What: Midnight Window Far Color. Why: The far windows glow faintly. How: This is #8C62B8. */
+	--mid-win-col : #F0B65A;                           /* What: Midnight Window Color. Why: The near windows are lit. How: This is #F0B65A. */
+
+	container-name : couCarDiv;
+	container-type : size;
+	inset          : 0;
+	overflow       : hidden;
+	position       : fixed;
+
+
+}
+
+
+/* #region nigSkyDiv */
+
+.nigSkyDiv { /* What: Night Sky Div. Why: The city, the rooftop, and the lettering all fit around the tower. How: This fills the card with a dusky sky and works out the sizes everything in it reads. */
+
+
+	--mid-ava-hei : calc( 100cqh - var( --car-bar-mar, 0px ) );                                          /* Card Bar Margin, set by its parent, ~= 74.019px */ /* What: Midnight Available Height. Why: The party stays above the floating bar. How: This is the card's height less the bar's margin. */
+	--mid-cit-hei : calc( var( --car-bar-mar, 0px ) + var( --mid-ava-hei ) * var( --cdn-pow-003-rec ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Midnight Available Height, set by its rule, Core-Design-Number to the Power of 3 Reciprocal ~= 0.430 */ /* What: Midnight City Height. Why: The buildings reach partway up the sky. How: This is over two fifths of the height above the bar, and runs down behind it. */
+	--mid-mid-off : max( 24cqw, calc( var( --mid-tow-hei ) * 0.27 ) );                                   /* Midnight Tower Height, set by its rule */ /* What: Midnight Middle Offset. Why: The tower stands at the left, all of its roof on screen. How: This sets its middle about a quarter across, or farther in when that would cut it off, 0.27 being just over half its drawing's width as a share of its height. */
+	--mid-tal-off : calc( var( --mid-mid-off ) + var( --mid-tow-hei ) * 0.26 );                          /* Midnight Middle Offset, set by its rule, Midnight Tower Height, set by its rule */ /* What: Midnight Tall Offset. Why: The clock and the greeting stay beside the tower. How: This is where its drawing ends, and their room begins. */
+	--mid-tow-hei : calc( var( --mid-ava-hei ) - var( --spa-ver-bas ) );                                 /* Midnight Available Height, set by its rule, Spacing Vertical Base ~= 14.572px */ /* What: Midnight Tower Height. Why: The pole reaches nearly to the top. How: This is the height above the bar, less a little. */
+
+	background-image : linear-gradient( to bottom, var( --mid-skt-col ), var( --mid-skm-col ) 55%, var( --mid-skl-col ) ); /* Midnight Sky Top Color = #150D3D, Midnight Sky Middle Color = #4A2380, Midnight Sky Low Color = #A83E86 */
+	inset            : 0;
+	position         : absolute;
+
+
+}
+@container couCarDiv ( orientation : portrait ) { /* What: Upright Night Sky Div. Why: An upright screen has no room beside the tower. How: This applies when the card is taller than wide. */
+
+
+	.nigSkyDiv { /* What: Upright Night Sky Div Sizes. Why: The clock and the greeting go over the pole. How: This centers the tower and shortens it, and lowers the city with it. */
+
+
+		--mid-cit-hei : calc( var( --car-bar-mar, 0px ) + var( --mid-ava-hei ) * var( --cdn-pow-004-rec ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Midnight Available Height, set by its base rule, Core-Design-Number to the Power of 4 Reciprocal ~= 0.325 */
+		--mid-mid-off : 50cqw;
+		--mid-tal-off : 0px;
+		--mid-tow-hei : calc( var( --mid-ava-hei ) * 0.62 );                                                 /* Midnight Available Height, set by its base rule */ /* What: Midnight Tower Height. Why: The tower shares the height with the greeting. How: This is a little over three fifths of it, a share no step sits near enough to. */
+
+
+	}
+
+
+}
+
+
+.staSkySvg { /* What: Star Sky SVG. Why: It's a clear night. How: This spreads the stars over the whole card. */
+
+
+	height   : 100%;
+	inset    : 0;
+	position : absolute;
+	width    : 100%;
+
+
+}
+
+.citRowSvg { /* What: City Row SVG. Why: Two rows of buildings stand along the card's foot. How: This spans the card's width up to the city's height, its tallest roofs free to run past its box. */
+
+
+	bottom   : 0;
+	height   : var( --mid-cit-hei ); /* Midnight City Height, set by its parent */
+	left     : 0;
+	overflow : visible;
+	position : absolute;
+	width    : 100%;
+
+
+}
+
+
+/* #region firZonDiv */
+
+.firZonDiv { /* What: Firework Zone Div. Why: The fireworks fill the sky. How: This covers the whole card. */
+
+
+	inset    : 0;
+	position : absolute;
+
+
+}
+
+.firBurSvg { /* What: Firework Burst SVG. Why: Each firework goes off in a spot of its own. How: This centers it on its spot, at its own share of the screen's shorter side, pulling it back by half its size with a margin so the timeline's scaling stays centered. */
+
+
+	aspect-ratio : 1;
+	left         : var( --fir-acr-off );              /* Firework Across Offset, set by its element */
+	margin       : calc( var( --fir-bur-wid ) / -2 ); /* Firework Burst Width, set by its element */
+	overflow     : visible;
+	position     : absolute;
+	top          : var( --fir-dow-off );              /* Firework Down Offset, set by its element */
+	width        : var( --fir-bur-wid );              /* Firework Burst Width, set by its element */
+
+
+}
+
+/* #endregion firZonDiv */
+
+
+
+/* #region cloWraDiv */
+
+.cloWraDiv { /* What: Clock Wrap Div. Why: The clock counts down in the sky beside the tower. How: This spans the room there above the near roofs, measures itself as a container, and centers the clock in it. */
+
+
+	bottom         : var( --mid-cit-hei ); /* Midnight City Height, set by its parent */
+	container-name : cloWraDiv;
+	container-type : size;
+	display        : grid;
+	left           : var( --mid-tal-off ); /* Midnight Tall Offset, set by its parent */
+	place-content  : center;
+	position       : absolute;
+	right          : var( --spa-hor-p02 ); /* Spacing Horizontal Base Plus 2 ~= 25.572px */
+	top            : var( --spa-ver-p01 ); /* Spacing Vertical Base Plus 1 ~= 19.304px */
+
+
+}
+@container couCarDiv ( orientation : portrait ) { /* What: Upright Clock Wrap Div. Why: An upright screen has no room beside the tower. How: This applies when the card is taller than wide. */
+
+
+	.cloWraDiv { /* What: Raised Clock Wrap Div. Why: The clock goes over the pole. How: This spans the sky above it. */
+
+
+		bottom : calc( var( --car-bar-mar, 0px ) + var( --mid-tow-hei ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Midnight Tower Height, set by its parent */
+		left   : var( --spa-hor-bas );                                     /* Spacing Horizontal Base ~= 14.572px */
+		right  : var( --spa-hor-bas );                                     /* Spacing Horizontal Base ~= 14.572px */
+
+
+	}
+
+
+}
+
+
+/* #region cloDraSvg */
+
+.cloDraSvg { /* What: Clock Drawing SVG. Why: The clock is the biggest thing in the sky. How: This makes it as large as its room allows, up to a cap, its legs free to run down behind the city. */
+
+
+	aspect-ratio : 1;
+	overflow     : visible;
+	width        : min( 100cqw, 100cqh, calc( var( --ver-rhy-p12 ) * 1rem ) ); /* Vertical Rhythm Base Plus 12 ~= 425.584px */
+
+
+}
+
+.cloNumTex { /* What: Clock Number Text. Why: The count has to read at a glance. How: This sets it in the marquee face, in the bulbs' warm white. */
+
+
+	fill        : var( --mid-bul-col ); /* Midnight Bulb Color = #FFE9A8 */
+	font-family : var( --mid-let-fon ); /* Midnight Lettering Font = 'Limelight', main font */
+
+
+}
+
+/* #endregion cloDraSvg */
+
+/* #endregion cloWraDiv */
+
+
+
+/* #region towDraSvg */
+
+.towDraSvg { /* What: Tower Drawing SVG. Why: The rooftop party is the card's scene. How: This stands it on the floating bar's line at its spot, its wall free to run down behind the bar. */
+
+
+	bottom    : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+	height    : var( --mid-tow-hei );      /* Midnight Tower Height, set by its parent */
+	left      : var( --mid-mid-off );      /* Midnight Middle Offset, set by its parent */
+	max-width : none;
+	overflow  : visible;
+	position  : absolute;
+	transform : translateX( -50% );
+
+
+}
+
+.digNumTex { /* What: Digit Number Text. Why: The year on the sign has to read at a glance. How: This sets each digit in the marquee face, in the bulbs' warm white. */
+
+
+	fill        : var( --mid-bul-col ); /* Midnight Bulb Color = #FFE9A8 */
+	font-family : var( --mid-let-fon ); /* Midnight Lettering Font = 'Limelight', main font */
+
+
+}
+
+/* #endregion towDraSvg */
+
+
+
+/* #region greWraDiv */
+
+.greWraDiv { /* What: Greeting Wrap Div. Why: The greeting lights up where the clock was. How: This spans the same room, reaching a little farther down over the roofs, measures itself as a container, and centers the greeting in it. */
+
+
+	align-content  : center;
+	bottom         : calc( var( --car-bar-mar, 0px ) + var( --mid-ava-hei ) * var( --cdn-pow-005-rec ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Midnight Available Height, set by its parent, Core-Design-Number to the Power of 5 Reciprocal ~= 0.245 */
+	container-name : greWraDiv;
+	container-type : size;
+	display        : grid;
+	left           : var( --mid-tal-off );                                                                /* Midnight Tall Offset, set by its parent */
+	position       : absolute;
+	right          : var( --spa-hor-p02 );                                                                /* Spacing Horizontal Base Plus 2 ~= 25.572px */
+	text-align     : center;
+	top            : var( --spa-ver-m01 );                                                                /* Spacing Vertical Base Minus 1 = 11px */
+
+
+}
+@container couCarDiv ( orientation : portrait ) { /* What: Upright Greeting Wrap Div. Why: An upright screen has no room beside the tower. How: This applies when the card is taller than wide. */
+
+
+	.greWraDiv { /* What: Raised Greeting Wrap Div. Why: The greeting goes over the pole. How: This spans the sky above it. */
+
+
+		bottom : calc( var( --car-bar-mar, 0px ) + var( --mid-tow-hei ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Midnight Tower Height, set by its parent */
+		left   : var( --spa-hor-bas );                                     /* Spacing Horizontal Base ~= 14.572px */
+		right  : var( --spa-hor-bas );                                     /* Spacing Horizontal Base ~= 14.572px */
+
+
+	}
+
+
+}
+
+.greTitHea { /* What: Greeting Title Heading. Why: The greeting is the party's headline. How: This sets it in gold with a solid dark shadow, sized to its box's width or height, whichever is tighter. */
+
+
+	-webkit-text-stroke : calc( var( --cdn-pow-008-rec ) * 1em ) var( --mid-cel-col );                 /* Core-Design-Number to the Power of 8 Reciprocal ~= 0.105em, Midnight Cell Color = #120C33 */ /* What: Letter Outline. Why: The letters have to read over a lit window or a firework. How: This draws a dark edge around each, painted behind its fill. */
+	color               : var( --mid-gol-col );                                                        /* Midnight Gold Color = #FFC94D */
+	filter              : drop-shadow( 0 calc( var( --ver-rhy-m05 ) * 1rem ) 0 var( --mid-cel-col ) ); /* Vertical Rhythm Base Minus 5 ~= 3.572px, Midnight Cell Color = #120C33 */
+	font-family         : var( --mid-let-fon );                                                        /* Midnight Lettering Font = 'Limelight', main font */
+	font-size           : clamp( var( --fon-siz-p04 ), min( calc( var( --cdn-pow-009 ) * 1cqw ), calc( var( --cdn-pow-011 ) * 1cqh ) ), var( --fon-siz-p09 ) ); /* Font Size Base Plus 4 ~= 33.876px, Core-Design-Number to the Power of 9 ~= 12.566cqw, Core-Design-Number to the Power of 11 ~= 22.053cqh, Font Size Base Plus 9 ~= 138.199px */
+	font-weight         : 400;
+	letter-spacing      : normal;
+	line-height         : var( --ver-rhy-m01 );                                                        /* Vertical Rhythm Base Minus 1 = 1 */
+	margin              : 0;
+	overflow-wrap       : anywhere;
+	paint-order         : stroke fill;
+
+
+}
+
+/* #endregion greWraDiv */
+
+
+.senLinPar { /* What: Sender Line Paragraph. Why: The card is signed in its bottom right corner, like a real one. How: This sets the line beside the floating bar in the marquee face, over the dark roofs, a long name wrapping upward in the room between the bar and the edge. */
+
+
+	-webkit-text-stroke : calc( var( --cdn-pow-008-rec ) * 1em ) var( --mid-cel-col );                                /* Core-Design-Number to the Power of 8 Reciprocal ~= 0.105em, Midnight Cell Color = #120C33 */ /* What: Letter Outline. Why: The letters have to read over a lit window or a firework. How: This draws a dark edge around each, painted behind its fill. */
+	bottom              : var( --spa-ver-bas );                                                                       /* Spacing Vertical Base ~= 14.572px */
+	color               : var( --mid-bul-col );                                                                       /* Midnight Bulb Color = #FFE9A8 */
+	font-family         : var( --mid-let-fon );                                                                       /* Midnight Lettering Font = 'Limelight', main font */
+	font-size           : clamp( var( --fon-siz-p02 ), calc( var( --cdn-pow-005 ) * 1cqmin ), var( --fon-siz-p04 ) ); /* Font Size Base Plus 2 ~= 19.304px, Core-Design-Number to the Power of 5 ~= 4.080cqmin, Font Size Base Plus 4 ~= 33.876px */
+	line-height         : var( --ver-rhy-m01 );                                                                       /* Vertical Rhythm Base Minus 1 = 1 */
+	margin              : 0;
+	max-width           : calc( 50cqw - 280px );                                                                      /* What: Line Width. Why: The line can't run under the floating bar, which is about 490px wide. How: This is half the card less half the bar and some room on each side, in literal pixels that mirror the bar. */
+	overflow-wrap       : anywhere;
+	paint-order         : stroke fill;
+	position            : absolute;
+	right               : var( --spa-hor-p01 );                                                                       /* Spacing Horizontal Base Plus 1 ~= 19.304px */
+	text-align          : end;
+
+
+}
+@container couCarDiv ( orientation : landscape ) and ( max-width : 760px ) { /* What: Narrow Sender Line Paragraph. Why: On a small phone held sideways, the floating bar leaves no room beside it. How: This applies when the card is wider than tall and 760px wide or less. */
+
+
+	.senLinPar { /* What: Lifted Sender Line Paragraph. Why: The roofs above the bar are clear. How: This sets the line there, where a long name wraps. */
+
+
+		bottom    : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+		max-width : 40%;
+
+
+	}
+
+
+}
+@container couCarDiv ( orientation : portrait ) { /* What: Upright Sender Line Paragraph. Why: On an upright screen the floating bar fills the bottom. How: This applies when the card is taller than wide. */
+
+
+	.senLinPar { /* What: Raised Sender Line Paragraph. Why: The tower's foot is dark and clear. How: This sets the line there, just above the bar. */
+
+
+		bottom    : calc( var( --car-bar-mar, 0px ) + var( --spa-ver-m02 ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Spacing Vertical Base Minus 2 ~= 8.304px */
+		max-width : 90%;
+
+
+	}
+
+
+}
+
+.scrReaPar { /* What: Screen Reader Paragraph. Why: The scene is hidden from screen readers. How: This uses the visually hidden technique, a one-pixel clipped box with literal values since none of them is spacing. */
+
+
+	border      : 0;
+	clip-path   : inset( 50% );
+	height      : 1px;
+	margin      : -1px;
+	overflow    : hidden;
+	padding     : 0;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+.midConCan { /* What: Midnight Confetti Canvas. Why: Confetti flies over everything. How: This covers the card and lets presses through. */
+
+
+	height         : 100%;
+	inset          : 0;
+	pointer-events : none;
+	position       : absolute;
+	width          : 100%;
+
+
+}
+
+/* #endregion nigSkyDiv */
+
+/* #endregion couCarDiv */
+
+

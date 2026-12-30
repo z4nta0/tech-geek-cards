@@ -303,6 +303,17 @@ const PAG_HEA_ARR = [ // What: Page Head Array. Why: Every page's head is checke
 
 	},
 
+	{ // What: Midnight Countdown Page Head Row. Why: This page is indexed under its own canonical address. How: This names its path, its title, and its canonical address.
+
+
+		canStr : `${ LIV_URL_STR }midnight-countdown`,
+		heaBoo : true,
+		patStr : '/midnight-countdown',
+		titStr : 'Midnight Countdown Card | TechGeek.cards'
+
+
+	},
+
 	{ // What: Up Past Midnight Page Head Row. Why: This page is indexed under its own canonical address. How: This names its path, its title, and its canonical address.
 
 

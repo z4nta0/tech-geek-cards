@@ -624,8 +624,8 @@ a grouchy monster reading out his packed planner. It takes a recipient through
 
 ## The New Year cards
 Planned with the user 2026-12-30: three cards listed under Holiday and New
-Year, each built on its own branch. Up Past Midnight is the first; a ball drop
-countdown over a city rooftop and a champagne toast follow.
+Year, each built on its own branch. Up Past Midnight is the first and Midnight
+Countdown the second; a champagne toast follows.
 - **The year is worked out, never written in** (decided by the user
   2026-12-30), so a card can be sent every year: `newYeaFun` in `utils/date.ts`
   gives the coming year from December 26 through 31, and the current year the
@@ -669,6 +669,42 @@ sender through `?from=`.
 - **Previews**: the tile preview is the finished card captured at 1,920 by
   1,080 with no names, and the link preview
   `public/social/up-past-midnight.png` ships as a PNG (about 53 KB).
+
+## The Midnight Countdown card
+Planned and decided with the user 2026-12-30, built on the
+`midnight-countdown-card` branch. A card at `/midnight-countdown` about a ball
+drop over a city rooftop. It takes a recipient through `?name=` and a sender
+through `?from=`.
+- **The scene**: flat SVG shapes (`city-drawing.ts`): a night sky, two rows of
+  buildings, and a tower with a ball on a pole, a string of bulbs, four guests
+  in party hats, and a rooftop sign showing the year. The tower stands at the
+  left on a wide screen, the lettering beside it, and in the middle on an
+  upright one, the lettering over it.
+- **The order**: a clock counts down from 10, a Base Plus 7 step a beat (about
+  1.13 seconds, kept by the user), as the ball slides down and the bulbs go
+  out, the guests hopping on the last three. At midnight the clock drops out of
+  sight, the sign's digits that change roll over, fireworks and confetti go
+  off, the greeting lights up a letter at a time, and "From [sender]" follows.
+  The guests and the fireworks keep going. It runs about 16 seconds.
+- **The clock is hidden once it has dropped** (found by the user 2026-12-30):
+  it drops by the screen's height, so turning a sideways phone upright
+  afterward brought it back into view behind the tower.
+- **The sign** shows the year before at first and rolls to the card's year. The
+  whole sign is left out of the previews.
+- **Lettering** has a dark outline, and the still fireworks shown under reduced
+  motion are dimmed, so the greeting reads over both.
+- **Shared with other cards**: the confetti (`ui/confetti.ts`), which takes its
+  color tokens from the card, with Happy Birthday, and the starburst shape
+  (`burRecFun` in `ui/shape-record.ts`) with Up Past Midnight.
+- **Font**: Limelight, in the card's folder with its extended Latin file for
+  names.
+- **Tests**: the card's states are desktop, phone, and a phone held sideways
+  (844 by 390), and `tests/interaction/countdown.spec.ts` checks the countdown,
+  the ball, the clock staying hidden through a turn, the year on both sides of
+  December 26 and across a decade, the guests, and reduced motion.
+- **Previews**: the tile preview is the finished card captured at 1,920 by
+  1,080 with no names, and the link preview
+  `public/social/midnight-countdown.png` ships as a PNG (about 154 KB).
 
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's
