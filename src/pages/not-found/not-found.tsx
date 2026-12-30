@@ -179,7 +179,7 @@ function NotFouCom () : JSX.Element {
 					<h1 className={ cssModObj.nofTitHea }>Lost in the mail</h1>{ /* What: Not-Found Title Heading Element. Why: The page's heading says what went wrong, in the site's mail theme. How: This shows it as the page's h1. */ }
 
 					<p className={ cssModObj.nofDesPar }>{ /* What: Not-Found Description Paragraph Element. Why: A short line explains why the page is missing. How: This says the address doesn't exist or has moved. */ }
-						The page you're looking for doesn't exist or has moved.
+						The page you’re looking for doesn’t exist or has moved.
 					</p>
 
 

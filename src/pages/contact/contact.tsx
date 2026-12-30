@@ -310,10 +310,10 @@ function ConPagCom () : JSX.Element {
 
 						<p className={ cssModObj.secEyePar }>Get in touch</p>{ /* What: Section Eyebrow Paragraph Element. Why: A small label names the page. How: This shows it in berry mono capitals. */ }
 
-						<h1 className={ cssModObj.herTitHea }>Let's make something to celebrate</h1>{ /* What: Hero Title Heading Element. Why: The heading invites a message. How: This shows the page's h1. */ }
+						<h1 className={ cssModObj.herTitHea }>Let’s make something to celebrate</h1>{ /* What: Hero Title Heading Element. Why: The heading invites a message. How: This shows the page's h1. */ }
 
 						<p className={ cssModObj.herLeaPar }>{ /* What: Hero Lead Paragraph Element. Why: A line says what a visitor can write about. How: This mentions custom cards and questions. */ }
-							Have an idea for a custom card, or a question about one of these? Send a note and I'll get back to you.
+							Have an idea for a custom card, or a question about one of these? Send a note and I’ll get back to you.
 						</p>
 
 
@@ -344,7 +344,7 @@ function ConPagCom () : JSX.Element {
 
 								<h2 className={ cssModObj.thaTitHea }>Message sent!</h2>{ /* What: Thank Title Heading Element. Why: The headline confirms the send. How: This shows it as an h2. */ }
 
-								<p className={ cssModObj.thaTexPar }>Thanks for writing. I'll reply to the email address you gave.</p>{ /* What: Thank Text Paragraph Element. Why: The visitor should know what happens next. How: This says a reply will come by email. */ }
+								<p className={ cssModObj.thaTexPar }>Thanks for writing. I’ll reply to the email address you gave.</p>{ /* What: Thank Text Paragraph Element. Why: The visitor should know what happens next. How: This says a reply will come by email. */ }
 
 								<button
 									className={ cssModObj.butSecBut }
@@ -472,7 +472,7 @@ function ConPagCom () : JSX.Element {
 										className={ cssModObj.fieLabLab }
 
 										htmlFor='conTopSel'
-									>What's it about?</label>{ /* What: Field Label Label Element. Why: The topic menu needs a visible label. How: This labels `conTopSel`. */ }
+									>What’s it about?</label>{ /* What: Field Label Label Element. Why: The topic menu needs a visible label. How: This labels `conTopSel`. */ }
 
 									<select
 										id='conTopSel'
@@ -598,7 +598,7 @@ function ConPagCom () : JSX.Element {
 
 								<li className={ cssModObj.sidTipIte }>The occasion and the date you need it by</li>{ /* What: Sidebar Tip Item Element. Why: Timing shapes what can be built. How: This asks for the occasion and the date. */ }
 
-								<li className={ cssModObj.sidTipIte }>Who it's for, and any names or words to include</li>{ /* What: Sidebar Tip Item Element. Why: A card feels personal through its details. How: This asks for names and words. */ }
+								<li className={ cssModObj.sidTipIte }>Who it’s for, and any names or words to include</li>{ /* What: Sidebar Tip Item Element. Why: A card feels personal through its details. How: This asks for names and words. */ }
 
 								<li className={ cssModObj.sidTipIte }>A card from the Gallery you like the feel of</li>{ /* What: Sidebar Tip Item Element. Why: A favorite card is the quickest way to describe a style. How: This asks for one. */ }
 

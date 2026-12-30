@@ -64,7 +64,7 @@ import type { SceSchTyp  } from './pixel-scene.ts'; // What: Scene Schedule Type
 // #region Constants
 
 const NEW_TEX_STR = 'For those of you who just tuned in, the Pinedale Shopping Mall has just been BOMBED with live turkeys.'; // What: News Text String. Why: The bulletin's line is Johnny Fever's from the episode. How: Screen readers hear it whole while the visible copy types out.
-const QUO_TEX_STR = '"As God is my witness, I thought turkeys could fly."';                                                   // What: Quote Text String. Why: The station manager's line closes the episode. How: Screen readers hear it whole while the visible copy types out.
+const QUO_TEX_STR = '“As God is my witness, I thought turkeys could fly.”';                                                   // What: Quote Text String. Why: The station manager's line closes the episode. How: Screen readers hear it whole while the visible copy types out.
 
 // #endregion Constants
 

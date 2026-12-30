@@ -169,6 +169,14 @@ adds a second field to the share dialog).
   calls its code open source.
 - **Voice**: page copy speaks as z4nta0 in the first person ("I build..."),
   as TechGeek.dev does; search descriptions name z4nta0 in the third person.
+- **Curly quotes and apostrophes everywhere** (switched over whole
+  2026-12-30): a link preview checker stopped reading Up Past Midnight's
+  description at the straight apostrophe in "he'll" and called it 69
+  characters long. All of the site's copy now uses the curly marks and the
+  single ellipsis, the catalog, the raw pages, and `llms.txt` included, every
+  font on the site has them, and the SEO suite fails a preview tag holding a
+  straight quote. The Gallery's search treats every kind of apostrophe alike,
+  so "mother's day" finds its card however it's typed.
 - **Page names and control case** (decided by the user 2026-11-13, in the
   audit): page copy capitalizes the Gallery wherever it names the page ("a
   card in the Gallery"), eyebrows included. Buttons, including those styled
@@ -1057,10 +1065,13 @@ with Lighthouse 13 on the build before and after:
     and that the file is fetched once. **When the catalog's first listed
     card changes, the Gallery's row changes with it.**
   - **The snowman** gets a 104px copy beside his 180px one.
-- **Forced reflow is left** (39 to 49ms on a card's page, unscored): GSAP
+- **Forced reflow is left** (39 to 69ms on a card's page, unscored): GSAP
   and the cards' scale helpers read computed styles as a card mounts, which
   they need to build its timeline, and the browser would work those styles
-  out for the next frame anyway.
+  out for the next frame anyway. Tried 2026-12-30, after Up Past Midnight's
+  report: reading each easing token once instead of at every step saved
+  nothing (45ms of style work before, 44ms after, at a fourth of the
+  processor's speed), so it was taken back out.
 - **"Document request latency" showing an error** on some reports is the
   audit itself failing, not a finding about the page.
 

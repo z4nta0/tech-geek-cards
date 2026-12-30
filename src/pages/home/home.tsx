@@ -90,7 +90,7 @@ const STE_REC_ARR = [ // What: Step Record Array. Why: How It Works walks throug
 
 		titStr : 'Make it theirs',
 
-		desStr : "Add their name to the cards that take one, and it's part of the card as it opens."
+		desStr : 'Add their name to the cards that take one, and it’s part of the card as it opens.'
 
 
 	},

@@ -195,7 +195,7 @@ function AboPagCom () : JSX.Element {
 						<h1 className={ cssModObj.herTitHea }>Made by hand, sent with a link</h1>{ /* What: Hero Title Heading Element. Why: The heading sums up what the cards are. How: This shows the page's h1. */ }
 
 						<p className={ cssModObj.herLeaPar }>{ /* What: Hero Lead Paragraph Element. Why: A line says who's behind the cards. How: This introduces z4nta0, in the first person like the rest of the page, and the site. */ }
-							TechGeek.cards is the greeting card corner of TechGeek. I'm z4nta0, a full stack web developer, and I build every card from a blank file.
+							TechGeek.cards is the greeting card corner of TechGeek. I’m z4nta0, a full stack web developer, and I build every card from a blank file.
 						</p>
 
 
@@ -218,15 +218,15 @@ function AboPagCom () : JSX.Element {
 							<h2 className={ cssModObj.secTitHea }>Every card starts as code</h2>{ /* What: Section Title Heading Element. Why: The heading names the story. How: This shows the section's h2. */ }
 
 							<p className={ cssModObj.stoTexPar }>{ /* What: Story Text Paragraph Element. Why: The first paragraph says how a card is made. How: This describes the hand-coded animation. */ }
-								There are no templates or drag-and-drop builders here. Each card's animation is written by hand in code, then tuned until it plays smoothly on a phone as well as a big screen.
+								There are no templates or drag-and-drop builders here. Each card’s animation is written by hand in code, then tuned until it plays smoothly on a phone as well as a big screen.
 							</p>
 
 							<p className={ cssModObj.stoTexPar }>{ /* What: Story Text Paragraph Element. Why: The second paragraph says what the cards are built with and why that helps. How: This names the tools and what they mean for a recipient. */ }
-								They're built with the same tools as the websites I make for clients: React, TypeScript, and GSAP for the motion. So a card is simply a web page. It opens in any modern browser, with nothing to install and no account to create.
+								They’re built with the same tools as the websites I make for clients: React, TypeScript, and GSAP for the motion. So a card is simply a web page. It opens in any modern browser, with nothing to install and no account to create.
 							</p>
 
 							<p className={ cssModObj.stoTexPar }>{ /* What: Story Text Paragraph Element. Why: The last paragraph says what's next. How: This mentions names on cards, new occasions, and custom cards. */ }
-								Some cards can carry a name, so the person opening one sees it was made for them. More occasions are on the way, and if there's one you need now, a custom card is a message away.
+								Some cards can carry a name, so the person opening one sees it was made for them. More occasions are on the way, and if there’s one you need now, a custom card is a message away.
 							</p>
 
 
@@ -355,7 +355,7 @@ function AboPagCom () : JSX.Element {
 
 						<h2 className={ cssModObj.secTitHea }>Buy Me a Coffee</h2>{ /* What: Section Title Heading Element. Why: The heading names the invitation. How: This shows the section's h2. */ }
 
-						<p className={ cssModObj.supTexPar }>Every card on this site is free to send, and it always will be. If a card here made someone smile, you can support my work with a tip on Ko-fi. It's never expected, and always appreciated.</p>{ /* What: Support Text Paragraph Element. Why: A visitor should know a tip is optional and the cards stay free either way. How: This states the invitation. */ }
+						<p className={ cssModObj.supTexPar }>Every card on this site is free to send, and it always will be. If a card here made someone smile, you can support my work with a tip on Ko-fi. It’s never expected, and always appreciated.</p>{ /* What: Support Text Paragraph Element. Why: A visitor should know a tip is optional and the cards stay free either way. How: This states the invitation. */ }
 
 						<a
 							className={ cssModObj.butPriAnc }

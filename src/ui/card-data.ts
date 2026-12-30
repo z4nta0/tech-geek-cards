@@ -102,11 +102,11 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		occStr : 'Family',
 		sluStr : 'mothers-day',
 		socStr : 'mothers-day-2.jpg',
-		titStr : "Mother's Day",
+		titStr : 'Mother’s Day',
 
-		altStr : "The Mother's Day card's closing mosaic of family photos under its greeting.",
+		altStr : 'The Mother’s Day card’s closing mosaic of family photos under its greeting.',
 		desStr : 'A heartfelt thank-you to mothers, typed line by line, with family photos opening in hearts.',
-		seaStr : "Send an animated Mother's Day card that thanks mom for everything, with heartfelt words and family photos. Free to share."
+		seaStr : 'Send an animated Mother’s Day card that thanks mom for everything, with heartfelt words and family photos. Free to share.'
 
 
 	},
@@ -121,11 +121,11 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		occStr : 'Family',
 		sluStr : 'fathers-day',
 		socStr : 'fathers-day-2.jpg',
-		titStr : "Father's Day",
+		titStr : 'Father’s Day',
 
-		altStr : "The Father's Day card's closing mosaic of family photos under its greeting.",
+		altStr : 'The Father’s Day card’s closing mosaic of family photos under its greeting.',
 		desStr : 'A heartfelt thank-you to fathers, typed line by line, with family photos opening in hearts.',
-		seaStr : "Send an animated Father's Day card that thanks dad for everything, with heartfelt words and family photos. Free to share."
+		seaStr : 'Send an animated Father’s Day card that thanks dad for everything, with heartfelt words and family photos. Free to share.'
 
 
 	},
@@ -143,8 +143,8 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		titStr : 'Up Past Midnight',
 
 		altStr : 'The Up Past Midnight card, an owl in a party hat on his couch, blowing a horn under its greeting.',
-		desStr : "A sleepy owl swears he'll stay up till midnight, and almost does. Made out to them and signed by you.",
-		seaStr : "Send an animated New Year card: a sleepy owl in a party hat swears he'll stay up till midnight. Made out to them and signed."
+		desStr : 'A sleepy owl swears he’ll stay up till midnight, and almost does. Made out to them and signed by you.',
+		seaStr : 'Send an animated New Year card: a sleepy owl in a party hat swears he’ll stay up till midnight. Made out to them and signed.'
 
 
 	},
@@ -256,9 +256,9 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		socStr : 'merry-ernest-christmas.jpg',
 		titStr : 'Merry Ernest Christmas',
 
-		altStr : "The Merry Ernest Christmas card, its greeting in string light colors over Ernest's decorated house.",
+		altStr : 'The Merry Ernest Christmas card, its greeting in string light colors over Ernest’s decorated house.',
 		desStr : 'The house from Ernest Saves Christmas, all lit up, made out to them by name and signed with yours.',
-		seaStr : 'Send an animated Merry Ernest Christmas card, his house all lit up and "Know what I mean, Vern?" Made out and signed by you.'
+		seaStr : 'Send an animated Merry Ernest Christmas card, his house all lit up and “Know what I mean, Vern?” Made out and signed by you.'
 
 
 	},
@@ -387,11 +387,11 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		occStr : 'Family',
 		sluStr : 'fathers-day-prank',
 		socStr : 'fathers-day-prank-2.jpg',
-		titStr : "Father's Day Special",
+		titStr : 'Father’s Day Special',
 
-		altStr : "The special Father's Day card, with its playful thank-you to fathers.",
-		desStr : "A playful Father's Day card for a dad with a wild side.",
-		seaStr : "A playful animated Father's Day card for a dad with a wild side, coded by hand and shared with a single link. Free to send."
+		altStr : 'The special Father’s Day card, with its playful thank-you to fathers.',
+		desStr : 'A playful Father’s Day card for a dad with a wild side.',
+		seaStr : 'A playful animated Father’s Day card for a dad with a wild side, coded by hand and shared with a single link. Free to send.'
 
 
 	},

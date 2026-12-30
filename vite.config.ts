@@ -332,8 +332,8 @@ const llmTexFun = () : string => { // What: Large-Language-Model Text Function. 
 
 		`- [Home](${ LIV_URL_STR }): What the site is, a few cards picked at random, and how sending a card works.`,              // What: Home Line. Why: Home introduces the site. How: This links it.
 		`- [Gallery](${ LIV_URL_STR }gallery): Every listed card, with a search and a filter by occasion and holiday.`,           // What: Gallery Line. Why: The Gallery is the way into every listed card. How: This links it.
-		`- [About](${ LIV_URL_STR }about): Who makes the cards, how they're made, and the TechGeek sister sites.`,                // What: About Line. Why: A reader may want to know who's behind the cards. How: This links it.
-		`- [Contact](${ LIV_URL_STR }contact): The form and email address for questions, card ideas, and anything that's broken.` // What: Contact Line. Why: A reader may want to get in touch. How: This links it.
+		`- [About](${ LIV_URL_STR }about): Who makes the cards, how they’re made, and the TechGeek sister sites.`,                // What: About Line. Why: A reader may want to know who's behind the cards. How: This links it.
+		`- [Contact](${ LIV_URL_STR }contact): The form and email address for questions, card ideas, and anything that’s broken.` // What: Contact Line. Why: A reader may want to get in touch. How: This links it.
 
 
 	];
@@ -345,7 +345,7 @@ const llmTexFun = () : string => { // What: Large-Language-Model Text Function. 
 
 		'# TechGeek.cards', // What: Title Line. Why: The llms.txt format opens with the site's name as its one top heading. How: This names the site.
 		'> Free animated digital greeting cards, coded by hand by z4nta0, that open in a browser and are shared by link.',                                                                  // What: Summary Line. Why: The format follows the title with a short summary in a quote. How: This sums the site up.
-		"Each card plays at its own address. Some show the recipient's name, given as ?name= in the link, and some also show the sender's, given as ?from=. Every card is free to send.", // What: Detail Line. Why: An assistant should know how a card is sent and made out to someone. How: This says so in a few sentences.
+		'Each card plays at its own address. Some show the recipient’s name, given as ?name= in the link, and some also show the sender’s, given as ?from=. Every card is free to send.', // What: Detail Line. Why: An assistant should know how a card is sent and made out to someone. How: This says so in a few sentences.
 		`## Pages\n\n${ pagLinArr.join( '\n' ) }`,                                                                                                                                              // What: Pages Section. Why: The main pages come first. How: This lists them under their own heading.
 		`## Cards\n\n${ carLinArr.join( '\n' ) }`                                                                                                                                               // What: Cards Section. Why: The cards are most of what the site holds. How: This lists them under their own heading.
 
