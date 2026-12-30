@@ -3,6 +3,7 @@
 
 // #region Imports
 
+import { burRecFun } from '../../ui/shape-record.ts'; // What: Burst Record Function. Why: Fireworks go off over the city. How: This draws a burst of rays as a shape record.
 import { elpRecFun } from '../../ui/shape-record.ts'; // What: Ellipse Record Function. Why: Eyes, toes, and the clock's face are round. How: This draws an ellipse as a shape record.
 import { shaRecFun } from '../../ui/shape-record.ts'; // What: Shape Record Function. Why: Every piece is painted from flat shapes. How: This pairs a color token with a path.
 
@@ -40,61 +41,6 @@ import type { ShaRecTyp } from '../../ui/shape-record.ts'; // What: Shape Record
 
 const cheRecFun = ( cenXcoNum : number, cenYcoNum : number ) : ShaRecTyp => shaRecFun( '--owl-fed-col', `M ${ cenXcoNum - 12 } ${ cenYcoNum } Q ${ cenXcoNum } ${ cenYcoNum + 14 } ${ cenXcoNum + 12 } ${ cenYcoNum } Q ${ cenXcoNum } ${ cenYcoNum + 7 } ${ cenXcoNum - 12 } ${ cenYcoNum } Z` );        // What: Chevron Record Function. Why: The owl's belly is patterned with small feathers. How: This draws one shallow crescent, pointing down, around a point.
 const feaRecFun = ( colStr : string, cenXcoNum : number, cenYcoNum : number ) : ShaRecTyp => shaRecFun( colStr, `M ${ cenXcoNum } ${ cenYcoNum + 12 } Q ${ cenXcoNum + 8 } ${ cenYcoNum } ${ cenXcoNum } ${ cenYcoNum - 14 } Q ${ cenXcoNum - 8 } ${ cenYcoNum } ${ cenXcoNum } ${ cenYcoNum + 12 } Z` ); // What: Feather Record Function. Why: Feathers fly when the owl jumps. How: This draws one small leaf shape, upright, around a point.
-
-// #region burRecFun
-
-/**
- * burRecFun = Burst Record Function
- *
- * @summary
- * A firework's burst as a shape record: twelve tapered rays standing out
- * from a point, as one path, so the whole burst grows and fades together.
- *
- * @author z4nta0 <https://github.com/z4nta0>
- *
- * @param colStr    - Color String: The color token it's painted in.
- * @param cenXcoNum - Center X-Coordinate Number: Its middle, across.
- * @param cenYcoNum - Center Y-Coordinate Number: Its middle, down.
- * @param radValNum - Radius Value Number: How far its rays reach.
- *
- * @returns The burst's shape record.
- *
- * @example
- * ```ts
- * burRecFun('--owl-fir-col', 80, 80, 40) // => { colStr, patStr }
- * ```
- *
-*/
-
-const burRecFun = ( colStr : string, cenXcoNum : number, cenYcoNum : number, radValNum : number ) : ShaRecTyp => { // What: Burst Record Function. Why: Each firework is a ring of rays. How: This draws each ray as a thin wedge from a third of the way out to its tip.
-
-
-	const poiStrFun = ( angRadNum : number, disValNum : number ) => `${ ( cenXcoNum + disValNum * Math.cos( angRadNum ) ).toFixed( 1 ) } ${ ( cenYcoNum + disValNum * Math.sin( angRadNum ) ).toFixed( 1 ) }`; // What: Point String Function. Why: Every ray's corners sit around the burst's middle. How: This returns the point at an angle and a distance, as a path reads it.
-
-
-
-	const rayStrArr = Array.from( Array( 12 ).keys(), ( rayIndNum ) => { // What: Ray String Array. Why: The burst is twelve rays. How: This draws each as a narrow wedge, its base a little to either side of its angle.
-
-
-		const angRadNum = rayIndNum / 12 * Math.PI * 2; // What: Angle Radian Number. Why: The rays spread evenly around the middle. How: This is the ray's share of a full turn.
-
-
-
-		return `M ${ poiStrFun( angRadNum - 0.09, radValNum * 0.35 ) } L ${ poiStrFun( angRadNum, radValNum ) } L ${ poiStrFun( angRadNum + 0.09, radValNum * 0.35 ) } Z`; // What: Ray Return. Why: A ray tapers to a point. How: This joins its base's two corners to its tip.
-
-
-	} );
-
-
-
-	return shaRecFun( colStr, rayStrArr.join( ' ' ) ); // What: Burst Record Return. Why: The burst is painted as one shape. How: This joins the rays into one path and pairs it with the color.
-
-
-};
-
-// #endregion burRecFun
-
-
 
 const BEL_CHE_ARR : ShaRecTyp[] = [ // What: Belly Chevron Array. Why: The owl's belly is patterned with small feathers. How: These are its rows of crescents, staggered.
 

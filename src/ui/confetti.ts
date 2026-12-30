@@ -3,10 +3,10 @@
 
 // #region Imports
 
-import { cdnPowFun } from '../../utils/rhythm.ts'; // What: Core-Design-Number Power Function. Why: Some of the confetti's limits sit on the scale as powers of the core design number, such as its spin. How: This returns that power.
-import { durMilFun } from '../../utils/rhythm.ts'; // What: Duration Millisecond Function. Why: The confetti's timings are steps on the duration scale, such as how fast it fades. How: This returns a step's length in milliseconds.
-import { ranValFun } from '../../utils/random.ts'; // What: Random Value Function. Why: Each piece's values are random within set bounds, such as its size. How: This returns a random number between two bounds.
-import { rhyPixFun } from '../../utils/rhythm.ts'; // What: Rhythm Pixel Function. Why: The confetti's lengths are vertical rhythm steps or run between them, such as each piece's size. How: This returns a step's size in pixels.
+import { cdnPowFun } from '../utils/rhythm.ts'; // What: Core-Design-Number Power Function. Why: Some of the confetti's limits sit on the scale as powers of the core design number, such as its spin. How: This returns that power.
+import { durMilFun } from '../utils/rhythm.ts'; // What: Duration Millisecond Function. Why: The confetti's timings are steps on the duration scale, such as how fast it fades. How: This returns a step's length in milliseconds.
+import { ranValFun } from '../utils/random.ts'; // What: Random Value Function. Why: Each piece's values are random within set bounds, such as its size. How: This returns a random number between two bounds.
+import { rhyPixFun } from '../utils/rhythm.ts'; // What: Rhythm Pixel Function. Why: The confetti's lengths are vertical rhythm steps or run between them, such as each piece's size. How: This returns a step's size in pixels.
 
 // #endregion Imports
 
@@ -16,20 +16,20 @@ import { rhyPixFun } from '../../utils/rhythm.ts'; // What: Rhythm Pixel Functio
  * confetti.ts = Confetti
  *
  * @summary
- * The birthday card's confetti, drawn on one canvas. A burst throws pieces out
- * in every direction from a point, with a kick upward, as rectangles, circles,
- * and stars in the card's party colors; each spins, drifts, slows sideways,
- * falls under a steady pull, and fades out once it passes the lower part of
- * the canvas. The loop runs on requestAnimationFrame only while pieces are in
- * the air, and each step is scaled by the time since the last frame, so the
- * confetti flies at the same pace on a 60Hz or a 120Hz screen. The canvas
- * remeasures at the screen's pixel density whenever its box changes. Every
- * fixed size, speed, and pull is a rhythm step and each random size and speed
- * runs between two, the slowing and fading are duration steps, the spin and
- * the fading cutoff are powers of the core design number, and the falling
- * cutoff is a rhythm step. staConFun starts it and returns the burst function
- * and the function that stops it, so the card can end it cleanly when it
- * replays or closes.
+ * Confetti drawn on one canvas, for any card that celebrates. A burst throws
+ * pieces out in every direction from a point, with a kick upward, as
+ * rectangles, circles, and stars in the card's own colors; each spins, drifts,
+ * slows sideways, falls under a steady pull, and fades out once it passes the
+ * lower part of the canvas. The loop runs on requestAnimationFrame only while
+ * pieces are in the air, and each step is scaled by the time since the last
+ * frame, so the confetti flies at the same pace on a 60Hz or a 120Hz screen.
+ * The canvas remeasures at the screen's pixel density whenever its box
+ * changes. Every fixed size, speed, and pull is a rhythm step and each random
+ * size and speed runs between two, the slowing and fading are duration steps,
+ * the spin and the fading cutoff are powers of the core design number, and the
+ * falling cutoff is a rhythm step. staConFun starts it and returns the burst
+ * function and the function that stops it, so the card can end it cleanly when
+ * it replays or closes.
  *
  * Sections:
  *  - Constants
@@ -46,7 +46,6 @@ import { rhyPixFun } from '../../utils/rhythm.ts'; // What: Rhythm Pixel Functio
 
 const FRA_MAX_NUM = 4;                                     // What: Frame Maximum Number. Why: A tab left in the background resumes after a long gap, which would throw every piece at once. How: This caps one frame's step at four 60ths of a second.
 const FRA_MIL_NUM = 1000 / 60;                             // What: Frame Millisecond Number. Why: The confetti's speeds were tuned for one step every 60th of a second. How: Each frame's step is scaled by how many of these have passed since the last one.
-const PAR_TOK_ARR = [ '--bir-red-col', '--bir-yel-col', '--bir-gre-col', '--bir-blu-col', '--bir-pin-col', '--bir-ora-col', '--bir-pur-col', '--bir-eme-col' ]; // What: Party Token Array. Why: The confetti and the balloons share one bright palette, whose colors are the card's own tokens. How: The confetti reads each token's color once it starts and each piece picks one at random, while each balloon takes one in turn. // Birthday Red Color = #FF6B6B, Birthday Yellow Color = #FFD93D, Birthday Green Color = #6BCB77, Birthday Blue Color = #4D96FF, Birthday Pink Color = #FF6FCF, Birthday Orange Color = #FF9A3C, Birthday Purple Color = #A78BFA, Birthday Emerald Color = #34D399
 const SHA_NAM_ARR = [ 'circle', 'rect', 'star' ] as const; // What: Shape Name Array. Why: Each piece takes one of three shapes. How: A piece picks one at random. // What: Type Assertion Note. Why: Without it the array widens to string[], so a piece's shape couldn't be typed as one of the three names. How: as const keeps each entry its literal type.
 
 // #endregion Constants
@@ -158,25 +157,26 @@ type ConSysTyp = { // What: Confetti System Type. Why: The card throws bursts wh
  * Plus 6 step, about 853ms, and spins them up to about 5.4 degrees either
  * way. Below about three quarters of the canvas's height a piece fades out
  * over the same step, and a piece that has faded or fallen past the bottom
- * is dropped. The loop stops itself once no pieces are left. The party
- * colors are read once, as it starts, from the card's tokens, which the
- * canvas inherits.
+ * is dropped. The loop stops itself once no pieces are left. The colors are
+ * read once, as it starts, from the card's tokens, which the canvas inherits.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
  * @param conCanEle - Confetti Canvas Element: The canvas the confetti is
  *                    drawn on, covering the card.
+ * @param colTokArr - Color Token Array: The names of the card's tokens its
+ *                    pieces are colored from.
  *
  * @returns The burst and stop functions.
  *
  * @example
  * ```ts
- * staConFun(conCanEle) // => { burFun, stoFun }
+ * staConFun(conCanEle, colTokArr) // => { burFun, stoFun }
  * ```
  *
 */
 
-const staConFun = ( conCanEle : HTMLCanvasElement ) : ConSysTyp => { // What: Start Confetti Function. Why: The card throws confetti when it opens and whenever it's tapped. How: This readies the canvas and returns the functions that throw a burst and stop it all.
+const staConFun = ( conCanEle : HTMLCanvasElement, colTokArr : string[] ) : ConSysTyp => { // What: Start Confetti Function. Why: The card throws confetti when it opens and whenever it's tapped. How: This readies the canvas and returns the functions that throw a burst and stop it all.
 
 
 	const canCotObj = conCanEle.getContext( '2d' )!; // What: Canvas Context Object. Why: The pieces are drawn with the canvas's 2D tools. How: This gets its drawing context. // What: Non-Null Note. Why: TypeScript can't see that a 2D context is always available. How: A canvas element that hasn't handed out another kind of context always returns one.
@@ -186,7 +186,7 @@ const staConFun = ( conCanEle : HTMLCanvasElement ) : ConSysTyp => { // What: St
 
 
 	const canStyObj = getComputedStyle( conCanEle );                                                      // What: Canvas Style Object. Why: The party colors are tokens set on the card, which the canvas inherits. How: This reads the canvas's computed style once, as the confetti starts.
-	const parColArr = PAR_TOK_ARR.map( ( tokNamStr ) => canStyObj.getPropertyValue( tokNamStr ).trim() ); // What: Party Color Array. Why: The canvas can't read a token, so each piece needs a plain color. How: This looks up each party token's value, in the token array's order.
+	const parColArr = colTokArr.map( ( tokNamStr ) => canStyObj.getPropertyValue( tokNamStr ).trim() );   // What: Party Color Array. Why: The canvas can't read a token, so each piece needs a plain color. How: This looks up each party token's value, in the token array's order.
 
 
 
@@ -480,7 +480,7 @@ const staConFun = ( conCanEle : HTMLCanvasElement ) : ConSysTyp => { // What: St
 
 // #region Exports
 
-export { PAR_TOK_ARR, staConFun, type ConSysTyp }; // What: Named Exports. Why: The card starts the confetti, keeps its functions, and colors its balloons from the same palette. How: This exports the palette's tokens, the start function, and the system type by name.
+export { staConFun, type ConSysTyp }; // What: Named Exports. Why: A card starts the confetti and keeps its functions. How: This exports staConFun and the type of what it returns.
 
 // #endregion Exports
 

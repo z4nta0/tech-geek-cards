@@ -149,6 +149,25 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 
 	},
 
+	{ // What: Midnight Countdown Card Row. Why: The year's last ten seconds can be made out to someone and signed with the sender's name. How: Its link takes the names as ?name= and ?from=, and the card names the year from the visitor's clock.
+
+
+		cusBoo : true,
+		froBoo : true,
+		holStr : 'New Year',
+		lisBoo : true,
+		occStr : 'Holiday',
+		sluStr : 'midnight-countdown',
+		socStr : 'midnight-countdown.png',
+		titStr : 'Midnight Countdown',
+
+		altStr : 'The Midnight Countdown card, a lit ball on a city rooftop with fireworks behind its greeting.',
+		desStr : 'The ball drops, the clock counts down from ten, and the year rolls over. Made out to them and signed by you.',
+		seaStr : 'Send an animated New Year card: the clock counts down, the ball drops, and fireworks light the city. Add both of your names.'
+
+
+	},
+
 	{ // What: Fourth Of July Card Row. Why: The Fourth of July card celebrates Independence Day. How: Its page plays the card full screen.
 
 
