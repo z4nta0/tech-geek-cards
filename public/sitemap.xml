@@ -154,5 +154,13 @@
 
 	</url>
 
+	<url><!-- What: Up Past Midnight URL Element. Why: Each listed card has its own indexed page. How: This lists it by its canonical address. -->
+
+
+		<loc>https://techgeek.cards/up-past-midnight</loc><!-- What: Up Past Midnight Location Element. Why: The entry has to name the page's address. How: This gives the canonical address, matching the page's canonical link. -->
+
+
+	</url>
+
 
 </urlset>

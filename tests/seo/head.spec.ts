@@ -303,6 +303,17 @@ const PAG_HEA_ARR = [ // What: Page Head Array. Why: Every page's head is checke
 
 	},
 
+	{ // What: Up Past Midnight Page Head Row. Why: This page is indexed under its own canonical address. How: This names its path, its title, and its canonical address.
+
+
+		canStr : `${ LIV_URL_STR }up-past-midnight`,
+		heaBoo : true,
+		patStr : '/up-past-midnight',
+		titStr : 'Up Past Midnight Card | TechGeek.cards'
+
+
+	},
+
 	{ // What: Father's Day Prank Page Head Row. Why: This page carries noindex, so it has no canonical link. How: This names its path, its title, and its canonical address as null.
 
 

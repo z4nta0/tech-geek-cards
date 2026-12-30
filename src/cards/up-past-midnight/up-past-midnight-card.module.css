@@ -1,0 +1,588 @@
+
+
+
+/**
+ * up-past-midnight-card.module.css = Up Past Midnight Card Module
+ *
+ * @summary
+ * Styles for OwlCarCom, a card that covers the screen with an owl's living
+ * room at night: a striped wall over a wood floor, a window on the city, a
+ * grandfather clock at the right, the owl on his couch at the left, and
+ * speech bubbles and the greeting in the room between them, or above him on
+ * an upright screen. Everything is sized from the owl's height, a share of
+ * the screen above the floating bar, so the room fits any shape of screen.
+ * The card brings its own fonts, declared here so they load with the card.
+ * Nothing here animates through CSS: GSAP plays everything.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+*/
+
+
+@font-face { /* What: Baloo 2 Font Face. Why: The bubbles' lines are set in a soft, round face. How: This loads the font's Latin medium weight from the shared fonts folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Baloo 2';
+	font-weight   : 500;
+	src           : url( '../../assets/fonts/baloo-2-latin-500-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Grandstander Font Face. Why: The greeting and the year are bold and playful. How: This loads the font's Latin extra bold file from the card's folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Grandstander';
+	font-weight   : 800;
+	src           : url( './grandstander-latin-800-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Grandstander Extended Font Face. Why: A sender's or recipient's name can hold letters beyond basic Latin, such as Ł, which the Latin file lacks. How: This declares the font's extended Latin file for those characters only, so the browser downloads it only when a name uses one. */
+
+
+	font-display  : swap;
+	font-family   : 'Grandstander';
+	font-weight   : 800;
+	src           : url( './grandstander-latin-ext-800-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; /* What: Extended Latin Range. Why: Only a name with one of these characters needs this file. How: These are Fontsource's extended Latin set's characters. */
+
+
+}
+
+
+
+/* #region owlCarDiv */
+
+.owlCarDiv { /* What: Owl Card Div. Why: The card fills the screen with the owl's living room. How: This fixes it over the whole viewport, clips anything past its edges, measures itself as a container, and sets the colors and fonts its parts share. */
+
+
+	--owl-bea-col : #F2A33A;                              /* What: Owl Beak Color. Why: His beak and toes are orange. How: This is #F2A33A. */
+	--owl-bel-col : #D9B48F;                              /* What: Owl Belly Color. Why: His belly is paler than his back. How: This is #D9B48F. */
+	--owl-blo-col : #2FA7DE;                              /* What: Owl Blower Color. Why: The party horn is bright blue. How: This is #2FA7DE. */
+	--owl-blu-col : #F08A8A;                              /* What: Owl Blush Color. Why: His cheeks are rosy. How: This is #F08A8A. */
+	--owl-bub-fon : 'Baloo 2', var( --fon-fam-mai );      /* Font Family Main = 'Syne', sans-serif */ /* What: Owl Bubble Font. Why: A sleepy owl speaks softly. How: This names Baloo 2, falling back to the main font. */
+	--owl-cfa-col : #FFF6E2;                              /* What: Owl Clock Face Color. Why: The clock's dial is pale. How: This is #FFF6E2. */
+	--owl-cit-col : #1F2A52;                              /* What: Owl City Color. Why: The buildings stand dark against the sky. How: This is #1F2A52. */
+	--owl-cod-col : #4A2E20;                              /* What: Owl Couch Dark Color. Why: The couch's legs are dark wood. How: This is #4A2E20. */
+	--owl-cos-col : #9E4B3C;                              /* What: Owl Couch Shade Color. Why: The couch has shaded parts. How: This is #9E4B3C. */
+	--owl-cou-col : #C9604A;                              /* What: Owl Couch Color. Why: The couch is coral. How: This is #C9604A. */
+	--owl-cre-col : #FFF3DC;                              /* What: Owl Cream Color. Why: The sign-off and the Z's are cream. How: This is #FFF3DC. */
+	--owl-fac-col : #F5E4C8;                              /* What: Owl Face Color. Why: His face discs are pale. How: This is #F5E4C8. */
+	--owl-fea-col : #8A5A3C;                              /* What: Owl Feather Color. Why: The owl is brown. How: This is #8A5A3C. */
+	--owl-fed-col : #5E3B26;                              /* What: Owl Feather Dark Color. Why: His wings, tufts, and brow are darker. How: This is #5E3B26. */
+	--owl-fib-col : #6FD3FF;                              /* What: Owl Firework Blue Color. Why: Some fireworks are blue. How: This is #6FD3FF. */
+	--owl-fig-col : #9BE36B;                              /* What: Owl Firework Green Color. Why: Some fireworks are green. How: This is #9BE36B. */
+	--owl-fir-col : #FF6B8A;                              /* What: Owl Firework Red Color. Why: Some fireworks are pink. How: This is #FF6B8A. */
+	--owl-fiy-col : #FFD34E;                              /* What: Owl Firework Yellow Color. Why: Some fireworks are gold. How: This is #FFD34E. */
+	--owl-fla-col : #FFF1C9;                              /* What: Owl Flash Color. Why: The first fireworks light the room a warm white. How: This is #FFF1C9. */
+	--owl-flo-col : #5B3E2E;                              /* What: Owl Floor Color. Why: The floor is wood. How: This is #5B3E2E. */
+	--owl-gla-col : #2A2236;                              /* What: Owl Glass Color. Why: The clock's case has dark glass. How: This is #2A2236. */
+	--owl-gol-col : #F2C14E;                              /* What: Owl Gold Color. Why: The brass, the hat's trim, and the greeting are gold. How: This is #F2C14E. */
+	--owl-hat-col : #7B4FD0;                              /* What: Owl Hat Color. Why: The party hat is purple. How: This is #7B4FD0. */
+	--owl-ink-col : #241A2E;                              /* What: Owl Ink Color. Why: The bubbles' words, the pupils, and the clock's hands have to read clearly. How: This is #241A2E. */
+	--owl-let-fon : 'Grandstander', var( --fon-fam-mai ); /* Font Family Main = 'Syne', sans-serif */ /* What: Owl Lettering Font. Why: The greeting and the year are bold and playful. How: This names Grandstander, falling back to the main font. */
+	--owl-lid-col : #E6CDA7;                              /* What: Owl Lid Color. Why: His lids are a shade darker than his face. How: This is #E6CDA7. */
+	--owl-liy-col : #FFD86B;                              /* What: Owl Light Yellow Color. Why: The city's windows are lit. How: This is #FFD86B. */
+	--owl-rug-col : #3E6F8C;                              /* What: Owl Rug Color. Why: The rug is blue. How: This is #3E6F8C. */
+	--owl-rul-col : #6FA3BF;                              /* What: Owl Rug Light Color. Why: The rug has a paler middle. How: This is #6FA3BF. */
+	--owl-sky-col : #101A3D;                              /* What: Owl Sky Color. Why: It's night outside. How: This is #101A3D. */
+	--owl-tri-col : #E8D8B8;                              /* What: Owl Trim Color. Why: The window and the baseboard are framed in pale trim. How: This is #E8D8B8. */
+	--owl-wal-col : #2D4062;                              /* What: Owl Wall Color. Why: The walls are a deep evening blue. How: This is #2D4062. */
+	--owl-wap-col : #33486D;                              /* What: Owl Wall Pattern Color. Why: The wallpaper has a stripe. How: This is #33486D. */
+	--owl-whi-col : #FFFFFF;                              /* What: Owl White Color. Why: The bubbles, eyes, and stars are white. How: This is #FFFFFF. */
+	--owl-wod-col : #5E3820;                              /* What: Owl Wood Dark Color. Why: The clock's trim and base are darker wood. How: This is #5E3820. */
+	--owl-woo-col : #8A5434;                              /* What: Owl Wood Color. Why: The clock's case is wood. How: This is #8A5434. */
+
+	container-name : owlCarDiv;
+	container-type : size;
+	inset          : 0;
+	overflow       : hidden;
+	position       : fixed;
+
+
+}
+
+
+/* #region owlRooDiv */
+
+.owlRooDiv { /* What: Owl Room Div. Why: The scene, the bubbles, and the lettering all fit around the owl. How: This fills the card with striped wallpaper over a baseboard and a wood floor, and works out the sizes everything in the room reads. */
+
+
+	--owl-ava-hei : calc( 100cqh - var( --car-bar-mar, 0px ) );                                                 /* Card Bar Margin, set by its parent, ~= 74.019px */ /* What: Owl Available Height. Why: Everything but the floor stays above the floating bar. How: This is the card's height less the bar's margin. */
+	--owl-bub-siz : clamp( var( --fon-siz-p02 ), calc( var( --cdn-pow-006 ) * 1cqmin ), var( --fon-siz-p05 ) ); /* Font Size Base Plus 2 ~= 19.304px, Core-Design-Number to the Power of 6 ~= 5.405cqmin, Font Size Base Plus 5 ~= 44.876px */ /* What: Owl Bubble Size. Why: The bubbles' words grow with the screen. How: This is about a twentieth of the screen's shorter side, within bounds. */
+	--owl-clo-hei : calc( var( --owl-sit-hei ) * var( --cdn-pow-001-rec ) );                                    /* Owl Sitting Height, set by its rule, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755 */ /* What: Owl Clock Height. Why: The clock's face sits at the owl's eye level. How: This is about three quarters of his height. */
+	--owl-flo-hei : calc( var( --owl-sit-off ) + var( --owl-sit-hei ) * var( --cdn-pow-006-rec ) );             /* Owl Sitting Offset, set by its rule, Owl Sitting Height, set by its rule, Core-Design-Number to the Power of 6 Reciprocal ~= 0.185 */ /* What: Owl Floor Height. Why: The floor reaches behind the couch. How: This is nearly a fifth of the owl's height above where it stands. */
+	--owl-mid-off : max( 26cqw, calc( var( --owl-sit-hei ) * 0.42 ) );                                          /* Owl Sitting Height, set by its rule */ /* What: Owl Middle Offset. Why: The owl sits at the left, all of his couch on screen. How: This sets his middle about a quarter across, or farther in when that would cut his couch off, 0.42 being just over half his drawing's width as a share of its height. */
+	--owl-rig-off : calc( var( --spa-hor-p02 ) * 2 + var( --owl-clo-hei ) * 160 / 532 );                        /* Spacing Horizontal Base Plus 2 ~= 25.572px, Owl Clock Height, set by its rule */ /* What: Owl Right Offset. Why: The bubbles and the greeting stay clear of the clock. How: This is the clock's width, worked out from its drawing's 160 by 532 box, with room on each side. */
+	--owl-sit-hei : calc( var( --owl-ava-hei ) * var( --cdn-pow-001-rec ) );                                    /* Owl Available Height, set by its rule, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755 */ /* What: Owl Sitting Height. Why: The owl fills the room. How: This is about three quarters of the height. */
+	--owl-sit-off : var( --car-bar-mar, 0px );                                                                  /* Card Bar Margin, set by its parent, ~= 74.019px */ /* What: Owl Sitting Offset. Why: The couch stands just above the floating bar. How: This is how far up its feet are. */
+	--owl-tal-off : calc( var( --owl-mid-off ) + var( --owl-sit-hei ) * 0.42 );                                 /* Owl Middle Offset, set by its rule, Owl Sitting Height, set by its rule */ /* What: Owl Talking Offset. Why: The bubbles and the greeting stay beside him. How: This is where his couch ends, and their room begins. */
+
+	background-image :
+		linear-gradient( to top, var( --owl-flo-col ) 0 var( --owl-flo-hei ), var( --owl-tri-col ) 0 calc( var( --owl-flo-hei ) + var( --ver-rhy-p01 ) * 1rem ), transparent 0 ),
+		repeating-linear-gradient( to right, var( --owl-wal-col ) 0 calc( var( --ver-rhy-p05 ) * 1rem ), var( --owl-wap-col ) 0 calc( var( --ver-rhy-p07 ) * 1rem ) ); /* Owl Floor Color = #5B3E2E, Owl Floor Height, set by its rule, Owl Trim Color = #E8D8B8, Vertical Rhythm Base Plus 1 ~= 19.304px, Owl Wall Color = #2D4062, Vertical Rhythm Base Plus 5 ~= 59.447px, Owl Wall Pattern Color = #33486D, Vertical Rhythm Base Plus 7 ~= 104.320px */
+	inset            : 0;
+	position         : absolute;
+
+
+}
+@container owlCarDiv ( orientation : portrait ) { /* What: Upright Owl Room Div. Why: An upright screen has no room beside the owl. How: This applies when the card is taller than wide. */
+
+
+	.owlRooDiv { /* What: Upright Owl Room Div Sizes. Why: The bubbles and the greeting go over his head. How: This centers him, shortens him to leave room for a bubble, and raises him so the sign-off fits below. */
+
+
+		--owl-bub-siz : clamp( var( --fon-siz-p01 ), min( calc( var( --cdn-pow-006 ) * 1cqmin ), calc( var( --cdn-pow-004 ) * 1cqh ) ), var( --fon-siz-p04 ) ); /* Font Size Base Plus 1 ~= 14.572px, Core-Design-Number to the Power of 6 ~= 5.405cqmin, Core-Design-Number to the Power of 4 ~= 3.080cqh, Font Size Base Plus 4 ~= 33.876px */
+		--owl-mid-off : 50cqw;
+		--owl-sit-hei : clamp( calc( var( --owl-ava-hei ) * var( --cdn-pow-004-rec ) ), calc( 100cqh - var( --owl-sit-off ) - var( --spa-ver-p02 ) - var( --owl-bub-siz ) * var( --cdn-pow-008 ) ), min( calc( var( --owl-ava-hei ) * var( --cdn-pow-002-rec ) ), 115cqw ) ); /* Owl Available Height, set by its base rule, Core-Design-Number to the Power of 4 Reciprocal ~= 0.325, Owl Sitting Offset, set by its rule, Spacing Vertical Base Plus 2 ~= 25.572px, Owl Bubble Size, set by its rule, Core-Design-Number to the Power of 8 ~= 9.484, Core-Design-Number to the Power of 2 Reciprocal ~= 0.570 */ /* What: Owl Sitting Height. Why: A bubble and the greeting have to fit over his head. How: This gives him what's left once about nine and a half lines of their words are set aside, between about a third and three fifths of the height, and no wider than the screen. */
+		--owl-sit-off : calc( var( --car-bar-mar, 0px ) + var( --spa-ver-p05 ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Spacing Vertical Base Plus 5 ~= 59.447px */
+		--owl-tal-off : 0px;
+
+
+	}
+
+
+}
+
+
+/* #region winDraSvg */
+
+.winDraSvg { /* What: Window Drawing SVG. Why: The window looks out on the city between the owl and the clock. How: This sets it beside the owl, a little over half his height wide, narrowing when the clock is close. */
+
+
+	bottom   : calc( var( --owl-flo-hei ) + var( --ver-rhy-p01 ) * 1rem + var( --owl-sit-hei ) * var( --cdn-pow-009-rec ) );                        /* Owl Floor Height, set by its parent, Vertical Rhythm Base Plus 1 ~= 19.304px, Owl Sitting Height, set by its parent, Core-Design-Number to the Power of 9 Reciprocal ~= 0.080 */ /* What: Window Rise. Why: The sill mustn't sit on the baseboard, which shares its trim color. How: This clears the baseboard's height, then a share of the owl's height. */
+	left     : calc( var( --owl-tal-off ) + 3cqw );                                                                                                 /* Owl Talking Offset, set by its parent */
+	overflow : visible;
+	position : absolute;
+	width    : min( calc( var( --owl-sit-hei ) * var( --cdn-pow-002-rec ) ), calc( 100cqw - var( --owl-tal-off ) - var( --owl-rig-off ) - 6cqw ) ); /* Owl Sitting Height, set by its parent, Core-Design-Number to the Power of 2 Reciprocal ~= 0.570, Owl Talking Offset, set by its parent, Owl Right Offset, set by its parent */
+
+
+}
+@container owlCarDiv ( orientation : portrait ) { /* What: Upright Window Drawing SVG. Why: An upright screen has no room beside the owl. How: This applies when the card is taller than wide. */
+
+
+	.winDraSvg { /* What: Centered Window Drawing SVG. Why: The window still looks out over the owl's head, its lower part hidden behind him. How: This centers it, about three quarters of the screen's width or of the owl's height, whichever is less, its foot behind the top of the couch's back. */
+
+
+		bottom    : calc( var( --owl-sit-off ) + var( --owl-sit-hei ) * var( --cdn-pow-003-rec ) ); /* Owl Sitting Offset, set by its parent, Owl Sitting Height, set by its parent, Core-Design-Number to the Power of 3 Reciprocal ~= 0.430 */
+		left      : 50%;
+		transform : translateX( -50% );
+		width     : min( 76cqw, calc( var( --owl-sit-hei ) * var( --cdn-pow-001-rec ) ) );          /* Owl Sitting Height, set by its parent, Core-Design-Number to the Power of 1 Reciprocal ~= 0.755 */
+
+
+	}
+
+
+}
+
+.winSkyRec { /* What: Window Sky Rect. Why: It's night outside. How: This fills the window's opening. */
+
+
+	fill : var( --owl-sky-col ); /* Owl Sky Color = #101A3D */
+
+
+}
+
+/* #endregion winDraSvg */
+
+
+
+/* #region cloDraSvg */
+
+.cloDraSvg { /* What: Clock Drawing SVG. Why: The grandfather clock stands on the floor at the right. How: This sets it there, about three quarters of the owl's height. */
+
+
+	bottom   : var( --owl-sit-off ); /* Owl Sitting Offset, set by its parent */
+	height   : var( --owl-clo-hei ); /* Owl Clock Height, set by its parent */
+	overflow : visible;
+	position : absolute;
+	right    : var( --spa-hor-p02 ); /* Spacing Horizontal Base Plus 2 ~= 25.572px */
+
+
+}
+@container owlCarDiv ( orientation : portrait ) { /* What: Upright Clock Drawing SVG. Why: An upright screen has no room beside the owl. How: This applies when the card is taller than wide. */
+
+
+	.cloDraSvg { /* What: Squeezed Clock Drawing SVG. Why: The clock stands behind the couch, its face clear of the owl's head and his horn, which points right. How: This runs it a little off the left edge. */
+
+
+		left  : -2%;
+		right : auto;
+
+
+	}
+
+
+}
+
+.cloCapCir { /* What: Clock Cap Circle. Why: The hands are pinned with brass. How: This fills the cap gold. */
+
+
+	fill : var( --owl-gol-col ); /* Owl Gold Color = #F2C14E */
+
+
+}
+
+/* #endregion cloDraSvg */
+
+
+
+/* #region owlDraSvg */
+
+.owlDraSvg { /* What: Owl Drawing SVG. Why: The owl sits on his couch. How: This centers him on his spot, the rug, the horn, and the hat free to run past his box. */
+
+
+	bottom    : var( --owl-sit-off ); /* Owl Sitting Offset, set by its parent */
+	height    : var( --owl-sit-hei ); /* Owl Sitting Height, set by its parent */
+	left      : var( --owl-mid-off ); /* Owl Middle Offset, set by its parent */
+	max-width : none;
+	overflow  : visible;
+	position  : absolute;
+	transform : translateX( -50% );
+
+
+}
+
+.yeaNumTex { /* What: Year Number Text. Why: The year on the horn has to read at a glance. How: This sets it in the greeting's face, white with a thick ink outline drawn behind it. */
+
+
+	fill        : var( --owl-whi-col ); /* Owl White Color = #FFFFFF */
+	font-family : var( --owl-let-fon ); /* Owl Lettering Font = 'Grandstander', main font */
+	font-weight : 800;
+	paint-order : stroke;
+	stroke      : var( --owl-ink-col ); /* Owl Ink Color = #241A2E */
+
+
+}
+
+.snoLetTex { /* What: Snore Letter Text. Why: The Z's float up while he sleeps. How: This sets them in the bubbles' face, in cream. */
+
+
+	fill        : var( --owl-cre-col ); /* Owl Cream Color = #FFF3DC */
+	font-family : var( --owl-bub-fon ); /* Owl Bubble Font = 'Baloo 2', main font */
+	font-weight : 500;
+
+
+}
+
+/* #endregion owlDraSvg */
+
+
+
+/* #region bubZonDiv */
+
+.bubZonDiv { /* What: Bubble Zone Div. Why: The bubbles stay off the owl's face and clear of the clock. How: This spans the room between them, from near the card's top to the floor. */
+
+
+	bottom   : var( --owl-flo-hei ); /* Owl Floor Height, set by its parent */
+	left     : var( --owl-tal-off ); /* Owl Talking Offset, set by its parent */
+	position : absolute;
+	right    : var( --owl-rig-off ); /* Owl Right Offset, set by its parent */
+	top      : var( --spa-ver-p02 ); /* Spacing Vertical Base Plus 2 ~= 25.572px */
+
+
+}
+@container owlCarDiv ( orientation : portrait ) { /* What: Upright Bubble Zone Div. Why: An upright screen has no room beside the owl. How: This applies when the card is taller than wide. */
+
+
+	.bubZonDiv { /* What: Raised Bubble Zone Div. Why: The owl takes the lower part of the card. How: This spans the card above his hat. */
+
+
+		bottom : calc( var( --owl-sit-off ) + var( --owl-sit-hei ) ); /* Owl Sitting Offset, set by its parent, Owl Sitting Height, set by its parent */
+		left   : var( --spa-hor-m01 );                                /* Spacing Horizontal Base Minus 1 = 11px */
+		right  : var( --spa-hor-m01 );                                /* Spacing Horizontal Base Minus 1 = 11px */
+
+
+	}
+
+
+}
+
+
+/* #region bubSpoDiv */
+
+.bubSpoDiv { /* What: Bubble Spot Div. Why: Each line shows up somewhere of its own, a little crooked. How: This is as wide as its bubble, up to the zone's width or a cap that breaks a line in two, set in by its shares of the free room, then pulled back by the same shares of its own size and tilted. */
+
+
+	left      : calc( var( --bub-acr-off ) * 100% );              /* Bubble Across Offset, set by its element */
+	max-width : min( 100%, calc( var( --ver-rhy-p13 ) * 1rem ) ); /* Vertical Rhythm Base Plus 13 ~= 563.794px */
+	position  : absolute;
+	top       : calc( var( --bub-dow-off ) * 100% );              /* Bubble Down Offset, set by its element */
+	transform : translate( calc( var( --bub-acr-off ) * -100% ), calc( var( --bub-dow-off ) * -100% ) ) rotate( var( --bub-til-ang ) ); /* Bubble Across Offset, set by its element, Bubble Down Offset, set by its element, Bubble Tilt Angle, set by its element */
+	width     : max-content;
+
+
+}
+@container owlCarDiv ( orientation : portrait ) { /* What: Upright Bubble Spot Div. Why: The bubbles go over the owl's head on an upright screen. How: This applies when the card is taller than wide. */
+
+
+	.bubSpoDiv { /* What: Lowered Bubble Spot Div. Why: One bubble at a time sits just over his head, near enough the middle to point down at him. How: This sends each to the bottom of the room and narrows how far across it can sit to the middle two fifths. */
+
+
+		--bub-acr-sha : calc( 0.3 + var( --bub-acr-off ) * 0.4 ); /* Bubble Across Offset, set by its element */ /* What: Bubble Across Share. Why: The bubbles gather toward the middle. How: This squeezes the spot's 0 to 1 into 0.3 to 0.7. */
+
+		left      : calc( var( --bub-acr-sha ) * 100% );                                                     /* Bubble Across Share, set by its rule */
+		max-width : 100%;
+		top       : 100%;
+		transform : translate( calc( var( --bub-acr-sha ) * -100% ), -100% ) rotate( var( --bub-til-ang ) ); /* Bubble Across Share, set by its rule, Bubble Tilt Angle, set by its element */
+
+
+	}
+
+
+}
+
+
+/* #region linBubDiv */
+
+.linBubDiv { /* What: Line Bubble Div. Why: The owl says a line. How: This pads the words well inside the oval, growing from its pointer and unseen until its turn. */
+
+
+	color            : var( --owl-ink-col );                                                  /* Owl Ink Color = #241A2E */
+	font-family      : var( --owl-bub-fon );                                                  /* Owl Bubble Font = 'Baloo 2', main font */
+	font-size        : var( --owl-bub-siz );                                                  /* Owl Bubble Size, set by its parent */
+	font-weight      : 500;
+	line-height      : var( --ver-rhy-m01 );                                                  /* Vertical Rhythm Base Minus 1 = 1 */
+	padding          : calc( var( --cdn-pow-002 ) * 1em ) calc( var( --cdn-pow-003 ) * 1em ); /* Core-Design-Number to the Power of 2 ~= 1.755em, Core-Design-Number to the Power of 3 ~= 2.325em */ /* What: Oval Clearance. Why: The oval's edge curves in at its corners. How: This keeps the words clear of it, sized in the bubble's own font size. */
+	position         : relative;
+	text-align       : center;
+	text-wrap        : balance;                                                               /* What: Balanced Lines. Why: A word left alone on the last line reads badly. How: This evens the lines' lengths. */
+	transform-origin : left bottom;
+	visibility       : hidden;                                                                /* What: Hidden Start. Why: No bubble shows before its turn. How: The timeline's autoAlpha shows it. */
+
+
+}
+@container owlCarDiv ( orientation : portrait ) { /* What: Upright Line Bubble Div. Why: The bubbles go over the owl's head on an upright screen. How: This applies when the card is taller than wide. */
+
+
+	.linBubDiv { /* What: Downward Line Bubble Div. Why: The pointer is at the bottom. How: This grows the bubble from there. */
+
+
+		transform-origin : center bottom;
+
+
+	}
+
+
+}
+
+
+/* #region bubEdgSvg */
+
+.bubEdgSvg { /* What: Bubble Edge SVG. Why: The outline fits any line. How: This stretches it over the whole bubble, its pointer free to run past the box. */
+
+
+	height   : 100%;
+	inset    : 0;
+	overflow : visible;
+	position : absolute;
+	width    : 100%;
+
+
+}
+
+.bubEdgPol { /* What: Bubble Edge Polygon. Why: The bubble is white with an inked edge. How: This fills and outlines the oval, its line kept even however the drawing stretches. */
+
+
+	fill            : var( --owl-whi-col ); /* Owl White Color = #FFFFFF */
+	stroke          : var( --owl-ink-col ); /* Owl Ink Color = #241A2E */
+	stroke-linejoin : round;
+	stroke-width    : var( --bor-wid-xla ); /* Border Width Extra Large ~= 3.572px */
+	vector-effect   : non-scaling-stroke;
+
+
+}
+.bubEdgPol--down { /* What: Bubble Edge Polygon Down. Why: Only an upright screen has the owl below. How: This hides the outline that points down. */
+
+
+	display : none;
+
+
+}
+@container owlCarDiv ( orientation : portrait ) { /* What: Upright Bubble Edge Polygon Down. Why: The bubbles go over the owl's head on an upright screen. How: This applies when the card is taller than wide. */
+
+
+	.bubEdgPol--down { /* What: Shown Bubble Edge Polygon Down. Why: The bubbles point down at him. How: This shows the outline that does. */
+
+
+		display : inline;
+
+
+	}
+
+
+}
+@container owlCarDiv ( orientation : portrait ) { /* What: Upright Bubble Edge Polygon Left. Why: The bubbles go over the owl's head on an upright screen. How: This applies when the card is taller than wide. */
+
+
+	.bubEdgPol--left { /* What: Hidden Bubble Edge Polygon Left. Why: A pointer to the left would point off at nothing. How: This hides the outline that has one. */
+
+
+		display : none;
+
+
+	}
+
+
+}
+
+/* #endregion bubEdgSvg */
+
+
+
+.bubTexSpa { /* What: Bubble Text Span. Why: The words sit in front of the outline. How: This stacks them above it. */
+
+
+	position : relative;
+
+
+}
+
+/* #endregion linBubDiv */
+
+/* #endregion bubSpoDiv */
+
+/* #endregion bubZonDiv */
+
+
+
+/* #region greWraDiv */
+
+.greWraDiv { /* What: Greeting Wrap Div. Why: The greeting ends the card beside the owl. How: This fills the wall above the window and the clock, measures itself as a container, and centers the greeting in it. */
+
+
+	align-content  : center;
+	bottom         : calc( var( --owl-flo-hei ) + var( --owl-sit-hei ) * var( --cdn-pow-002-rec ) ); /* Owl Floor Height, set by its parent, Owl Sitting Height, set by its parent, Core-Design-Number to the Power of 2 Reciprocal ~= 0.570 */
+	container-name : greWraDiv;
+	container-type : size;
+	display        : grid;
+	left           : var( --owl-tal-off );                                                           /* Owl Talking Offset, set by its parent */
+	position       : absolute;
+	right          : var( --spa-hor-p02 );                                                           /* Spacing Horizontal Base Plus 2 ~= 25.572px */
+	text-align     : center;
+	top            : var( --spa-ver-m01 );                                                           /* Spacing Vertical Base Minus 1 = 11px */
+
+
+}
+@container owlCarDiv ( orientation : portrait ) { /* What: Upright Greeting Wrap Div. Why: An upright screen has no room beside the owl. How: This applies when the card is taller than wide. */
+
+
+	.greWraDiv { /* What: Raised Greeting Wrap Div. Why: The greeting goes over his hat. How: This spans the card above him. */
+
+
+		bottom : calc( var( --owl-sit-off ) + var( --owl-sit-hei ) ); /* Owl Sitting Offset, set by its parent, Owl Sitting Height, set by its parent */
+		left   : var( --spa-hor-bas );                                /* Spacing Horizontal Base ~= 14.572px */
+		right  : var( --spa-hor-bas );                                /* Spacing Horizontal Base ~= 14.572px */
+
+
+	}
+
+
+}
+
+.greTitHea { /* What: Greeting Title Heading. Why: The greeting is the party's headline. How: This sets it in gold with a solid ink shadow, sized to its box's width or height, whichever is tighter. */
+
+
+	color          : var( --owl-gol-col );                                                        /* Owl Gold Color = #F2C14E */
+	filter         : drop-shadow( 0 calc( var( --ver-rhy-m05 ) * 1rem ) 0 var( --owl-ink-col ) ); /* Vertical Rhythm Base Minus 5 ~= 3.572px, Owl Ink Color = #241A2E */
+	font-family    : var( --owl-let-fon );                                                        /* Owl Lettering Font = 'Grandstander', main font */
+	font-size      : clamp( var( --fon-siz-p04 ), min( calc( var( --cdn-pow-009 ) * 1cqw ), calc( var( --cdn-pow-011 ) * 1cqh ) ), var( --fon-siz-p09 ) ); /* Font Size Base Plus 4 ~= 33.876px, Core-Design-Number to the Power of 9 ~= 12.566cqw, Core-Design-Number to the Power of 11 ~= 22.053cqh, Font Size Base Plus 9 ~= 138.199px */
+	font-weight    : 800;
+	letter-spacing : normal;
+	line-height    : var( --ver-rhy-m01 );                                                        /* Vertical Rhythm Base Minus 1 = 1 */
+	margin         : 0;
+	overflow-wrap  : anywhere;
+
+
+}
+
+/* #endregion greWraDiv */
+
+
+.senLinPar { /* What: Sender Line Paragraph. Why: The card is signed in its bottom right corner, like a real one. How: This sets the line beside the floating bar in the greeting's face, in cream that reads on the wood floor, a long name wrapping upward in the room between the bar and the edge. */
+
+
+	bottom        : var( --spa-ver-bas );                                                                       /* Spacing Vertical Base ~= 14.572px */
+	color         : var( --owl-cre-col );                                                                       /* Owl Cream Color = #FFF3DC */
+	font-family   : var( --owl-let-fon );                                                                       /* Owl Lettering Font = 'Grandstander', main font */
+	font-size     : clamp( var( --fon-siz-p02 ), calc( var( --cdn-pow-005 ) * 1cqmin ), var( --fon-siz-p04 ) ); /* Font Size Base Plus 2 ~= 19.304px, Core-Design-Number to the Power of 5 ~= 4.080cqmin, Font Size Base Plus 4 ~= 33.876px */
+	font-weight   : 800;
+	line-height   : var( --ver-rhy-m01 );                                                                       /* Vertical Rhythm Base Minus 1 = 1 */
+	margin        : 0;
+	max-width     : calc( 50cqw - 280px );                                                                      /* What: Line Width. Why: The line can't run under the floating bar, which is about 490px wide. How: This is half the card less half the bar and some room on each side, in literal pixels that mirror the bar. */
+	overflow-wrap : anywhere;
+	position      : absolute;
+	right         : var( --spa-hor-p01 );                                                                       /* Spacing Horizontal Base Plus 1 ~= 19.304px */
+	text-align    : end;
+
+
+}
+@container owlCarDiv ( orientation : landscape ) and ( max-width : 760px ) { /* What: Narrow Sender Line Paragraph. Why: On a small phone held sideways, the floating bar leaves no room beside it. How: This applies when the card is wider than tall and 760px wide or less. */
+
+
+	.senLinPar { /* What: Lifted Sender Line Paragraph. Why: The floor above the bar is clear left of the clock. How: This sets the line there, where a long name wraps. */
+
+
+		bottom    : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+		max-width : 30%;
+		right     : var( --owl-rig-off );      /* Owl Right Offset, set by its parent */
+
+
+	}
+
+
+}
+@container owlCarDiv ( orientation : portrait ) { /* What: Upright Sender Line Paragraph. Why: On an upright screen the floating bar fills the bottom. How: This applies when the card is taller than wide. */
+
+
+	.senLinPar { /* What: Raised Sender Line Paragraph. Why: The floor has a strip of its own under the couch. How: This sets the line there, just above the bar. */
+
+
+		bottom    : calc( var( --car-bar-mar, 0px ) + var( --spa-ver-m02 ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Spacing Vertical Base Minus 2 ~= 8.304px */
+		max-width : 90%;
+
+
+	}
+
+
+}
+
+.scrReaUno { /* What: Screen Reader Unordered List. Why: The bubbles come and go too fast to be read aloud. How: This uses the visually hidden technique, a one-pixel clipped box with literal values since none of them is spacing. */
+
+
+	border      : 0;
+	clip-path   : inset( 50% );
+	height      : 1px;
+	margin      : -1px;
+	overflow    : hidden;
+	padding     : 0;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+.flaOveDiv { /* What: Flash Overlay Div. Why: The first fireworks light up the room. How: This covers the whole room in a warm white, hidden until the timeline flashes it, letting presses through. */
+
+
+	background-color : var( --owl-fla-col ); /* Owl Flash Color = #FFF1C9 */
+	inset            : 0;
+	pointer-events   : none;
+	position         : absolute;
+	visibility       : hidden;
+
+
+}
+
+/* #endregion owlRooDiv */
+
+/* #endregion owlCarDiv */
+
+
