@@ -60,6 +60,7 @@ const CAR_LOD_OBJ : Record< string, () => Promise< ComponentType > > = { // What
 
 
 	'border-war-2026'          : () => import( '../cards/border-war-2026/border-war-2026-card.tsx' ).then( ( carModObj ) => carModObj.BowCarCom ),
+	'champagne-toast'          : () => import( '../cards/champagne-toast/champagne-toast-card.tsx' ).then( ( carModObj ) => carModObj.ToaCarCom ),
 	'fathers-day'              : () => import( '../cards/fathers-day/fathers-day-card.tsx' ).then( ( carModObj ) => carModObj.FatCarCom ),
 	'fathers-day-prank'        : () => import( '../cards/fathers-day-prank/fathers-day-prank-card.tsx' ).then( ( carModObj ) => carModObj.FdpCarCom ),
 	'fourth-of-july'           : () => import( '../cards/fourth-of-july/fourth-of-july-card.tsx' ).then( ( carModObj ) => carModObj.FojCarCom ),
@@ -104,6 +105,7 @@ const CAR_IMA_OBJ : Record< string, string > = { // What: Card Image Object. Why
 
 
 	'border-war-2026'          : 'border-war-2026',
+	'champagne-toast'          : 'champagne-toast',
 	'fathers-day'              : 'fathers-day',
 	'fathers-day-prank'        : 'fathers-day',
 	'fourth-of-july'           : 'fourth-of-july',

@@ -168,6 +168,25 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 
 	},
 
+	{ // What: Champagne Toast Card Row. Why: A toast to the new year can be made out to someone and signed with the sender's name. How: Its link takes the names as ?name= and ?from=, and the card names the year from the visitor's clock.
+
+
+		cusBoo : true,
+		froBoo : true,
+		holStr : 'New Year',
+		lisBoo : true,
+		occStr : 'Holiday',
+		sluStr : 'champagne-toast',
+		socStr : 'champagne-toast.jpg',
+		titStr : 'Champagne Toast',
+
+		altStr : 'The Champagne Toast card, two champagne glasses clinking under its greeting in gold script.',
+		desStr : 'A cork pops, two glasses clink, and the bubbles spell out the year. Made out to them and signed by you.',
+		seaStr : 'Send an animated New Year card: a cork pops, two glasses clink, and the bubbles spell out the year. Add both of your names.'
+
+
+	},
+
 	{ // What: Fourth Of July Card Row. Why: The Fourth of July card celebrates Independence Day. How: Its page plays the card full screen.
 
 

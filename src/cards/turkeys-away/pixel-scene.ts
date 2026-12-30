@@ -13,6 +13,7 @@ import { gsap        } from 'gsap';                  // What: GSAP. Why: The sce
 import { HAN_ROW_ARR } from './pixel-art.ts';        // What: Hand Row Array. Why: A pointing hand shows that a tap drops a turkey. How: The scene paints its rows once.
 import { HEL_ROW_ARR } from './pixel-art.ts';        // What: Helicopter Row Array. Why: The station's helicopter crosses the sky. How: The scene paints its rows once.
 import { manGriFun   } from './pixel-art.ts';        // What: Manager Grid Function. Why: The station manager stands in the studio. How: The scene paints his grid once.
+import { ranGenFun   } from '../../utils/random.ts'; // What: Random Generator Function. Why: The turkeys and the pointer's demo follow a fixed seed. How: This returns a sequence of random numbers that's the same on every play.
 import { rowGriFun   } from './pixel-art.ts';        // What: Row Grid Function. Why: Sprites written as rows are painted as grids. How: The scene turns each sprite's rows into a grid.
 import { texWidFun   } from './pixel-art.ts';        // What: Text Width Function. Why: The mall's sign is sized to its words. How: The scene measures them.
 import { turGriFun   } from './pixel-art.ts';        // What: Turkey Grid Function. Why: Each turkey flaps between two frames. How: The scene paints both.
@@ -727,61 +728,6 @@ function layRecFun ( aspRatNum : number ) : LayRecTyp {
 
 
 
-// #region ranGenFun
-
-/**
- * ranGenFun = Random Generator Function
- *
- * @summary
- * Returns a seeded random number generator, Mulberry32, whose every call
- * gives the next number from 0 up to 1. The same seed always gives the same
- * numbers, so the scene's motion can be replayed to the same state.
- *
- * @author z4nta0 <https://github.com/z4nta0>
- *
- * @param seeValNum - Seed Value Number: The number the sequence starts from.
- *
- * @returns The generator, a function returning the next number.
- *
- * @example
- * ```ts
- * ranGenFun(7)() // => the same number between 0 and 1 every time
- * ```
- *
-*/
-
-function ranGenFun ( seeValNum : number ) : () => number {
-
-
-	let staValNum = seeValNum; // What: State Value Number. Why: Each number follows from the last. How: This holds the generator's state, starting at the seed.
-
-
-
-	return () => { // What: Next Number Return. Why: The caller draws numbers one at a time. How: This returns the function that advances the state and scrambles it into a number from 0 up to 1.
-
-
-		staValNum = ( staValNum + 0x6D2B79F5 ) | 0; // What: State Advance Assignment. Why: Each call moves the sequence on. How: This adds Mulberry32's constant, kept to 32 bits.
-
-
-		let mixValNum = Math.imul( staValNum ^ ( staValNum >>> 15 ), 1 | staValNum ); // What: Mix Value Number. Why: The state is scrambled so nearby states give unrelated numbers. How: This is Mulberry32's first mixing step.
-
-
-		mixValNum = ( mixValNum + Math.imul( mixValNum ^ ( mixValNum >>> 7 ), 61 | mixValNum ) ) ^ mixValNum; // What: Second Mix Assignment. Why: One step leaves patterns. How: This is Mulberry32's second mixing step.
-
-
-
-		return ( ( mixValNum ^ ( mixValNum >>> 14 ) ) >>> 0 ) / 4294967296; // What: Fraction Return. Why: The caller wants a number from 0 up to 1. How: This finishes the mix and divides by 2 to the 32nd.
-
-
-	};
-
-
-}
-
-// #endregion ranGenFun
-
-
-
 // #region demPlaFun
 
 /**
@@ -812,7 +758,7 @@ const demPlaFun = ( layRecObj : LayRecTyp, demCycNum : number ) : [ number, numb
 
 
 	const plaRanFun = ranGenFun( RAN_SEE_NUM + demCycNum + 1 ); // What: Place Random Function. Why: A demo's spot is random but fixed. How: This seeds a generator with the demo's cycle, past the scene's own seed.
-	const spaShaNum = 1 - DEM_MAR_NUM * 2;                       // What: Space Share Number. Why: The spot falls between the margins. How: This is the share of each side left between them.
+	const spaShaNum = 1 - DEM_MAR_NUM * 2;                      // What: Space Share Number. Why: The spot falls between the margins. How: This is the share of each side left between them.
 
 
 
@@ -1080,8 +1026,8 @@ function simSteFun ( simStaObj : SimStaTyp, layRecObj : LayRecTyp, schRecObj : S
 
 
 	const demCycNum = Math.floor( ( nexTimNum - schRecObj.demNum - DEM_TAP_NUM ) / DEM_CYC_NUM ); // What: Demo Cycle Number. Why: The pointer taps once a cycle, and the slice may hold one of its taps. How: This counts the cycles whose tap comes by the slice's end, less one, below 0 before the first tap.
-	const demTapNum = schRecObj.demNum + DEM_TAP_NUM + demCycNum * DEM_CYC_NUM;                // What: Demo Tap Number. Why: The pointer's tap drops a turkey of its own. How: This is the latest demo tap's moment by the slice's end.
-	const demCroBoo = demCycNum >= 0 && preTimNum < demTapNum;                                 // What: Demo Cross Boolean. Why: A demo's turkey drops in the slice its tap falls in. How: This is true when that tap comes after the slice's start.
+	const demTapNum = schRecObj.demNum + DEM_TAP_NUM + demCycNum * DEM_CYC_NUM;                   // What: Demo Tap Number. Why: The pointer's tap drops a turkey of its own. How: This is the latest demo tap's moment by the slice's end.
+	const demCroBoo = demCycNum >= 0 && preTimNum < demTapNum;                                    // What: Demo Cross Boolean. Why: A demo's turkey drops in the slice its tap falls in. How: This is true when that tap comes after the slice's start.
 
 
 	if ( demCroBoo && demLivFun( tapEveArr, demTapNum ) ) spaTurFun( simStaObj, simStaObj.stuArr, demPlaFun( layRecObj, demCycNum )[ 0 ], -10, 0, layRecObj.tapArr, demTapNum + DEM_KEE_NUM * DEM_CYC_NUM ); // What: Demo Drop Branch. Why: Each of the pointer's taps drops a turkey as a real tap would, until the visitor taps. How: This spawns it above the screen at the demo's spot, clearing three cycles after its tap.
@@ -1454,10 +1400,10 @@ function staSceFun ( canEleObj : HTMLCanvasElement, sceOptObj : SceOptTyp ) : Sc
 
 
 
-		const demCycNum = Math.floor( ( curTimNum - schRecObj.demNum ) / DEM_CYC_NUM );                                         // What: Demo Cycle Number. Why: The pointer repeats its demo each cycle. How: This counts the cycles started, less one, below 0 before the first.
+		const demCycNum = Math.floor( ( curTimNum - schRecObj.demNum ) / DEM_CYC_NUM );                                            // What: Demo Cycle Number. Why: The pointer repeats its demo each cycle. How: This counts the cycles started, less one, below 0 before the first.
 		const demLivBoo = demLivFun( tapEveArr, Math.min( curTimNum, schRecObj.demNum + demCycNum * DEM_CYC_NUM + DEM_TAP_NUM ) ); // What: Demo Live Boolean. Why: A tap ends the demos, while one after this demo's tap leaves it to finish. How: This checks for taps before the moment or this demo's tap, whichever comes first.
-		const demTimNum = curTimNum - schRecObj.demNum - demCycNum * DEM_CYC_NUM;                                               // What: Demo Time Number. Why: The pointer's look follows its own demo's clock. How: This is the seconds since the current demo started.
-		const demRunBoo = demCycNum >= 0 && demTimNum < DEM_TAP_NUM + DEM_PRE_NUM + DEM_LEA_NUM;                                // What: Demo Running Boolean. Why: The pointer shows only from its arrival until it has faded away. How: This checks the demo has started and its clock is within its settling, press, and exit.
+		const demTimNum = curTimNum - schRecObj.demNum - demCycNum * DEM_CYC_NUM;                                                  // What: Demo Time Number. Why: The pointer's look follows its own demo's clock. How: This is the seconds since the current demo started.
+		const demRunBoo = demCycNum >= 0 && demTimNum < DEM_TAP_NUM + DEM_PRE_NUM + DEM_LEA_NUM;                                   // What: Demo Running Boolean. Why: The pointer shows only from its arrival until it has faded away. How: This checks the demo has started and its clock is within its settling, press, and exit.
 
 
 		if ( demLivBoo && demRunBoo ) { // What: Pointer Draw Branch. Why: The pointer taps to show that a tap drops a turkey. How: This draws it rising into place, pressing with a spark as it taps, and fading away.

@@ -1,0 +1,341 @@
+
+
+
+/**
+ * champagne-toast-card.module.css = Champagne Toast Card Module
+ *
+ * @summary
+ * Styles for ToaCarCom, a card that covers the screen in deep bottle green
+ * with soft gold lights: two champagne flutes leaning together at its foot,
+ * the year drawn in their bubbles over them, and the greeting in script
+ * under the year. On a short, wide screen the glasses stand at the left and
+ * the lettering beside them. Everything is sized from the glasses' height, a
+ * share of the screen above the floating bar, so the toast fits any shape of
+ * screen. The card brings its own font, declared here so it loads with the
+ * card. Nothing here animates through CSS: GSAP and the bubbles' canvas play
+ * everything.
+ *
+ * @author z4nta0 <https://github.com/z4nta0>
+ *
+*/
+
+
+@font-face { /* What: Parisienne Font Face. Why: The greeting is written in an elegant hand. How: This loads the font's Latin file from the card's folder. */
+
+
+	font-display  : swap;
+	font-family   : 'Parisienne';
+	font-weight   : 400;
+	src           : url( './parisienne-latin-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; /* What: Basic Latin Range. Why: The browser picks a font file by the characters each one covers. How: These are Fontsource's Latin set's characters. */
+
+
+}
+
+@font-face { /* What: Parisienne Extended Font Face. Why: A sender's or recipient's name can hold letters beyond basic Latin, such as Ł, which the Latin file lacks. How: This declares the font's extended Latin file for those characters only, so the browser downloads it only when a name uses one. */
+
+
+	font-display  : swap;
+	font-family   : 'Parisienne';
+	font-weight   : 400;
+	src           : url( './parisienne-latin-ext-400-normal.woff2' ) format( 'woff2' );
+	unicode-range : U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; /* What: Extended Latin Range. Why: Only a name with one of these characters needs this file. How: These are Fontsource's extended Latin set's characters. */
+
+
+}
+
+
+
+/* #region toaCarDiv */
+
+.toaCarDiv { /* What: Toast Card Div. Why: The card fills the screen with the toast. How: This fixes it over the whole viewport, clips anything past its edges, measures itself as a container, and sets the colors and font its parts share. */
+
+
+	--cha-bac-col : #1B5A49;                            /* What: Champagne Background Center Color. Why: The room glows softly behind the glasses. How: This is #1B5A49. */
+	--cha-bae-col : #061713;                            /* What: Champagne Background Edge Color. Why: The room falls into the dark at its edges. How: This is #061713. */
+	--cha-bok-col : #FFDF94;                            /* What: Champagne Bokeh Color. Why: Lights glow out of focus behind the toast. How: This is #FFDF94, each light painted faintly. */
+	--cha-bua-col : #FFF6D8;                            /* What: Champagne Bubble Color One. Why: The bubbles aren't all one gold. How: This is #FFF6D8, the light side of the palest. */
+	--cha-bub-col : #D9A94A;                            /* What: Champagne Bubble Color Two. Why: The bubbles are shaded at their edges. How: This is #D9A94A. */
+	--cha-buc-col : #FFE49C;                            /* What: Champagne Bubble Color Three. Why: The bubbles aren't all one gold. How: This is #FFE49C, the light side of the deepest. */
+	--cha-cor-col : #D9B07C;                            /* What: Champagne Cork Color. Why: The cork is a warm tan. How: This is #D9B07C. */
+	--cha-cos-col : #A97F4E;                            /* What: Champagne Cork Shade Color. Why: The cork is round and speckled. How: This is #A97F4E. */
+	--cha-dee-col : #E2AE45;                            /* What: Champagne Deep Color. Why: The champagne is darker toward the bottom of the glass. How: This is #E2AE45. */
+	--cha-foo-col : #8FB5A8;                            /* What: Champagne Foot Color. Why: The glasses' stems and feet pick up the room's green. How: This is #8FB5A8. */
+	--cha-gla-col : #4C8273;                            /* What: Champagne Glass Color. Why: The empty part of a bowl shows the room through it. How: This is #4C8273. */
+	--cha-gol-col : #F5CC6B;                            /* What: Champagne Gold Color. Why: The lettering, the cork's cap, and the flash are gold. How: This is #F5CC6B. */
+	--cha-let-fon : 'Parisienne', var( --fon-fam-mai ); /* Font Family Main = 'Syne', sans-serif */ /* What: Champagne Lettering Font. Why: The card is written in an elegant hand. How: This names Parisienne, falling back to the main font. */
+	--cha-rim-col : #E6F5EE;                            /* What: Champagne Rim Color. Why: A glass's rim catches the most light. How: This is #E6F5EE. */
+	--cha-shi-col : #D5EDE3;                            /* What: Champagne Shine Color. Why: The glass reflects the room's lights. How: This is #D5EDE3. */
+	--cha-spa-col : #FFFDF2;                            /* What: Champagne Sparkle Color. Why: The sparkles and the bubbles' glints are nearly white. How: This is #FFFDF2. */
+	--cha-win-col : #F7D274;                            /* What: Champagne Wine Color. Why: The glasses are full of champagne. How: This is #F7D274. */
+
+	container-name : toaCarDiv;
+	container-type : size;
+	inset          : 0;
+	overflow       : hidden;
+	position       : fixed;
+
+
+}
+
+
+/* #region greRooDiv */
+
+.greRooDiv { /* What: Green Room Div. Why: The glasses, the year, and the lettering share the screen. How: This fills the card with deep green, lighter behind the toast, and works out the sizes everything in it reads. */
+
+
+	--cha-ava-hei : calc( 100cqh - var( --car-bar-mar, 0px ) );          /* Card Bar Margin, set by its parent, ~= 74.019px */ /* What: Champagne Available Height. Why: The toast stays above the floating bar. How: This is the card's height less the bar's margin. */
+	--cha-gla-bot : var( --car-bar-mar, 0px );                           /* Card Bar Margin, set by its parent, ~= 74.019px */ /* What: Champagne Glass Bottom. Why: The glasses stand just above the floating bar. How: This is the bar's margin. */
+	--cha-gla-hei : min( calc( var( --cha-ava-hei ) * 0.47 ), 74cqw );   /* Champagne Available Height, set by its rule */ /* What: Champagne Glass Height. Why: The glasses share the height with the lettering. How: This is a little under half of it, or less on a narrow screen, where the pair's width sets it, shares no step sits near enough to. */
+	--cha-let-bot : calc( var( --cha-gla-bot ) + var( --cha-gla-hei ) ); /* Champagne Glass Bottom, set by its rule, Champagne Glass Height, set by its rule */ /* What: Champagne Lettering Bottom. Why: The lettering stays clear of the glasses. How: This is where their rims reach. */
+	--cha-let-off : 0px;                                                 /* What: Champagne Lettering Offset. Why: The lettering has the whole width over the glasses. How: This is where its room begins, across. */
+	--cha-mid-off : 50cqw;                                               /* What: Champagne Middle Offset. Why: The glasses meet in the middle of the card. How: This is where, across. */
+
+	background-image : radial-gradient( ellipse 75% 80% at var( --cha-mid-off ) 58%, var( --cha-bac-col ), var( --cha-bae-col ) ); /* Champagne Middle Offset, set by its rule, Champagne Background Center Color = #1B5A49, Champagne Background Edge Color = #061713 */
+	inset            : 0;
+	position         : absolute;
+
+
+}
+@container toaCarDiv ( orientation : portrait ) { /* What: Upright Green Room Div. Why: On an upright screen the sign-off goes under the glasses. How: This applies when the card is taller than wide. */
+
+
+	.greRooDiv { /* What: Raised Glass Green Room Div. Why: The sign-off mustn't run over a glass's foot. How: This lifts the glasses by a line of it, and shortens them to match. */
+
+
+		--cha-gla-bot : calc( var( --car-bar-mar, 0px ) + var( --spa-ver-p04 ) ); /* Card Bar Margin, set by its parent, ~= 74.019px, Spacing Vertical Base Plus 4 ~= 44.876px */
+		--cha-gla-hei : min( calc( var( --cha-ava-hei ) * 0.43 ), 74cqw );        /* Champagne Available Height, set by its base rule */
+
+
+	}
+
+
+}
+@container toaCarDiv ( orientation : landscape ) and ( max-height : 500px ) { /* What: Short Green Room Div. Why: A short, wide screen has no room for lettering over the glasses. How: This applies when the card is wider than tall and 500px tall or less. */
+
+
+	.greRooDiv { /* What: Side By Side Green Room Div. Why: The room is beside the glasses instead. How: This grows the glasses to nearly the full height, moves them to the left, and gives the lettering the rest of the width. */
+
+
+		--cha-gla-hei : min( calc( var( --cha-ava-hei ) * 0.86 ), 33cqw ); /* Champagne Available Height, set by its base rule */
+		--cha-let-bot : var( --car-bar-mar, 0px );                         /* Card Bar Margin, set by its parent, ~= 74.019px */
+		--cha-let-off : 45cqw;
+		--cha-mid-off : 23cqw;
+
+
+	}
+
+
+}
+
+
+.bokLigSvg { /* What: Bokeh Light SVG. Why: Lights glow out of focus behind the toast. How: This spreads them over the whole card. */
+
+
+	height   : 100%;
+	inset    : 0;
+	position : absolute;
+	width    : 100%;
+
+
+}
+
+.popWorPar { /* What: Pop Word Paragraph. Why: The cork is heard before it's seen. How: This sets the word at the left, about where the cork flies in. */
+
+
+	color       : var( --cha-gol-col );                                                                       /* Champagne Gold Color = #F5CC6B */
+	font-family : var( --cha-let-fon );                                                                       /* Champagne Lettering Font = 'Parisienne', main font */
+	font-size   : clamp( var( --fon-siz-p06 ), calc( var( --cdn-pow-009 ) * 1cqmin ), var( --fon-siz-p09 ) ); /* Font Size Base Plus 6 ~= 59.447px, Core-Design-Number to the Power of 9 ~= 12.566cqmin, Font Size Base Plus 9 ~= 138.199px */
+	left        : 8cqw;
+	line-height : var( --ver-rhy-m01 );                                                                       /* Vertical Rhythm Base Minus 1 = 1 */
+	margin      : 0;
+	position    : absolute;
+	top         : 54cqh;
+
+
+}
+
+.corDraSvg { /* What: Cork Drawing SVG. Why: The cork flies over everything but the lettering. How: This sizes it to the screen's shorter side at the card's top left corner, which the timeline moves it from. */
+
+
+	aspect-ratio : 1;
+	left         : 0;
+	overflow     : visible;
+	position     : absolute;
+	top          : 0;
+	width        : calc( var( --cdn-pow-009 ) * 1cqmin ); /* Core-Design-Number to the Power of 9 ~= 12.566cqmin */
+
+
+}
+
+.glaDraSvg { /* What: Glass Drawing SVG. Why: The two glasses meet in one drawing. How: This stands it on its line at its spot, its glasses free to glide in from past its edges. */
+
+
+	bottom    : var( --cha-gla-bot ); /* Champagne Glass Bottom, set by its parent */
+	height    : var( --cha-gla-hei ); /* Champagne Glass Height, set by its parent */
+	left      : var( --cha-mid-off ); /* Champagne Middle Offset, set by its parent */
+	max-width : none;
+	overflow  : visible;
+	position  : absolute;
+	transform : translateX( -50% );
+
+
+}
+
+
+
+/* #region letWraDiv */
+
+.letWraDiv { /* What: Lettering Wrap Div. Why: The year and the greeting share the room over the glasses. How: This spans that room, measures itself as a container, and centers them in it. */
+
+
+	bottom         : var( --cha-let-bot );                              /* Champagne Lettering Bottom, set by its parent */
+	container-name : letWraDiv;
+	container-type : size;
+	display        : grid;
+	left           : max( var( --cha-let-off ), var( --spa-hor-bas ) ); /* Champagne Lettering Offset, set by its parent, Spacing Horizontal Base ~= 14.572px */
+	place-content  : center;
+	position       : absolute;
+	right          : var( --spa-hor-bas );                              /* Spacing Horizontal Base ~= 14.572px */
+	top            : var( --spa-ver-m01 );                              /* Spacing Vertical Base Minus 1 = 11px */
+
+
+}
+
+
+/* #region letBloDiv */
+
+.letBloDiv { /* What: Lettering Block Div. Why: The sparkles burst around the year and the greeting, however large they are. How: This wraps both, stacked and centered, and anchors the sparkles. */
+
+
+	display       : grid;
+	justify-items : center;
+	position      : relative;
+
+
+}
+
+.yeaBoxDiv { /* What: Year Box Div. Why: The bubbles need to know where the year goes. How: This keeps an empty box the shape of four digits, as large as its room allows. */
+
+
+	aspect-ratio : 282 / 100;
+	width        : min( 88cqw, 130cqh );
+
+
+}
+
+.greTitHea { /* What: Greeting Title Heading. Why: The greeting is written under the year. How: This sets it in gold script, sized to its box's width or height, whichever is tighter. */
+
+
+	color          : var( --cha-gol-col ); /* Champagne Gold Color = #F5CC6B */
+	font-family    : var( --cha-let-fon ); /* Champagne Lettering Font = 'Parisienne', main font */
+	font-size      : clamp( var( --fon-siz-p04 ), min( calc( var( --cdn-pow-009 ) * 1cqw ), calc( var( --cdn-pow-011 ) * 1cqh ) ), var( --fon-siz-p09 ) ); /* Font Size Base Plus 4 ~= 33.876px, Core-Design-Number to the Power of 9 ~= 12.566cqw, Core-Design-Number to the Power of 11 ~= 22.053cqh, Font Size Base Plus 9 ~= 138.199px */
+	font-weight    : 400;
+	letter-spacing : normal;
+	line-height    : var( --ver-rhy-bas ); /* Vertical Rhythm Base ~= 1.325 */
+	margin         : 0;
+	overflow-wrap  : anywhere;
+	text-align     : center;
+
+
+}
+
+.spaDraSvg { /* What: Sparkle Drawing SVG. Why: Each sparkle shines in a spot of its own. How: This centers it on its spot around the lettering, at its own share of the screen's shorter side, pulling it back by half its size with a margin so the timeline's scaling stays centered. */
+
+
+	aspect-ratio : 1;
+	left         : var( --spa-acr-off );              /* Sparkle Across Offset, set by its element */
+	margin       : calc( var( --spa-dra-wid ) / -2 ); /* Sparkle Drawing Width, set by its element */
+	overflow     : visible;
+	position     : absolute;
+	top          : var( --spa-dow-off );              /* Sparkle Down Offset, set by its element */
+	width        : var( --spa-dra-wid );              /* Sparkle Drawing Width, set by its element */
+
+
+}
+
+/* #endregion letBloDiv */
+
+/* #endregion letWraDiv */
+
+
+
+.senLinPar { /* What: Sender Line Paragraph. Why: The card is signed in its bottom right corner, like a real one. How: This sets the line beside the floating bar in the same hand, a long name wrapping upward in the room between the bar and the edge. */
+
+
+	bottom        : var( --spa-ver-bas );                                                                       /* Spacing Vertical Base ~= 14.572px */
+	color         : var( --cha-buc-col );                                                                       /* Champagne Bubble Color Three = #FFE49C */
+	font-family   : var( --cha-let-fon );                                                                       /* Champagne Lettering Font = 'Parisienne', main font */
+	font-size     : clamp( var( --fon-siz-p03 ), calc( var( --cdn-pow-006 ) * 1cqmin ), var( --fon-siz-p05 ) ); /* Font Size Base Plus 3 ~= 25.572px, Core-Design-Number to the Power of 6 ~= 5.404cqmin, Font Size Base Plus 5 ~= 44.876px */
+	line-height   : var( --ver-rhy-m01 );                                                                       /* Vertical Rhythm Base Minus 1 = 1 */
+	margin        : 0;
+	max-width     : calc( 50cqw - 280px );                                                                      /* What: Line Width. Why: The line can't run under the floating bar, which is about 490px wide. How: This is half the card less half the bar and some room on each side, in literal pixels that mirror the bar. */
+	overflow-wrap : anywhere;
+	position      : absolute;
+	right         : var( --spa-hor-p01 );                                                                       /* Spacing Horizontal Base Plus 1 ~= 19.304px */
+	text-align    : end;
+
+
+}
+@container toaCarDiv ( orientation : landscape ) and ( max-width : 760px ) { /* What: Narrow Sender Line Paragraph. Why: On a small phone held sideways, the floating bar leaves no room beside it. How: This applies when the card is wider than tall and 760px wide or less. */
+
+
+	.senLinPar { /* What: Lifted Sender Line Paragraph. Why: The corner above the bar is clear. How: This sets the line there, where a long name wraps. */
+
+
+		bottom    : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+		max-width : 40%;
+
+
+	}
+
+
+}
+@container toaCarDiv ( orientation : portrait ) { /* What: Upright Sender Line Paragraph. Why: On an upright screen the floating bar fills the bottom. How: This applies when the card is taller than wide. */
+
+
+	.senLinPar { /* What: Raised Sender Line Paragraph. Why: The corner beside the glasses' feet is clear. How: This sets the line there, just above the bar. */
+
+
+		bottom    : var( --car-bar-mar, 0px ); /* Card Bar Margin, set by its parent, ~= 74.019px */
+		max-width : 90%;
+
+
+	}
+
+
+}
+
+.scrReaPar { /* What: Screen Reader Paragraph. Why: The scene is hidden from screen readers. How: This uses the visually hidden technique, a one-pixel clipped box with literal values since none of them is spacing. */
+
+
+	border      : 0;
+	clip-path   : inset( 50% );
+	height      : 1px;
+	margin      : -1px;
+	overflow    : hidden;
+	padding     : 0;
+	position    : absolute;
+	white-space : nowrap;
+	width       : 1px;
+
+
+}
+
+.bubLayCan { /* What: Bubble Layer Canvas. Why: The bubbles rise from the glasses to the year. How: This covers the card and lets presses through. */
+
+
+	height         : 100%;
+	inset          : 0;
+	pointer-events : none;
+	position       : absolute;
+	width          : 100%;
+
+
+}
+
+/* #endregion greRooDiv */
+
+/* #endregion toaCarDiv */
+
+
