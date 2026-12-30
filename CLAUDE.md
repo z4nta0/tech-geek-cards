@@ -624,8 +624,8 @@ a grouchy monster reading out his packed planner. It takes a recipient through
 
 ## The New Year cards
 Planned with the user 2026-12-30: three cards listed under Holiday and New
-Year, each built on its own branch. Up Past Midnight is the first and Midnight
-Countdown the second; a champagne toast follows.
+Year, each built on its own branch: Up Past Midnight, then Midnight Countdown,
+then Champagne Toast.
 - **The year is worked out, never written in** (decided by the user
   2026-12-30), so a card can be sent every year: `newYeaFun` in `utils/date.ts`
   gives the coming year from December 26 through 31, and the current year the
@@ -706,6 +706,46 @@ through `?from=`.
   1,080 with no names, and the link preview
   `public/social/midnight-countdown.png` ships as a PNG (about 154 KB).
 
+## The Champagne Toast card
+Planned and decided with the user 2026-12-30, built on the
+`champagne-toast-card` branch, and approved as first shown. A card at
+`/champagne-toast`, the calm, elegant one of the three. It takes a recipient
+through `?name=` and a sender through `?from=`.
+- **The order**: "Pop!" springs up as a cork flies across, two flutes glide in
+  and clink, their bubbles rise and gather into the year, sparkles burst, the
+  greeting is written a word at a time, and "From [sender]" follows, about 13
+  seconds in all. The year keeps bobbing, the glasses fizzing, and the
+  sparkles twinkling.
+- **The year is drawn only in bubbles** (`bubbles.ts`), on a canvas. Each digit
+  is a thick line (`DIG_PAT_ARR`, any digit, so any year), and bubbles are
+  packed inside it from a fixed seed, so a year always comes out the same.
+  Where every bubble is depends only on the seconds since the clink, so
+  reduced motion draws the finished year at once. The canvas watches the block
+  holding the year and the greeting, whose height changes when the script font
+  arrives and moves the year.
+- **The glasses** are one drawing (`toast-drawing.ts`) leaned each way around
+  its foot, their places worked out so the rims just touch at 16 degrees. The
+  champagne is clipped to the bowl and turned against the lean, so it stays
+  level.
+- **Layouts**: the lettering goes over the glasses, or beside them on a screen
+  wider than tall and 500px tall or less, low enough that the link preview's
+  630px keeps the stacked layout. On an upright screen the glasses
+  rise by a line, leaving the sign-off room under them.
+- **Shared with other cards**: the seeded random generator (`ranGenFun` in
+  `utils/random.ts`), which moved there from Turkeys Away.
+- **Font**: Parisienne, in the card's folder with its extended Latin file for
+  names.
+- **Tests**: the card's states are desktop, phone, and a phone held sideways
+  (844 by 390), and `tests/interaction/toast.spec.ts` reads the year back from
+  the canvas's pixels, checking it on both sides of December 26, across a
+  decade, and after a turn, that nothing is drawn before the clink, and that
+  only allowed motion moves the finished year.
+- **Previews**: the tile preview is the finished card captured at 1,920 by
+  1,080 with no names, and the link preview
+  `public/social/champagne-toast.jpg` ships as a JPEG at quality 90 (about
+  51 KB; its PNG was about 372 KB), since its smooth dark gradient showed
+  faint blocks at 80.
+
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's
 grid is exempt from the user-level Card Grids rule: its cards change with the
@@ -730,7 +770,7 @@ src/
                          falling snow
   utils/                 motion.ts, rhythm.ts, and random.ts, the
                          reduced-motion check, easing tokens, scale steps for
-                         GSAP, and the random value the cards' pieces share,
+                         GSAP, and the random helpers the cards' pieces share,
                          promise.ts and reload.ts, which the split-out pages
                          and cards load through, and date.ts, the year the New
                          Year cards name

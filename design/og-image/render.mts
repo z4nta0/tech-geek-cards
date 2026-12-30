@@ -64,6 +64,8 @@ const HID_CSS_STR = "nav[aria-label='Card'], [data-family-stills-mode] > :has( >
  * and the rest of those measured held at 70. Border War 2026, added
  * 2026-12-06, is a flat cartoon with the same saturated edges, so it takes
  * Birthday's 80 without a lower quality having been tried.
+ * Champagne Toast, added 2026-12-30, is mostly a smooth dark gradient, which
+ * showed faint blocks at 80, so it takes 90.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -73,6 +75,7 @@ const JPE_QUA_OBJ : Record< string, number > = { // What: JPEG Quality Object. W
 
 
 	'border-war-2026'        : 80,
+	'champagne-toast'        : 90,
 	'fathers-day'            : 70,
 	'fathers-day-prank'      : 70,
 	'happy-birthday'         : 80,

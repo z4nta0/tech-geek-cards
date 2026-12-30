@@ -154,6 +154,14 @@
 
 	</url>
 
+	<url><!-- What: Champagne Toast URL Element. Why: Each listed card has its own indexed page. How: This lists it by its canonical address. -->
+
+
+		<loc>https://techgeek.cards/champagne-toast</loc><!-- What: Champagne Toast Location Element. Why: The entry has to name the page's address. How: This gives the canonical address, matching the page's canonical link. -->
+
+
+	</url>
+
 	<url><!-- What: Midnight Countdown URL Element. Why: Each listed card has its own indexed page. How: This lists it by its canonical address. -->
 
 
