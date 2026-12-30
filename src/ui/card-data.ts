@@ -25,8 +25,8 @@
 
 // #region Types
 
-type HolNamTyp = 'Christmas' | 'Festivus' | 'Fourth of July' | 'Halloween' | 'Thanksgiving'; // What: Holiday Name Type. Why: A Holiday card also belongs to one holiday the Gallery can filter by. How: This lists the holiday names.
-type OccNamTyp = 'Birthday' | 'Family' | 'Holiday' | 'Sports';                  // What: Occasion Name Type. Why: Every card belongs to one occasion the Gallery can filter by. How: This lists the occasion names.
+type HolNamTyp = 'Christmas' | 'Festivus' | 'Fourth of July' | 'Halloween' | 'New Year' | 'Thanksgiving'; // What: Holiday Name Type. Why: A Holiday card also belongs to one holiday the Gallery can filter by. How: This lists the holiday names.
+type OccNamTyp = 'Birthday' | 'Family' | 'Holiday' | 'Sports';                                            // What: Occasion Name Type. Why: Every card belongs to one occasion the Gallery can filter by. How: This lists the occasion names.
 
 // #endregion Types
 
@@ -126,6 +126,25 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 		altStr : "The Father's Day card's closing mosaic of family photos under its greeting.",
 		desStr : 'A heartfelt thank-you to fathers, typed line by line, with family photos opening in hearts.',
 		seaStr : "Send an animated Father's Day card that thanks dad for everything, with heartfelt words and family photos. Free to share."
+
+
+	},
+
+	{ // What: Up Past Midnight Card Row. Why: An owl who means to see the new year in can be made out to them and signed with the sender's name. How: Its link takes the names as ?name= and ?from=, and the card names the year from the visitor's clock.
+
+
+		cusBoo : true,
+		froBoo : true,
+		holStr : 'New Year',
+		lisBoo : true,
+		occStr : 'Holiday',
+		sluStr : 'up-past-midnight',
+		socStr : 'up-past-midnight.png',
+		titStr : 'Up Past Midnight',
+
+		altStr : 'The Up Past Midnight card, an owl in a party hat on his couch, blowing a horn under its greeting.',
+		desStr : "A sleepy owl swears he'll stay up till midnight, and almost does. Made out to them and signed by you.",
+		seaStr : "Send an animated New Year card: a sleepy owl in a party hat swears he'll stay up till midnight. Made out to them and signed."
 
 
 	},
@@ -405,8 +424,8 @@ const CAR_DAT_ARR : CarDatTyp[] = [ // What: Card Data Array. Why: Every page th
 
 const GAL_SIZ_STR = '(max-width: 640px) calc(100vw - 53px), (max-width: 1024px) 43vw, (max-width: 1440px) 29vw, 418px'; // What: Gallery Sizes String. Why: The browser picks a preview's copy before it lays the page out, and the Gallery's raw page preloads its first preview with the same choice, so both read one string. How: This gives a Gallery tile's preview width at each screen width, as an image's sizes attribute reads it: the screen less the gutters and frame on a phone, 43% of the screen in two columns, 29% in three, and 418px above 1,440px, measured across the widths.
 
-const HOL_NAM_ARR : HolNamTyp[] = [ 'Fourth of July', 'Halloween', 'Thanksgiving', 'Festivus', 'Christmas' ]; // What: Holiday Name Array. Why: The Gallery's filter offers every holiday too, in the order they fall in the year. How: The filter renders a button for each, after the occasions.
-const OCC_NAM_ARR : OccNamTyp[] = [ 'Birthday', 'Family', 'Holiday', 'Sports' ];                  // What: Occasion Name Array. Why: The Gallery's filter offers every occasion in a fixed order. How: The filter renders a button for each, after "All".
+const HOL_NAM_ARR : HolNamTyp[] = [ 'New Year', 'Fourth of July', 'Halloween', 'Thanksgiving', 'Festivus', 'Christmas' ]; // What: Holiday Name Array. Why: The Gallery's filter offers every holiday too, in the order they fall in the year. How: The filter renders a button for each, after the occasions.
+const OCC_NAM_ARR : OccNamTyp[] = [ 'Birthday', 'Family', 'Holiday', 'Sports' ];                                          // What: Occasion Name Array. Why: The Gallery's filter offers every occasion in a fixed order. How: The filter renders a button for each, after "All".
 
 // #endregion Constants
 

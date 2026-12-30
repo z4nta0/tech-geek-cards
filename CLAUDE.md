@@ -236,11 +236,12 @@ the family's fonts and colors.
   this site fills in `styles.css` since the design package leaves them empty.
 - **Holiday filters** (decided by the user 2026-11-14): besides the three
   occasions, the Gallery's filter offers each holiday on its own, in the order
-  they fall in the year: Fourth of July, Halloween, Thanksgiving, Festivus
+  they fall in the year: New Year (added by the user 2026-12-30), Fourth of
+  July, Halloween, Thanksgiving, Festivus
   (added by the user 2026-12-18, since more Festivus cards may follow in later
   years), and Christmas. A Holiday card names its holiday in its catalog row's `holStr`, so
   it shows under both Holiday and its holiday, and the search matches the
-  holiday's name. Valentine's Day joins the list, ahead of the others, once
+  holiday's name. Valentine's Day joins the list, right after New Year, once
   there's a Valentine's card.
 - **Motion token**: `--mot-ino-eas` (in-out, the quint curve matching GSAP's
   `power4.inOut`), decided by the user 2026-10-15 for this site only, since
@@ -613,6 +614,54 @@ a grouchy monster reading out his packed planner. It takes a recipient through
   1,080 with no names, and the link preview
   `public/social/merry-grumpmas.png` ships as a PNG (about 79 KB).
 
+## The New Year cards
+Planned with the user 2026-12-30: three cards listed under Holiday and New
+Year, each built on its own branch. Up Past Midnight is the first; a ball drop
+countdown over a city rooftop and a champagne toast follow.
+- **The year is worked out, never written in** (decided by the user
+  2026-12-30), so a card can be sent every year: `newYeaFun` in `utils/date.ts`
+  gives the coming year from December 26 through 31, and the current year the
+  rest of the time, by the visitor's own clock. `YEA_TUR_NUM` holds the day.
+- **Previews leave the year out** (decided by the user 2026-12-30), since
+  they're fixed images: whatever shows the year carries
+  `data-preview-hide-layer`, which the link preview script and the tile
+  capture hide. Keep a year out of the catalog's descriptions too.
+
+## The Up Past Midnight card
+Planned and decided with the user 2026-12-30, built on the
+`up-past-midnight-card` branch. A card at `/up-past-midnight` about an owl who
+means to stay up until midnight. It takes a recipient through `?name=` and a
+sender through `?from=`.
+- **The scene**: a living room in flat SVG shapes (`owl-drawing.ts`), with an
+  original owl in a party hat on a couch, a grandfather clock, and a window on
+  the city. Everything is sized from the owl's height, a share of the screen
+  above the floating bar.
+- **The order**: five lines in round bubbles, one at a time. He dozes off
+  between them with Z's rising, and the clock steps from 11:55 to midnight. As
+  it strikes, the room flashes once, fireworks go off in the window, and he
+  leaps up; his party horn unrolls with the year on it, then the greeting drops
+  in and "From [sender]" follows. The pendulum and the fireworks keep going.
+- **The dozes' lengths** (chosen by the user 2026-12-30): about 2.75 seconds
+  before "I'm awake!", 2.7 before "Is it midnight yet?", and 3.75 before
+  midnight. Each round of Z's lasts exactly until its last Z has faded.
+- **Upright screens**: the owl is centered, with the bubbles and the greeting
+  over his head, the window behind him, its foot hidden by the couch (asked for
+  by the user 2026-12-30), and the clock at the left, since his horn points
+  right and would cover it.
+- **The window's sill clears the baseboard**, which shares its trim color, by
+  the baseboard's own height plus a share of the owl's, since the share alone
+  came to almost nothing on a phone held sideways.
+- **Fonts**: Grandstander for the lettering, in the card's folder with its
+  extended Latin file for names, and Baloo 2 for the bubbles, shared in
+  `src/assets/fonts/`.
+- **Tests**: the card's states are desktop, phone, and a phone held sideways
+  (844 by 390), and `tests/interaction/owl.spec.ts` checks the bubbles, the
+  year on both sides of December 26, the pendulum, the upright window, and
+  reduced motion.
+- **Previews**: the tile preview is the finished card captured at 1,920 by
+  1,080 with no names, and the link preview
+  `public/social/up-past-midnight.png` ships as a PNG (about 53 KB).
+
 ## Card Grids exception
 Decided by the user 2026-10-14, as on TechGeek.dev's Work page. The Gallery's
 grid is exempt from the user-level Card Grids rule: its cards change with the
@@ -638,8 +687,9 @@ src/
   utils/                 motion.ts, rhythm.ts, and random.ts, the
                          reduced-motion check, easing tokens, scale steps for
                          GSAP, and the random value the cards' pieces share,
-                         and promise.ts and reload.ts, which the split-out
-                         pages and cards load through
+                         promise.ts and reload.ts, which the split-out pages
+                         and cards load through, and date.ts, the year the New
+                         Year cards name
   assets/                card previews, illustrations, and fonts
   styles/                styles.css: the berry role and the layout values
 ```
