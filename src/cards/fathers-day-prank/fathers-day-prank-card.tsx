@@ -65,9 +65,9 @@ const PHO_URL_OBJ = import.meta.glob< string >( './*.webp', { eager : true, impo
 const FDP_CAR_OBJ : FamCarTyp = { // What: Father's-Day-Prank Card Object. Why: The engine plays the card from one record. How: This holds its lines, photos, grid order, and greeting.
 
 
-	behStr    : 'On behalf of the rest of our troop...',  // What: Behalf String. Why: The card closes on everyone's behalf. How: The engine types and erases it before the greeting.
+	behStr    : 'On behalf of the rest of our troop…',  // What: Behalf String. Why: The card closes on everyone's behalf. How: The engine types and erases it before the greeting.
 	finPowArr : [ 2, 2, 1, 0 ],                           // What: Final Power Array. Why: The greeting grows less on a smaller screen. How: These are the powers of the core design number it grows by above 1,024px, at 1,024px and below, at 768px and below, and at 640px and below.
-	greStr    : "Happy Simian Father's Day!",             // What: Greeting String. Why: The card ends on its greeting. How: The engine types it last and makes it the card's heading.
+	greStr    : 'Happy Simian Father’s Day!',             // What: Greeting String. Why: The card ends on its greeting. How: The engine types it last and makes it the card's heading.
 	griIndArr : [ 6, 2, 9, 7, 3, 11, 10, 4, 5, 1, 0, 8 ], // What: Grid Index Array. Why: The photo grid mixes the photos up. How: These are the photos' places, cell by cell.
 	phoUrlObj : PHO_URL_OBJ,                              // What: Photo URL Object. Why: The engine picks each photo's copy by screen. How: This hands it every copy's address, keyed by its file's path.
 

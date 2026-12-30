@@ -41,12 +41,21 @@ import type { OccNamTyp } from '../../ui/card-data.ts'; // What: Occasion Name T
  * tile through the share dialog.
  *
  * Sections:
+ *  - Helpers
  *  - Components
  *  - Exports
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
 */
+
+
+
+// #region Helpers
+
+const seaNorFun = ( rawTexStr : string ) : string => rawTexStr.toLowerCase().replace( /[‘’]/g, "'" ); // What: Search Normalize Function. Why: A visitor may type "mother's day" with either kind of apostrophe, while the cards' text uses the curly one. How: This lowercases the text and turns each curly apostrophe straight, so the search and the card's text compare alike.
+
+// #endregion Helpers
 
 
 
@@ -61,12 +70,13 @@ import type { OccNamTyp } from '../../ui/card-data.ts'; // What: Occasion Name T
  * Renders the Gallery and its title and canonical link, and swaps in its
  * search description. A card matches when it's listed, belongs to the chosen
  * occasion (any, for "All"), and holds every word of the search in its title,
- * occasion, or description, ignoring case. The occasion buttons report which
- * one is chosen through aria-pressed. The count line is a live region, so a
- * screen reader hears how many cards match as the search changes. With no
- * matches, the grid gives way to a message and a button that clears the
- * search and the filter. A tile's "Share" mounts the share dialog for its
- * card, keyed by the card, and the dialog's close callback unmounts it.
+ * occasion, or description, ignoring case and the kind of apostrophe typed.
+ * The occasion buttons report which one is chosen through aria-pressed. The
+ * count line is a live region, so a screen reader hears how many cards match
+ * as the search changes. With no matches, the grid gives way to a message and
+ * a button that clears the search and the filter. A tile's "Share" mounts the
+ * share dialog for its card, keyed by the card, and the dialog's close
+ * callback unmounts it.
  *
  * @author z4nta0 <https://github.com/z4nta0>
  *
@@ -98,13 +108,13 @@ function GalPagCom () : JSX.Element {
 
 
 
-	const seaWorArr = seaTexStr.toLowerCase().split( /\s+/ ).filter( Boolean ); // What: Search Word Array. Why: Every word of the search should match, in any order. How: This lowercases the search and splits it into its words, dropping empty ones.
+	const seaWorArr = seaNorFun( seaTexStr ).split( /\s+/ ).filter( Boolean ); // What: Search Word Array. Why: Every word of the search should match, in any order. How: This normalizes the search and splits it into its words, dropping empty ones.
 
 
 	const shoCarArr = CAR_REC_ARR.filter( ( carRecObj ) => { // What: Shown Card Array. Why: The grid shows only the cards that match. How: This keeps each listed card that fits the chosen occasion or holiday and holds every search word.
 
 
-		const carTexStr = `${ carRecObj.titStr } ${ carRecObj.occStr } ${ carRecObj.holStr ?? '' } ${ carRecObj.desStr }`.toLowerCase(); // What: Card Text String. Why: A search word may appear in the title, the occasion, the holiday, or the description. How: This joins and lowercases all four, a card with no holiday adding an empty word.
+		const carTexStr = seaNorFun( `${ carRecObj.titStr } ${ carRecObj.occStr } ${ carRecObj.holStr ?? '' } ${ carRecObj.desStr }` ); // What: Card Text String. Why: A search word may appear in the title, the occasion, the holiday, or the description. How: This joins and normalizes all four, a card with no holiday adding an empty word.
 
 		const lisCarBoo = carRecObj.lisBoo;                                                    // What: Listed Card Boolean. Why: An unlisted card is reached only by its own link. How: This is true when the card is listed.
 		const occMatBoo = [ 'All', carRecObj.occStr, carRecObj.holStr ].includes( actOccStr ); // What: Occasion Match Boolean. Why: The filter narrows the cards to one occasion or holiday. How: This is true on "All", or when the card's occasion or holiday is the chosen one.
@@ -210,7 +220,7 @@ function GalPagCom () : JSX.Element {
 									className={ cssModObj.seaTexInp }
 
 									autoComplete='off'
-									placeholder='Try "birthday" or "spooky"'
+									placeholder='Try “birthday” or “spooky”'
 									type='search'
 									value={ seaTexStr }
 
@@ -346,7 +356,7 @@ function GalPagCom () : JSX.Element {
 
 
 						<p className={ cssModObj.cusNotPar }>{ /* What: Custom Note Paragraph Element. Why: A visitor who doesn't see their occasion can ask for one. How: This invites a custom card, linking to the Contact page. */ }
-							Don't see your occasion? <Link className={ cssModObj.cusNotAnc } to='/contact'>Request a custom card</Link>.
+							Don’t see your occasion? <Link className={ cssModObj.cusNotAnc } to='/contact'>Request a custom card</Link>.
 						</p>
 
 

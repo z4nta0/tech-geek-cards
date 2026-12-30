@@ -63,8 +63,8 @@ import type { SnoSetTyp } from '../../ui/snowfall.ts'; // What: Snowfall Setting
 
 // #region Constants
 
-const HAC_MES_STR = 'Just kidding! But it just goes to show you that you should never trust a QR code! Christmas present incoming...'; // What: Hacked Message String. Why: The prank's message is shown letter by letter but read whole. How: The visible copy fades in by letter while a hidden copy gives screen readers the full sentence.
-const HAC_TIT_STR = "You've Just Been Hacked!!"; // What: Hacked Title String. Why: The prank's heading scrambles into this. How: The scramble animates the empty heading to it, and the heading's label reads it out.
+const HAC_MES_STR = 'Just kidding! But it just goes to show you that you should never trust a QR code! Christmas present incoming…'; // What: Hacked Message String. Why: The prank's message is shown letter by letter but read whole. How: The visible copy fades in by letter while a hidden copy gives screen readers the full sentence.
+const HAC_TIT_STR = 'You’ve Just Been Hacked!!'; // What: Hacked Title String. Why: The prank's heading scrambles into this. How: The scramble animates the empty heading to it, and the heading's label reads it out.
 const PAU_POS_STR = '+=1';                       // What: Pause Position String. Why: Each scene holds for a second before the next starts. How: This GSAP position starts a step one second after the one before ends, a literal since pacing stays off the scale.
 const SNO_HEI_NUM = 521;                         // What: Snow Height Number. Why: On a short screen, fast flakes cross it too quickly. How: Below this height in pixels, the snow falls slower.
 const SNO_WID_NUM = 1024;                        // What: Snow Width Number. Why: On a narrow screen, a full snowfall looks crowded. How: At the desktop breakpoint and below, half as many flakes fall.

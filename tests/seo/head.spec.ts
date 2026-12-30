@@ -155,7 +155,7 @@ const PAG_HEA_ARR = [ // What: Page Head Array. Why: Every page's head is checke
 		canStr : `${ LIV_URL_STR }mothers-day`,
 		heaBoo : true,
 		patStr : '/mothers-day',
-		titStr : "Mother's Day Card | TechGeek.cards"
+		titStr : 'Mother’s Day Card | TechGeek.cards'
 
 
 	},
@@ -166,7 +166,7 @@ const PAG_HEA_ARR = [ // What: Page Head Array. Why: Every page's head is checke
 		canStr : `${ LIV_URL_STR }fathers-day`,
 		heaBoo : true,
 		patStr : '/fathers-day',
-		titStr : "Father's Day Card | TechGeek.cards"
+		titStr : 'Father’s Day Card | TechGeek.cards'
 
 
 	},
@@ -320,7 +320,7 @@ const PAG_HEA_ARR = [ // What: Page Head Array. Why: Every page's head is checke
 		canStr : null,
 		heaBoo : true,
 		patStr : '/fathers-day-prank',
-		titStr : "Father's Day Special Card | TechGeek.cards"
+		titStr : 'Father’s Day Special Card | TechGeek.cards'
 
 
 	},
@@ -696,6 +696,7 @@ for ( const carDatObj of [ null, ...CAR_DAT_ARR ] ) { // What: Raw Preview Loop.
 		expect( SOC_KEY_ARR.filter( ( socKeyStr ) => !socTagObj[ socKeyStr ] ) ).toEqual( [] );                                                    // What: Complete Tags Assertion. Why: An app shows a bare link when a tag it needs is missing. How: This lists any required tag the page lacks.
 		expect( [ socTagObj[ 'og:url' ], socTagObj[ 'og:image' ], socTagObj[ 'twitter:image' ] ] ).toEqual( [ expUrlStr, expImaStr, expImaStr ] ); // What: Address Assertion. Why: Scrapers need absolute addresses for the page and its image. How: This checks each against the page's own.
 		expect( [ socTagObj[ 'og:title' ], socTagObj[ 'twitter:title' ], socTagObj[ 'description' ], socTagObj[ 'og:description' ], socTagObj[ 'twitter:description' ] ] ).toEqual( [ expTitStr, expTitStr, expDesStr, expDesStr, expDesStr ] ); // What: Text Assertion. Why: The preview names and describes the page as the page itself does. How: This checks the titles and descriptions.
+		expect( Object.values( socTagObj ).filter( ( tagValStr ) => /['"]|&(?:#0?39|#x27|apos|quot);/.test( tagValStr ) ) ).toEqual( [] );         // What: Straight Quote Assertion. Why: Some link preview checkers stop reading a tag at a straight quote or apostrophe, so they'd cut its text short. How: This lists any tag's text holding one, written plainly or as an entity.
 		expect( expDesStr.length ).toBeGreaterThanOrEqual( 120 );                                                                                  // What: Description Minimum Assertion. Why: Link preview checkers flag a summary under 120 characters, and the unlisted cards' own descriptions are checked only here. How: This checks the page's description runs at least 120 characters.
 		expect( expDesStr.length ).toBeLessThanOrEqual( 125 );                                                                                     // What: Description Maximum Assertion. Why: Mobile cards cut a summary off around 125 characters. How: This checks the page's description stays within that.
 		expect( [ socTagObj[ 'og:image:type' ], socTagObj[ 'og:image:width' ], socTagObj[ 'og:image:height' ], socTagObj[ 'twitter:card' ] ] ).toEqual( [ carDatObj?.socStr.endsWith( '.jpg' ) ? 'image/jpeg' : 'image/png', '1200', '630', 'summary_large_image' ] ); // What: Image Details Assertion. Why: Apps lay out a large preview from the image's stated type and size. How: This checks them and the card type.
